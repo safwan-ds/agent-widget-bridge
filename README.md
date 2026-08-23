@@ -6,9 +6,10 @@ TypeScript. No backend: your API key stays in your browser and goes straight to 
 
 ## Bring your own key
 
-[Open the live demo](https://safwa.github.io/agent-widget-bridge/) and enter your own API key in **Settings** for any of
-the supported providers. Keys are stored only in your browser's `localStorage` and sent directly to the provider from
-the browser — no backend, no third-party server ever sees them.
+[Open the live demo](https://safwan-ds.github.io/agent-widget-bridge/) and enter your own API key in **Settings** for
+any of the supported providers. Keys are stored only in your browser's `localStorage` and sent directly to the provider
+from the browser — no backend, no third-party server ever sees them. The GitHub Pages demo also ships optional baked
+`VITE_GROQ_API_KEY` / `VITE_OPENROUTER_API_KEY` demo keys (free-tier only) via repository secrets so it works without setup.
 
 ## The Render Protocol
 
@@ -46,13 +47,16 @@ browser's localStorage, and sent directly to the provider from the browser.
 npm install
 npm run dev      # dev server on port 5180 (strictPort)
 npm run check    # svelte-check (TS + a11y)
-npm run test     # node --test (includes live CORS probes)
-npm run build    # vite build --base=/agent-widget-bridge/ (GitHub Pages)
+npm run test     # offline unit tests (node --test)
+npm run build    # vite build — base is set in vite.config.ts (/agent-widget-bridge/)
 npm run preview  # serve the built site
 ```
 
-The `--base` flag assumes the GitHub repo is named `agent-widget-bridge`; rename it in `package.json` if the repo gets a
-different name.
+The `base` in `vite.config.ts` assumes the repo is named `agent-widget-bridge`; update it there if the repo is renamed.
+Deployment is via GitHub Actions (`.github/workflows/deploy.yml` — `checkout`/`setup-node`/`configure-pages`/`upload-pages-artifact`/`deploy-pages`);
+enable Pages with **Source = GitHub Actions** and, for the zero-setup demo, add `VITE_GROQ_API_KEY` and
+`VITE_OPENROUTER_API_KEY` under **Settings → Secrets and variables → Actions → Repository secrets**.
+
 
 ## License
 
