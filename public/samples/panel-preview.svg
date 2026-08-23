@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#18181b"/>
+            <stop offset="100%" stop-color="#0f0f13"/>
+        </linearGradient>
+    </defs>
+    <rect width="800" height="450" fill="url(#bg)"/>
+    <text x="400" y="44" text-anchor="middle" fill="#fafafa" font-family="Inter, sans-serif" font-size="22"
+          font-weight="700">Interactive Panel Preview
+    </text>
+    <text x="400" y="70" text-anchor="middle" fill="#71717a" font-family="Inter, sans-serif" font-size="13">Collapsible
+        panels · Alerts · Charts · Steps · Actions
+    </text>
+
+    <g font-family="Inter, sans-serif" font-size="13">
+        <rect x="60" y="100" width="680" height="60" rx="10" fill="#1f1f23" stroke="#22c55e" stroke-width="1.5"/>
+        <text x="88" y="128" fill="#22c55e" font-size="16">▾</text>
+        <text x="116" y="130" fill="#e4e4e7" font-weight="600">Expanded panel example</text>
+        <text x="700" y="130" text-anchor="middle" fill="#a1a1aa">info</text>
+        <line x1="88" y1="148" x2="712" y2="148" stroke="#3f3f46" stroke-width="1"/>
+        <text x="100" y="175" fill="#d4d4d8" font-size="12">● Body content renders markdown inside the collapsible
+            region
+        </text>
+
+        <rect x="60" y="180" width="680" height="46" rx="10" fill="#1f1f23" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="88" y="208" fill="#3b82f6" font-size="16">▸</text>
+        <text x="116" y="210" fill="#e4e4e7" font-weight="600">Collapsed panel example</text>
+
+        <rect x="60" y="246" width="680" height="56" rx="10" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/>
+        <text x="88" y="278" fill="#22c55e" font-weight="700">✓</text>
+        <text x="116" y="278" fill="#e4e4e7">Success alert — things are working.</text>
+
+        <rect x="60" y="322" width="680" height="56" rx="10" fill="#451a03" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="88" y="354" fill="#f59e0b" font-weight="700">⚠</text>
+        <text x="116" y="354" fill="#e4e4e7">Warning alert — check your usage limits.</text>
+
+        <rect x="60" y="398" width="680" height="2" fill="#3f3f46"/>
+    </g>
+</svg>

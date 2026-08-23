@@ -1,0 +1,10 @@
+# Environment variables
+.env*
+node_modules
+.cache
+dist
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.tsbuildinfo
