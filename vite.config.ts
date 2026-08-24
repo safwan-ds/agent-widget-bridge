@@ -7,11 +7,10 @@ export default defineConfig({
     plugins: [svelte()],
     base: '/agent-widget-bridge/',
     server: {
-        port: 5180,
-        strictPort: true,
+        host: true,
     },
     preview: {
-        port: 5180,
+        host: true,
     },
     build: {
         target: 'es2022',

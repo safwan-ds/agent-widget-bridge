@@ -1,15 +1,15 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {parseHarness} from './parse.ts';
+import {parseWidgets} from './parse.ts';
 import {sanitizeWidgets} from './validate.ts';
 import type {Widget} from './types.ts';
 
-// HarnessRenderer pipeline smoke tests.
+// WidgetRenderer pipeline smoke tests.
 // These verify the full parse → validate → shape pipeline that
-// HarnessRenderer.svelte orchestrates, without instantiating Svelte components.
+// WidgetRenderer.svelte orchestrates, without instantiating Svelte components.
 
 function pipeline(input: string): Widget[] {
-    return sanitizeWidgets(parseHarness(input));
+    return sanitizeWidgets(parseWidgets(input));
 }
 
 // ---- known widget strings → expected widget types --------------------------
@@ -192,7 +192,7 @@ test('pipeline: unclosed widget is flagged __invalid', () => {
 
 test('pipeline: empty input returns empty array', () => {
     const widgets = pipeline('');
-    // parseHarness('') returns [{ type: 'text', attrs: {}, content: '' }],
+    // parseWidgets('') returns [{ type: 'text', attrs: {}, content: '' }],
     // sanitizeWidgets passes text through, but content is empty string.
     // The pipeline should handle this gracefully.
     assert.ok(Array.isArray(widgets));

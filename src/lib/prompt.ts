@@ -97,8 +97,8 @@ const SYNTAX_DEFS: SyntaxDef[] = [
     {
         type: 'mermaid',
         label: 'Mermaid diagram',
-        example: '<widget type="mermaid" title="Optional title">\nflowchart LR\n  A[Start] --> B{Decide}\n  B -->|yes| C[Go]\n  B -->|no| D[Stop]\n</widget>',
-        notes: 'Content is Mermaid source. First line must declare the diagram type: flowchart/graph, sequenceDiagram, classDiagram, stateDiagram-v2/stateDiagram, erDiagram, journey, gantt, pie, mindmap, timeline, xychart-beta, quadrantChart, sankey-beta, gitGraph, block-beta, packet-beta, C4Context/C4Container/C4Component/C4Dynamic/C4Deployment, or info.',
+        example: '<widget type="mermaid" title="Optional title">\nflowchart TD\n  A[Start] --> B{Decide}\n  B -->|yes| C[Go]\n  B -->|no| D[Stop]\n</widget>',
+        notes: 'Content is Mermaid source. First line must declare the diagram type: flowchart/graph, sequenceDiagram, classDiagram, stateDiagram-v2/stateDiagram, erDiagram, journey, gantt, pie, mindmap, timeline, xychart-beta, quadrantChart, sankey-beta, gitGraph, block-beta, packet-beta, C4Context/C4Container/C4Component/C4Dynamic/C4Deployment, or info. For flowcharts prefer flowchart TD (top-down) — LR with many nodes shrinks to fit width and becomes unreadable; use LR only for ≤3 nodes or explicitly horizontal content (LR remains valid).',
     },
 ];
 
@@ -145,6 +145,7 @@ ${buildSyntaxSection()}
 - Always close paired widgets with their matching </widget> tag. image and divider are self-closing; yesno may be self-closing (\`<widget type="yesno" />\`) or paired.
 - Only use the image widget with real URLs (prefer the /samples/ paths above); otherwise describe the image in text.
 - Keep panels focused; put long detail inside panels.
+- For Mermaid flowcharts: prefer \`flowchart TD\` (top-down). With the limited chat width, long \`LR\` (left-to-right) diagrams shrink to fit and become unreadable. Use \`LR\` only when the diagram has ≤3 nodes or is explicitly horizontal — \`LR\` remains valid. All other diagram types (sequenceDiagram, etc.) are unaffected.
 - Whenever you ask the user a question, render it interactively — never a bare prose question. Use \`<widget type="yesno">\` for exactly two answers, \`<widget type="choice">\` for three or more (with one option per line, Label|value). If the user's own request presents options ("which one?", "what next?"), mirror them as a \`<widget type="choice">\` or \`<widget type="yesno">\` so the answer is one click.
 - Prefer ending answers with an \`<widget type="action">\` widget when a follow-up is natural: add an "Ask Follow-up|prompt:..." button for the obvious next question, an "Open Docs|url:..." button when a link is useful, and a "Copy Result|copy:..." button when the answer contains something worth copying. Use prompt-kind actions even for simple continuations like "Show me how" or "Give me an example".
 - Always use the \`<widget type="yesno">\` widget after any yes/no-answerable question you ask.

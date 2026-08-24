@@ -20,6 +20,90 @@
     let svg = $state('');
     let error = $state('');
     let rendering = $state(true);
+    const rawSource: string = $derived((content ?? '').trim());
+
+    // Viewport scaling — Fit width is default (per spec). Actual size shows
+    // intrinsic width with horizontal scroll; zoom scales the diagram via CSS
+    // transform. Native `resize: both` on the viewport gives the drag corner.
+    let zoom = $state(1);
+    let fitMode: 'fit' | 'actual' = $state('fit');
+    let viewportEl: HTMLDivElement | undefined = $state();
+    let widgetEl: HTMLDivElement | undefined = $state();
+    let isFullscreen = $state(false);
+    let showCode = $state(false);
+    let copied = $state(false);
+    let copyTimer: ReturnType<typeof setTimeout> | null = null;
+    const ZOOM_MIN = 0.5;
+    const ZOOM_MAX = 2.5;
+    const ZOOM_STEP = 0.25;
+
+    function zoomIn() {
+        zoom = Math.min(ZOOM_MAX, Number((zoom + ZOOM_STEP).toFixed(2)));
+    }
+
+    function zoomOut() {
+        zoom = Math.max(ZOOM_MIN, Number((zoom - ZOOM_STEP).toFixed(2)));
+    }
+
+    function resetZoom() {
+        zoom = 1;
+        fitMode = 'fit';
+    }
+
+    function toggleFit() {
+        fitMode = fitMode === 'fit' ? 'actual' : 'fit';
+    }
+
+    function toggleCode() {
+        showCode = !showCode;
+    }
+
+    async function copyRaw() {
+        try {
+            await navigator.clipboard.writeText(rawSource);
+            copied = true;
+            if (copyTimer) clearTimeout(copyTimer);
+            copyTimer = setTimeout(() => {
+                copied = false;
+                copyTimer = null;
+            }, 2000);
+        } catch {
+            // ignore clipboard errors
+        }
+    }
+
+    function toggleFullscreen() {
+        const target = widgetEl ?? viewportEl;
+        if (!target) return;
+        // Fullscreen API is guarded for SSR/tests where document may be undefined
+        try {
+            if (typeof document === 'undefined') return;
+            if (document.fullscreenElement) {
+                void document.exitFullscreen();
+            } else {
+                void target.requestFullscreen();
+            }
+        } catch {
+            // ignore — fullscreen is progressive enhancement
+        }
+    }
+
+    function handleFsChange() {
+        if (typeof document === 'undefined') return;
+        // widgetEl goes fullscreen, but viewportEl may also be the fs element if widgetEl missing
+        isFullscreen = document.fullscreenElement === widgetEl || document.fullscreenElement === viewportEl;
+    }
+
+    $effect(() => {
+        if (typeof document === 'undefined') return;
+        document.addEventListener('fullscreenchange', handleFsChange);
+        return () => document.removeEventListener('fullscreenchange', handleFsChange);
+    });
+    $effect(() => {
+        return () => {
+            if (copyTimer) clearTimeout(copyTimer);
+        };
+    });
 
     // Mermaid is heavy; load it lazily on first use so the main bundle stays
     // small (Vite code-splits the dynamic import).
@@ -109,7 +193,7 @@
     let seq = 0;
 
     $effect(() => {
-        const src = content;
+        const src = rawSource;
         const id = `mermaid-${++seq}-${Math.random().toString(36).slice(2, 8)}`;
         let cancelled = false;
         svg = '';
@@ -138,21 +222,92 @@
     });
 </script>
 
-<div class="mermaid-widget">
+<div class="mermaid-widget" bind:this={widgetEl}>
     <div class="mm-bar">
         <span class="mm-icon" aria-hidden="true"><Workflow size={14}/></span>
         <span class="mm-title">{title}</span>
+        {#if isFullscreen}
+            <button class="mm-btn mm-exit-fs" type="button" onclick={toggleFullscreen} aria-label="Exit fullscreen"
+                    title="Exit fullscreen (Esc)">✕ Exit fullscreen
+            </button>
+        {/if}
     </div>
     {#if error}
         <div class="mm-error">
             <div class="mm-error-label">diagram failed to render</div>
             <div class="mm-error-msg">{error}</div>
-            <pre class="mm-source">{content}</pre>
+            <pre class="mm-source">{rawSource}</pre>
         </div>
     {:else if rendering}
         <div class="mm-loading" role="status">rendering diagram…</div>
     {:else if svg}
-        <div class="mm-svg" aria-label={title}>{@html svg}</div>
+        <div class="mm-toolbar" role="toolbar" aria-label="Diagram controls">
+            <button class="mm-btn" type="button" onclick={zoomOut} disabled={zoom <= ZOOM_MIN} aria-label="Zoom out"
+                    title="Zoom out">−
+            </button>
+            <span class="mm-zoom-label" aria-live="polite" aria-label="Zoom level">{Math.round(zoom * 100)}%</span>
+            <button class="mm-btn" type="button" onclick={zoomIn} disabled={zoom >= ZOOM_MAX} aria-label="Zoom in"
+                    title="Zoom in">+
+            </button>
+            <button class="mm-btn" type="button" onclick={resetZoom} aria-label="Reset zoom and fit" title="Reset zoom">
+                Reset
+            </button>
+            <button class="mm-btn" type="button" onclick={toggleFit} aria-pressed={fitMode === 'actual'}
+                    aria-label="Toggle fit mode"
+                    title={fitMode === 'fit' ? 'Show actual size (horizontal scroll)' : 'Fit to width'}>
+                {fitMode === 'fit' ? 'Actual size' : 'Fit width'}
+            </button>
+            <button
+                    class="mm-btn"
+                    class:copied
+                    type="button"
+                    onclick={copyRaw}
+                    aria-label={copied ? 'Copied' : 'Copy mermaid source'}
+                    title={copied ? 'Copied' : 'Copy mermaid source'}
+            >
+                {#if copied}
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"
+                         aria-hidden="true">
+                        <circle cx="8" cy="8" r="6.25"/>
+                        <path d="M5 8.1l2.05 2.05L11 6.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                {:else}
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"
+                         aria-hidden="true">
+                        <rect x="5.75" y="5.75" width="7.5" height="7.5"/>
+                        <path d="M10.25 5.75v-2a1 1 0 0 0-1-1h-5.5a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h2"/>
+                    </svg>
+                {/if}
+            </button>
+            <button class="mm-btn" type="button" onclick={toggleCode} aria-pressed={showCode}
+                    aria-label={showCode ? 'Hide code' : 'Show code'}
+                    title={showCode ? 'Hide code' : 'Show code beside diagram'}>
+                {showCode ? 'Hide code' : 'Show code'}
+            </button>
+            <button class="mm-btn mm-btn-icon" type="button" onclick={toggleFullscreen} aria-pressed={isFullscreen}
+                    aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                    title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen'}>{isFullscreen ? '⤡' : '⤢'}</button>
+            <span class="mm-hint">{isFullscreen ? 'press Esc to exit' : 'drag bottom edge to resize'}</span>
+        </div>
+        <div class="mm-body" class:with-raw={showCode}>
+            <div
+                    class="mm-viewport"
+                    class:fit={fitMode === 'fit'}
+                    class:actual={fitMode === 'actual'}
+                    bind:this={viewportEl}
+                    data-fit={fitMode}
+            >
+                <div class="mm-viewport-inner" style:transform={`scale(${zoom})`} style:transform-origin="top left">
+                    <div class="mm-svg" aria-label={title}>{@html svg}</div>
+                </div>
+            </div>
+            {#if showCode}
+                <div class="mm-raw" role="region" aria-label="Mermaid source">
+                    <div class="mm-raw-head">mermaid source</div>
+                    <pre class="mm-raw-body"><code>{rawSource}</code></pre>
+                </div>
+            {/if}
+        </div>
     {/if}
 </div>
 
@@ -160,7 +315,9 @@
     .mermaid-widget {
         border: 2px solid var(--line);
         background: var(--bg);
-        overflow: hidden;
+        overflow: visible;
+        display: flex;
+        flex-direction: column;
     }
 
     .mm-bar {
@@ -195,15 +352,311 @@
         color: var(--ink-3);
     }
 
-    .mm-svg {
-        padding: 0.75rem;
-        overflow-x: auto;
+    .mm-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.4rem 0.5rem;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-2);
+        flex-wrap: wrap;
     }
 
-    .mm-svg :global(svg) {
+    .mm-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 26px;
+        padding: 0 0.45rem;
+        background: var(--bg);
+        border: 1px solid var(--line-3);
+        color: var(--ink-3);
+        font-family: var(--font-body), sans-serif;
+        font-size: 0.75rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: border-color 0.15s, color 0.15s;
+    }
+
+    .mm-btn:hover:not(:disabled) {
+        border-color: var(--crimson);
+        color: var(--crimson);
+    }
+
+    .mm-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .mm-btn[aria-pressed='true'] {
+        border-color: var(--crimson);
+        color: var(--crimson);
+        background: var(--panel-2);
+    }
+
+    .mm-btn:focus-visible {
+        outline: 1px solid var(--crimson);
+        outline-offset: 2px;
+    }
+
+    .mm-btn.copied {
+        border-color: var(--ok);
+        color: var(--ok);
+    }
+
+    .mm-btn-icon {
+        min-width: 26px;
+        font-size: 0.9rem;
+    }
+
+    .mm-btn svg {
+        display: block;
+    }
+
+    .mm-zoom-label {
+        min-width: 3ch;
+        text-align: center;
+        font-family: var(--font-mono), monospace;
+        font-size: 0.72rem;
+        color: var(--ink-3);
+        padding: 0 0.15rem;
+    }
+
+    .mm-hint {
+        margin-left: auto;
+        font-family: var(--font-body), sans-serif;
+        font-size: 0.65rem;
+        color: var(--ink-4);
+        white-space: nowrap;
+    }
+
+    .mm-body {
+        display: contents;
+    }
+
+    .mm-body.with-raw {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.9fr);
+        gap: 0;
+        min-height: 180px;
+        max-height: 70vh;
+    }
+
+    .mm-body.with-raw .mm-viewport {
+        resize: none;
+        min-height: 0;
+        max-height: none;
+        height: 100%;
+        align-self: stretch;
+    }
+
+    .mm-raw {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        max-height: 100%;
+        border-left: 1px solid var(--line);
+        background: var(--well);
+        overflow: hidden;
+    }
+
+    .mm-raw-head {
+        flex: none;
+        font-family: var(--font-body), sans-serif;
+        font-size: 0.65rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink);
+        opacity: 0.6;
+        padding: 0.4rem 0.6rem;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-2);
+    }
+
+    .mm-raw-body {
+        flex: 1;
+        min-height: 0;
+        margin: 0;
+        padding: 0.6rem 0.75rem;
+        overflow: auto;
+        font-family: var(--font-mono), monospace;
+        font-size: 0.78rem;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--ink-2);
+        background: transparent;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line-3) var(--bg-2);
+    }
+
+    .mm-raw-body::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .mm-raw-body::-webkit-scrollbar-track {
+        background: var(--bg-2);
+        border: 1px solid var(--line-2);
+    }
+
+    .mm-raw-body::-webkit-scrollbar-thumb {
+        background: var(--line-3);
+        border: 1px solid var(--line-2);
+    }
+
+    .mm-raw-body::-webkit-scrollbar-thumb:hover {
+        background: var(--crimson);
+        border-color: var(--crimson-deep);
+    }
+
+    .mm-raw-body::-webkit-scrollbar-thumb:active {
+        background: var(--crimson-deep);
+    }
+
+    .mm-raw-body::-webkit-scrollbar-corner {
+        background: var(--bg-2);
+        border-top: 1px solid var(--line-2);
+        border-left: 1px solid var(--line-2);
+    }
+
+    @media (max-width: 900px) {
+        .mm-body.with-raw {
+            grid-template-columns: 1fr;
+        }
+
+        .mm-raw {
+            border-left: none;
+            border-top: 1px solid var(--line);
+            max-height: 260px;
+        }
+    }
+
+    .mermaid-widget:fullscreen .mm-body.with-raw {
+        flex: 1;
+        min-height: 0;
+        max-height: none;
+        height: 100%;
+    }
+
+    .mermaid-widget:fullscreen .mm-body.with-raw .mm-raw {
+        max-height: none;
+    }
+
+    .mm-viewport {
+        overflow: auto;
+        resize: vertical;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        min-height: 180px;
+        max-height: 70vh;
+        min-width: 0;
+        background: var(--bg);
+        /* resize requires overflow != visible — already auto; vertical only so width stays within panel/bubble */
+        scrollbar-width: thin;
+        scrollbar-color: var(--line-3) var(--bg-2);
+    }
+
+    .mm-viewport::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .mm-viewport::-webkit-scrollbar-track {
+        background: var(--bg-2);
+        border: 1px solid var(--line-2);
+    }
+
+    .mm-viewport::-webkit-scrollbar-thumb {
+        background: var(--line-3);
+        border: 1px solid var(--line-2);
+    }
+
+    .mm-viewport::-webkit-scrollbar-thumb:hover {
+        background: var(--crimson);
+        border-color: var(--crimson-deep);
+    }
+
+    .mm-viewport::-webkit-scrollbar-thumb:active {
+        background: var(--crimson-deep);
+    }
+
+    .mm-viewport::-webkit-scrollbar-corner {
+        background: var(--bg-2);
+        border-top: 1px solid var(--line-2);
+        border-left: 1px solid var(--line-2);
+    }
+
+    .mm-viewport:fullscreen {
+        max-height: none;
+        min-height: 100vh;
+        background: var(--bg);
+        border: 2px solid var(--line);
+    }
+
+    .mermaid-widget:fullscreen {
+        background: var(--bg);
+        border: 2px solid var(--line);
+        width: 100vw;
+        height: 100vh;
+        max-height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mermaid-widget:fullscreen .mm-viewport {
+        flex: 1;
+        min-height: 0;
+        max-height: none;
+        resize: none;
+    }
+
+    .mermaid-widget:fullscreen .mm-toolbar {
+        flex: none;
+    }
+
+    .mm-exit-fs {
+        margin-left: auto;
+        border-color: var(--crimson);
+        color: var(--crimson);
+    }
+
+    .mm-viewport-inner {
+        display: inline-block;
+        min-width: 100%;
+    }
+
+    .mm-svg {
+        padding: 0.75rem;
+    }
+
+    /* Fit width (default): constrain to container width */
+    .mm-viewport.fit .mm-svg :global(svg) {
         display: block;
         max-width: 100%;
         height: auto;
+    }
+
+    /* Actual size: honor intrinsic diagram width — scroll when it overflows */
+    .mm-viewport.actual .mm-svg :global(svg) {
+        display: block;
+        max-width: none;
+        width: auto;
+        height: auto;
+    }
+
+    @media (max-width: 600px) {
+        .mm-hint {
+            display: none;
+        }
+
+        .mm-toolbar {
+            gap: 0.25rem;
+        }
     }
 
     .mm-error {

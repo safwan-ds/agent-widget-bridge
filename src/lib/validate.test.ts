@@ -1,11 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import type {Widget} from './types.ts';
-import {parseHarness} from './parse.ts';
+import {parseWidgets} from './parse.ts';
 import {collectInvalid, sanitizeWidgets, validateWidget} from './validate.ts';
 
 function parse(content: string): Widget[] {
-    return sanitizeWidgets(parseHarness(content));
+    return sanitizeWidgets(parseWidgets(content));
 }
 
 test('valid image widget passes (http + sample path)', () => {
@@ -254,7 +254,6 @@ test('text around valid widgets is preserved', () => {
     assert.equal(widgets[1].type, 'divider');
     assert.equal(widgets[2].content, '\nGoodbye');
 });
-
 
 test('sanitizeWidgets attaches __errors to downgraded widgets', () => {
     const bad: Widget = {type: 'chart', attrs: {chartType: 'bar'}, content: 'not,valid,data'};

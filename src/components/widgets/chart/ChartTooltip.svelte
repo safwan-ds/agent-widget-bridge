@@ -29,6 +29,9 @@
         display: flex;
         align-items: baseline;
         gap: 0.35rem;
+        max-width: calc(100% - 16px);
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .t-label {

@@ -1,8 +1,8 @@
 <script lang="ts">
     import {renderMarkdown} from '../../lib/markdown.ts';
-    import {parseHarness} from '../../lib/parse.ts';
+    import {parseWidgets} from '../../lib/parse.ts';
     import {sanitizeWidgets} from '../../lib/validate.ts';
-    import HarnessRenderer from '../HarnessRenderer.svelte';
+    import WidgetRenderer from '../WidgetRenderer.svelte';
     import type {WidgetAttrs} from '../../lib/types.ts';
 
     interface Props {
@@ -43,7 +43,7 @@
             open = attrs.open === 'true';
         }
     });
-    let parsed = $derived(sanitizeWidgets(parseHarness(content)));
+    let parsed = $derived(sanitizeWidgets(parseWidgets(content)));
     let hasWidgets = $derived(parsed.some((b) => b.type !== 'text'));
     let canNest = $derived(depth < MAX_NESTING);
 </script>
@@ -58,7 +58,7 @@
     {#if open}
         <div class="panel-body">
             {#if hasWidgets && canNest}
-                <HarnessRenderer content={content} onAction={onAction} depth={depth + 1}/>
+                <WidgetRenderer content={content} onAction={onAction} depth={depth + 1}/>
             {:else}
                 <div class="markdown-body">{@html renderMarkdown(content)}</div>
             {/if}

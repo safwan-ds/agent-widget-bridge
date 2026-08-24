@@ -184,7 +184,7 @@ test('empty string returns empty or whitespace-only content', () => {
 // ── Widget XML tags ──────────────────────────────────────────────────
 // DOMPurify strips unknown elements like <widget> for security.
 // renderMarkdown is a general-purpose markdown renderer; widget parsing
-// happens in the parse.ts → HarnessRenderer pipeline, not here.
+// happens in the parse.ts → WidgetRenderer pipeline, not here.
 
 test('widget XML tags are sanitized by DOMPurify (security)', () => {
     const input = 'Text before <widget type="alert" variant="info">content</widget> text after';

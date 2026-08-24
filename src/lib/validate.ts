@@ -223,7 +223,7 @@ export function validateWidget(widget: Widget): ValidationResult {
  * anything invalid (unknown type, bad attributes, unparsable content) to
  * plain text flagged with `invalid` / `errors`.
  *
- * @param widgets - Parsed widgets from {@link parseHarness}.
+ * @param widgets - Parsed widgets from {@link parseWidgets}.
  * @returns A new array with invalid widgets replaced by text nodes.
  */
 export function sanitizeWidgets(widgets: Widget[]): Widget[] {
@@ -258,7 +258,7 @@ export interface InvalidWidget {
  * for input to the self-correction loop. Operates on raw parsed widgets so
  * the `[System Error]` message can name each offending widget.
  *
- * @param widgets - Raw parsed widgets from {@link parseHarness} (not yet sanitized).
+ * @param widgets - Raw parsed widgets from {@link parseWidgets} (not yet sanitized).
  * @returns Array of {@link InvalidWidget} entries (empty if all widgets are valid).
  */
 export function collectInvalid(widgets: Widget[]): InvalidWidget[] {

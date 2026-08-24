@@ -62,6 +62,17 @@ function getErrorDetailFromJson(json: unknown, res: Response): string {
     );
 }
 
+/**
+ * Strip `<|tool_call_start|>...<|tool_call_end|>` tokens leaked into the text
+ * stream by open models with function-calling training (Qwen, DeepSeek, etc.)
+ * when no tools are declared in the request.
+ */
+const TOOL_CALL_RE = /<\|tool_call_start\|>[\s\S]*?<\|tool_call_end\|>/g;
+
+function stripToolCallTokens(s: string): string {
+    return s.replace(TOOL_CALL_RE, '');
+}
+
 export async function sendChatStream(
     provider: ProviderSpec,
     apiKey: string,
@@ -95,6 +106,8 @@ export async function sendChatStream(
     const decoder = new TextDecoder();
     let buffer = '';
     let full = '';
+    // Buffer for tool_call tokens that span SSE chunk boundaries.
+    let danglingToolStart = '';
 
     while (true) {
         const {done, value} = await reader.read();
@@ -111,10 +124,24 @@ export async function sendChatStream(
             if (!data) continue;
             try {
                 const json: unknown = JSON.parse(data);
-                const text = extractDelta(provider, json);
-                if (text) {
-                    full += text;
-                    options.onDelta(text);
+                const rawText = extractDelta(provider, json);
+                if (rawText) {
+                    let text = danglingToolStart + rawText;
+                    danglingToolStart = '';
+
+                    // If a `<|tool_call_start|>` appeared but no closing tag yet,
+                    // hold back the incomplete block until the next chunk arrives.
+                    const lastOpen = text.lastIndexOf('<|tool_call_start|>');
+                    if (lastOpen !== -1 && !text.includes('<|tool_call_end|>')) {
+                        danglingToolStart = text.slice(lastOpen);
+                        text = text.slice(0, lastOpen);
+                    }
+
+                    const cleaned = stripToolCallTokens(text);
+                    if (cleaned) {
+                        full += cleaned;
+                        options.onDelta(cleaned);
+                    }
                 }
             } catch {
                 // malformed chunk - skip
@@ -154,5 +181,8 @@ export async function sendChat(
         throw new ApiError(`HTTP ${res.status} from ${provider.label}`, res.status, detail);
     }
 
-    return parseChatResponse(provider, json);
+    const result = parseChatResponse(provider, json);
+    // Also strip tool_call tokens from the non-streaming path.
+    result.content = stripToolCallTokens(result.content);
+    return result;
 }

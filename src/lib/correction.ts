@@ -5,7 +5,7 @@
 // visible chat history. On budget exhaustion the last reply is returned
 // unchanged; callers fall back to the literal-text downgrade.
 
-import {parseHarness} from './parse.ts';
+import {parseWidgets} from './parse.ts';
 import {collectInvalid, type InvalidWidget} from './validate.ts';
 import {buildCorrectionPrompt} from './feedback.ts';
 
@@ -80,17 +80,17 @@ export async function resolveWithCorrection(
 
     if (initialText !== null) {
         text = initialText;
-        invalid = collectInvalid(parseHarness(text));
+        invalid = collectInvalid(parseWidgets(text));
     } else {
         text = await request(system);
-        invalid = collectInvalid(parseHarness(text));
+        invalid = collectInvalid(parseWidgets(text));
     }
 
     while (invalid.length > 0 && retried < max) {
         system += `${system ? '\n' : ''}${buildCorrectionPrompt(invalid)}`;
         text = await request(system);
         retried++;
-        invalid = collectInvalid(parseHarness(text));
+        invalid = collectInvalid(parseWidgets(text));
     }
     return {text, retried, invalid};
 }

@@ -159,7 +159,7 @@ function makeWidget(type: string, attrs: WidgetAttrs, inner: string | undefined,
  * @param content - Raw RP text from the model.
  * @returns Array of parsed widgets (empty text nodes filtered out).
  */
-export function parseHarness(content: string): Widget[] {
+export function parseWidgets(content: string): Widget[] {
     if (!content) return [{type: 'text', attrs: {}, content: ''}];
 
     const widgets: Widget[] = [];
@@ -292,10 +292,10 @@ export function findPendingWidget(content: string): PendingWidget | null {
  * @param content - Raw RP text from the model (may be partial during streaming).
  * @returns A {@link StreamRender} with fully-parsed widgets and an optional pending placeholder.
  */
-export function parseHarnessStreaming(content: string): StreamRender {
+export function parseWidgetsStreaming(content: string): StreamRender {
     const pending = findPendingWidget(content);
-    if (!pending) return {widgets: parseHarness(content), pending: null};
+    if (!pending) return {widgets: parseWidgets(content), pending: null};
     // Everything from the pending open tag onward is in-progress widget content.
     const head = content.slice(0, pending.start);
-    return {widgets: parseHarness(head), pending};
+    return {widgets: parseWidgets(head), pending};
 }

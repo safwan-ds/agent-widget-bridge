@@ -5,7 +5,7 @@ export const W = 340;
 /** SVG viewBox height for chart rendering. */
 export const H = 260;
 /** Padding (in SVG units) around the chart plot area: `{ top, right, bottom, left }`. */
-export const PAD = {top: 24, right: 16, bottom: 36, left: 44};
+export const PAD = {top: 24, right: 28, bottom: 36, left: 44};
 
 /** Color palette for donut chart segments — each maps to a CSS token in src/lib/markdown.css: */
 export const DONUT_COLORS = [

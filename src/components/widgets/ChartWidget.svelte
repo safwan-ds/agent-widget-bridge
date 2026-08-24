@@ -117,11 +117,33 @@
         return donut.segments.length - 1;
     }
 
+    function clampTipPosition(x: number, y: number): { x: number; y: number } {
+        const w = widgetRef?.clientWidth ?? 0;
+        const h = widgetRef?.clientHeight ?? 0;
+        if (w === 0 || h === 0) return {x, y};
+        // Estimate tooltip half-width (max content ~ 160px) + padding; keeps tooltip inside borders
+        // and prevents it from triggering overflow/scrollbars at the widget edge.
+        const halfW = 72;
+        const pad = 8;
+        const minX = halfW + pad;
+        const maxX = w - halfW - pad;
+        let cx = x;
+        if (maxX > minX) cx = Math.max(minX, Math.min(maxX, x));
+        else cx = Math.max(pad, Math.min(w - pad, x));
+        // Keep tooltip (which is translated -130% above the point) inside top border.
+        const minY = 42;
+        let cy = y;
+        if (cy < minY) cy = minY;
+        if (cy > h - pad) cy = h - pad;
+        return {x: cx, y: cy};
+    }
+
     function showTipAt(idx: number, x: number, y: number): void {
         const d = data[idx];
         if (!d) return;
         const seg = donut.segments[idx];
-        tip = {x, y, label: d.label, value: d.value, pct: mode === 'donut' && seg ? seg.pct : undefined};
+        const p = clampTipPosition(x, y);
+        tip = {x: p.x, y: p.y, label: d.label, value: d.value, pct: mode === 'donut' && seg ? seg.pct : undefined};
     }
 
     function showTipAtIndex(idx: number): void {
@@ -222,7 +244,7 @@
                 {#if mode === 'bar'}
                     <BarChart bars={bars} max={max} barW={barW} activeIdx={activeIdx}/>
                 {:else if mode === 'line'}
-                    <LineChart points={points} activeIdx={activeIdx}/>
+                    <LineChart points={points} {max} activeIdx={activeIdx}/>
                 {:else if mode === 'donut'}
                     <DonutChart total={donut.total} r={donut.r} circ={donut.circ} segments={donut.segments}
                                 activeIdx={activeIdx}/>
@@ -247,8 +269,11 @@
         background: var(--bg-2);
         padding: 0.75rem;
         position: relative;
-        max-width: 100%;
-        overflow-x: auto;
+        width: 100%;
+        max-width: min(100%, 34rem);
+        overflow: hidden;
+        box-sizing: border-box;
+        container-type: inline-size;
     }
 
     .chart-title {
@@ -279,14 +304,13 @@
         color: inherit;
         cursor: pointer;
         outline: none;
-        min-height: 260px;
     }
 
     .chart-surface svg {
         display: block;
         width: 100%;
         height: auto;
-        min-height: 260px;
+        max-width: 100%;
     }
 
     .chart-surface:focus-visible {

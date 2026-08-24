@@ -323,8 +323,8 @@
     color: var(--ink);
 }
 
-/* shared harness error base — used by HarnessRenderer unsupported/render-error cards */
-.harness-error {
+/* shared widget error base — used by WidgetRenderer unsupported/render-error cards */
+.widget-error {
     border: 2px dashed var(--line-3);
     padding: 0.5rem 0.75rem;
     font-size: 0.8rem;

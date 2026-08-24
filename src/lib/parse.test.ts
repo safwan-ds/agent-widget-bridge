@@ -1,12 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {findPendingWidget, parseHarness, parseHarnessStreaming} from './parse.ts';
+import {findPendingWidget, parseWidgets, parseWidgetsStreaming} from './parse.ts';
 
 test('complete content has no pending widget', () => {
     const content = 'See this: <widget type="chart" chartType="bar" title="Sales">\nJan,12\nFeb,19\n</widget>\n\nDone.';
     assert.equal(findPendingWidget(content), null);
-    const r = parseHarnessStreaming(content);
-    assert.deepEqual(r.widgets, parseHarness(content));
+    const r = parseWidgetsStreaming(content);
+    assert.deepEqual(r.widgets, parseWidgets(content));
     assert.equal(r.pending, null);
 });
 
@@ -17,7 +17,7 @@ test('chart widget mid-stream withholds raw tag and data, reports pending', () =
     assert.equal(pending.type, 'chart');
     assert.equal(pending.rawType, 'chart');
 
-    const r = parseHarnessStreaming(content);
+    const r = parseWidgetsStreaming(content);
     // Widget tags never leak into rendered widgets.
     assert.equal(r.widgets.some((b) => (b.content ?? '').includes('<widget')), false);
     // Data lines mid-stream are withheld too.
@@ -32,7 +32,7 @@ test('opening tag not terminated yet still reports pending', () => {
     assert.ok(pending);
     assert.equal(pending.type, null);
     assert.equal(pending.rawType, 'chart');
-    const r = parseHarnessStreaming(content);
+    const r = parseWidgetsStreaming(content);
     // An empty text widget is the placeholder-free equivalent of nothing.
     assert.deepEqual(r.widgets, [{type: 'text', attrs: {}, content: ''}]);
 });
@@ -40,7 +40,7 @@ test('opening tag not terminated yet still reports pending', () => {
 test('complete self-closing image is not pending', () => {
     const content = '<widget type="image" url="/samples/architecture.svg" alt="diagram" />';
     assert.equal(findPendingWidget(content), null);
-    const r = parseHarnessStreaming(content);
+    const r = parseWidgetsStreaming(content);
     assert.equal(r.widgets[0].type, 'image');
 });
 
@@ -56,7 +56,7 @@ test('closed widget followed by pending widget keeps earlier content', () => {
     const pending = findPendingWidget(content);
     assert.ok(pending);
     assert.equal(pending.rawType, 'panel');
-    const r = parseHarnessStreaming(content);
+    const r = parseWidgetsStreaming(content);
     // divider + summary text survive; the panel tag is withheld.
     assert.equal(r.widgets.some((b) => b.type === 'divider'), true);
     assert.ok(r.widgets.some((b) => b.type === 'text' && (b.content ?? '').includes('Summary text')));
@@ -75,14 +75,14 @@ test('unclosed choice widget reports pending; closed choice is not pending', () 
     const pending = findPendingWidget(open);
     assert.ok(pending);
     assert.equal(pending.rawType, 'choice');
-    const r = parseHarnessStreaming(open);
+    const r = parseWidgetsStreaming(open);
     // Mid-stream options are withheld; the prose before the tag survives.
     assert.equal(r.widgets.some((b) => (b.content ?? '').includes('Red|red')), false);
     assert.ok(r.widgets.some((b) => b.type === 'text' && (b.content ?? '').includes('Pick one')));
 
     const closed = '<widget type="choice">\nRed|red\nBlue|blue\n</widget>';
     assert.equal(findPendingWidget(closed), null);
-    const done = parseHarnessStreaming(closed);
+    const done = parseWidgetsStreaming(closed);
     assert.equal(done.pending, null);
     assert.equal(done.widgets[0].type, 'choice');
 });
@@ -99,11 +99,11 @@ test('same-type widgets nest: a panel inside a panel parses both', () => {
         '</widget>',
         'Outro',
     ].join('\n');
-    const widgets = parseHarness(content);
+    const widgets = parseWidgets(content);
     assert.deepEqual(widgets.map((b) => b.type), ['text', 'panel', 'text']);
     const outer = widgets[1];
     assert.equal(outer.attrs.title, 'outer');
-    const inner = parseHarness(outer.content ?? '');
+    const inner = parseWidgets(outer.content ?? '');
     assert.deepEqual(inner.map((b) => b.type), ['text', 'alert', 'panel']);
     assert.equal(inner[2].attrs.title, 'inner');
     // The outer close tag never leaks as literal top-level text.
@@ -112,13 +112,13 @@ test('same-type widgets nest: a panel inside a panel parses both', () => {
 
 test('unclosed same-type nesting still renders as literal text', () => {
     const content = '<widget type="panel">a <widget type="panel">b';
-    const widgets = parseHarness(content);
+    const widgets = parseWidgets(content);
     assert.ok(widgets.every((b) => b.type === 'text'));
     assert.ok(widgets.some((b) => (b.content ?? '').includes('<widget type="panel"')));
 });
 
 test('unknown widget type is flagged __invalid', () => {
-    const widgets = parseHarness('before <widget type="kanban">items</widget> after');
+    const widgets = parseWidgets('before <widget type="kanban">items</widget> after');
     const flagged = widgets.find((b) => b.__invalid);
     assert.ok(flagged, 'expected an __invalid text widget');
     assert.match(flagged!.content ?? '', /<widget type="kanban">/);
@@ -138,7 +138,7 @@ test('literal <widget> text inside a complete widget is not pending', () => {
     const content =
         '<widget type="panel" title="Layer by layer">The reply carries <widget type="widget"></widget> tags that the client parses.</widget>';
     assert.equal(findPendingWidget(content), null);
-    const r = parseHarnessStreaming(content);
+    const r = parseWidgetsStreaming(content);
     assert.equal(r.pending, null);
     const panel = r.widgets.find((b) => b.type === 'panel');
     assert.ok(panel, 'panel widget present');
@@ -147,7 +147,7 @@ test('literal <widget> text inside a complete widget is not pending', () => {
     assert.equal(r.widgets.some((b) => (b.content ?? '').includes('<widget type="panel')), false);
 });
 
-function assertArchitectureWidgets(r: ReturnType<typeof parseHarnessStreaming>, msg: string) {
+function assertArchitectureWidgets(r: ReturnType<typeof parseWidgetsStreaming>, msg: string) {
     assert.equal(findPendingWidget(msg), null);
     assert.equal(r.pending, null);
     const types = r.widgets.map((b) => b.type);
@@ -182,7 +182,7 @@ test('architecture-style message with protocol explanation renders fully', () =>
         '<widget type="yesno">Show the pipeline diagram?</widget>',
     ].join('\n');
 
-    const r = parseHarnessStreaming(content);
+    const r = parseWidgetsStreaming(content);
     assertArchitectureWidgets(r, content);
 });
 
@@ -199,7 +199,7 @@ test('unclosed tag in top-level prose is only pending while streaming', () => {
     // streaming. A finished message parses literally and keeps it as text.
     const content = 'The reply carries `<widget type="widget">` tags.';
     assert.ok(findPendingWidget(content), 'streaming parse would show indicator');
-    const widgets = parseHarness(content);
+    const widgets = parseWidgets(content);
     assert.ok(widgets.length > 0);
     assert.ok(widgets.every((b) => b.type === 'text'), 'finished message renders as text');
     assert.ok(widgets.some((b) => (b.content ?? '').includes('<widget type="widget">')));
@@ -209,16 +209,16 @@ test('verbatim architecture message renders every widget (reported bug)', () => 
     const content = [
         "Here's the architecture diagram:",
         '',
-        '<widget type="image" url="/samples/architecture.svg" alt="System architecture diagram" caption="Harness system architecture" size="lg" />',
-        '',
-        'This diagram shows the overall architecture of the **Harness** app — a browser-based AI chat interface that renders replies as interactive UI widgets rather than plain text.',
-        '',
+        '<widget type="image" url="/samples/architecture.svg" alt="System architecture diagram" caption="Widget system architecture" size="lg" />',
+
+        'This diagram shows the overall architecture of the **Widget Bridge** app — a browser-based AI chat interface that renders replies as interactive UI widgets rather than plain text.',
+
         '<widget type="panel" title="Layer by layer" variant="info" open="true">',
         '**1. Client (Browser)**',
-        'The entire app runs in your browser. The chat UI streams replies and parses Harness Render Protocol (HRP) widgets — text, images, panels, charts, steps, action buttons — and renders them as rich elements in real time.',
-        '',
+        'The entire app runs in your browser. The chat UI streams replies and parses Render Protocol (RP) widgets — text, images, panels, charts, steps, action buttons — and renders them as rich elements in real time.',
+
         '**2. Render Protocol**',
-        'The reply carries <widget type="widget"></widget> tags that the client parses as they arrive. In **text mode** (HRP), widgets stream incrementally.',
+        'The reply carries <widget type="widget"></widget> tags that the client parses as they arrive. In **text mode** (RP), widgets stream incrementally.',
         '',
         '**3. LLM Providers**',
         'Your own API keys are used directly from the browser — nothing is proxied through a server:',
@@ -241,7 +241,7 @@ test('verbatim architecture message renders every widget (reported bug)', () => 
         '</widget>',
     ].join('\n');
 
-    const r = parseHarnessStreaming(content);
+    const r = parseWidgetsStreaming(content);
     assertArchitectureWidgets(r, content);
     const panel = r.widgets.find((b) => b.type === 'panel');
     assert.ok(panel && (panel.content ?? '').includes('<widget type="widget">'));

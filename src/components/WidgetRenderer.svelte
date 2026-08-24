@@ -1,5 +1,5 @@
 <script lang="ts">
-    import {parseHarness, parseHarnessStreaming} from '../lib/parse.ts';
+    import {parseWidgets, parseWidgetsStreaming} from '../lib/parse.ts';
     import {sanitizeWidgets} from '../lib/validate.ts';
     import {renderMarkdown} from '../lib/markdown.ts';
     import ImageWidget from './widgets/ImageWidget.svelte';
@@ -35,7 +35,7 @@
     // of raw RP syntax. Once streaming ends, the message is parsed literally:
     // an unclosed <widget> the model wrote as prose stays visible as text.
     let parsed = $derived(
-        streaming ? parseHarnessStreaming(content) : {widgets: parseHarness(content), pending: null}
+        streaming ? parseWidgetsStreaming(content) : {widgets: parseWidgets(content), pending: null}
     );
     let widgets: Widget[] = $derived(sanitizeWidgets(parsed.widgets));
     let showThinking = $derived(streaming && content.trim().length === 0 && !parsed.pending);
@@ -72,11 +72,11 @@
     }
 </script>
 
-<div class="harness" role="region" aria-label="Widget output">
+<div class="widget-renderer" role="region" aria-label="Widget output">
     {#each widgets as widget, i (i)}
         {@const _exhaustive = checkExhaustive(widget)}
         {#if widget.type === 'text' && isInvalid(widget)}
-            <div class="harness-error unsupported-widget">
+            <div class="widget-error unsupported-widget">
                 <span class="ub-label">unsupported widget</span>
                 {#if widgetErrors(widget).length}
                     <ul class="ub-errors">
@@ -131,7 +131,7 @@
 </div>
 
 <style>
-    .harness {
+    .widget-renderer {
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
@@ -184,8 +184,8 @@
         margin: 0.5rem 0;
     }
 
-    /* shared base for error cards — global .harness-error in markdown.css */
-    .harness-error,
+    /* shared base for error cards — global .widget-error in markdown.css */
+    .widget-error,
     .unsupported-widget {
         border: 2px dashed var(--line-3);
         padding: 0.5rem 0.75rem;
@@ -225,6 +225,5 @@
     .ub-errors li {
         margin: 0.15rem 0;
     }
-
 
 </style>

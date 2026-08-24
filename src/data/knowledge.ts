@@ -14,7 +14,7 @@ export interface CatalogEntry {
     about: string;
 }
 
-// Every renderable widget, one line each. Order mirrors HarnessRenderer.svelte.
+// Every renderable widget, one line each. Order mirrors WidgetRenderer.svelte.
 // Single source of truth for the knowledge base catalog — keep in sync with
 // WIDGET_SPECS (widgetspec.ts) and validate.ts WIDGET_TYPES. The exhaustive
 // check below ensures adding a WidgetType without updating this catalog fails.

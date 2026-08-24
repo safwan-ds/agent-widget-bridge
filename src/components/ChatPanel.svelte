@@ -1,5 +1,5 @@
 <script lang="ts">
-    import HarnessRenderer from './HarnessRenderer.svelte';
+    import WidgetRenderer from './WidgetRenderer.svelte';
     import {renderMarkdown} from '../lib/markdown.ts';
     import {highlightRp} from '../lib/highlightRp.ts';
     import type {ChatMessage} from '../lib/types.ts';
@@ -75,8 +75,8 @@
                             </div>
                         {/if}
                         <div class="rendered-pane">
-                            <HarnessRenderer content={msg.content} streaming={msg.id === streamingId}
-                                             onAction={onAction}/>
+                            <WidgetRenderer content={msg.content} streaming={msg.id === streamingId}
+                                            onAction={onAction}/>
                         </div>
                     {:else}
                         <div class="markdown-body">{@html renderMarkdown(msg.content)}</div>

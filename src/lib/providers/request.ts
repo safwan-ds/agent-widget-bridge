@@ -34,6 +34,7 @@ export function buildChatBody(
     return {
         model,
         temperature: DEFAULT_TEMPERATURE,
+        tool_choice: 'none',
         messages: [{role: 'system', content: system}, ...messages.filter((m) => m.role !== 'system')],
     };
 }
