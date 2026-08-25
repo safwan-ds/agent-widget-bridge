@@ -111,4 +111,10 @@
         color: var(--ink-4);
         line-height: 1.4;
     }
+
+    @media (max-width: 600px) {
+        .context-panel {
+            padding: 0.7rem 1rem;
+        }
+    }
 </style>

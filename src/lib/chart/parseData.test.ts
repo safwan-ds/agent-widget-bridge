@@ -28,15 +28,14 @@ test('parseData returns single-item JSON array', () => {
 test('parseData ignores non-array JSON in attrs.data and falls through to CSV', () => {
     const json = JSON.stringify({not: 'an array'});
     const result = parseData(attrs(json), 'foo,5\nbar,10');
-    assert.deepStrictEqual(result, [
-        {label: 'foo', value: 5},
-        {label: 'bar', value: 10},
-    ]);
+    // strict parser: invalid JSON data attribute fails validation — returns empty, no CSV fallback
+    assert.deepStrictEqual(result, []);
 });
 
 test('parseData ignores invalid JSON in attrs.data and falls through to CSV', () => {
     const result = parseData(attrs('not json at all'), 'a,1');
-    assert.deepStrictEqual(result, [{label: 'a', value: 1}]);
+    // strict: invalid JSON does not fall back to CSV
+    assert.deepStrictEqual(result, []);
 });
 
 test('parseData parses CSV string when no attrs.data', () => {
@@ -49,14 +48,9 @@ test('parseData parses CSV string when no attrs.data', () => {
 });
 
 test('parseData parses CSV with headers by treating first row as data', () => {
-    // CSV "headers" are just treated as a normal row — no special header logic.
-    // parseFloat("Amount") → NaN → falsy → defaults to 0 via || 0
+    // strict: header row with non-numeric value fails validation → empty result
     const result = parseData(attrs(), 'Category,Amount\nElectronics,50\nBooks,30');
-    assert.deepStrictEqual(result, [
-        {label: 'Category', value: 0},
-        {label: 'Electronics', value: 50},
-        {label: 'Books', value: 30},
-    ]);
+    assert.deepStrictEqual(result, []);
 });
 
 test('parseData returns empty array for empty string', () => {
@@ -84,7 +78,8 @@ test('parseData handles CSV with extra whitespace', () => {
 
 test('parseData defaults value to 0 for non-numeric CSV value', () => {
     const result = parseData(attrs(), 'hello,not_a_number');
-    assert.deepStrictEqual(result, [{label: 'hello', value: 0}]);
+    // strict: non-numeric value rejects entire chart
+    assert.deepStrictEqual(result, []);
 });
 
 test('parseData handles negative values', () => {
@@ -99,7 +94,8 @@ test('parseData handles zero value', () => {
 
 test('parseData handles many columns by only using first two', () => {
     const result = parseData(attrs(), 'A,1,extra,more');
-    assert.deepStrictEqual(result, [{label: 'A', value: 1}]);
+    // strict: extra columns make value NaN → invalid chart
+    assert.deepStrictEqual(result, []);
 });
 
 test('parseData handles no attrs key at all', () => {

@@ -68,6 +68,7 @@
     .limit-notice-actions {
         display: flex;
         gap: 0.5rem;
+        flex-wrap: wrap;
     }
 
     .limit-notice-btn {
@@ -79,6 +80,7 @@
         font-size: 0.75rem;
         font-weight: 600;
         cursor: pointer;
+        touch-action: manipulation;
     }
 
     .limit-notice-btn:hover {
@@ -102,5 +104,20 @@
         padding: 0.45rem 1.5rem;
         font-size: 0.78rem;
         color: var(--warn);
+    }
+
+    @media (max-width: 600px) {
+        .limit-notice {
+            padding: 0.75rem 1rem;
+        }
+
+        .limit-overridden {
+            padding: 0.45rem 1rem;
+        }
+
+        .limit-notice-btn {
+            min-height: 44px;
+            padding: 0.45rem 0.7rem;
+        }
     }
 </style>

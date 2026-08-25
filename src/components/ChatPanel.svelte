@@ -2,6 +2,7 @@
     import WidgetRenderer from './WidgetRenderer.svelte';
     import {renderMarkdown} from '../lib/markdown.ts';
     import {highlightRp} from '../lib/highlightRp.ts';
+    import {copyWithFallback} from '../lib/clipboard.ts';
     import type {ChatMessage} from '../lib/types.ts';
 
     interface Props {
@@ -33,11 +34,8 @@
     });
 
     async function copyMessage(id: number, text: string): Promise<void> {
-        try {
-            await navigator.clipboard.writeText(text);
-        } catch {
-            return;
-        }
+        const ok = await copyWithFallback(text);
+        if (!ok) return;
         if (copyTimers[id]) clearTimeout(copyTimers[id]);
         copied[id] = true;
         copyTimers[id] = setTimeout(() => {
@@ -131,6 +129,9 @@
         display: flex;
         flex-direction: column;
         gap: 1rem;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        min-width: 0;
     }
 
     .chat-panel::-webkit-scrollbar {
@@ -149,6 +150,7 @@
         display: flex;
         gap: 0.75rem;
         max-width: 82%;
+        min-width: 0;
     }
 
     .message.user {
@@ -159,6 +161,25 @@
     .message.assistant {
         align-self: flex-start;
         max-width: 92%;
+    }
+
+    @media (max-width: 600px) {
+        .chat-panel {
+            padding: 0.75rem;
+            gap: 0.75rem;
+        }
+
+        .message {
+            max-width: 88%;
+        }
+
+        .message.assistant {
+            max-width: 96%;
+        }
+
+        .bubble {
+            padding: 0.65rem 0.75rem;
+        }
     }
 
     .bubble {
@@ -197,6 +218,7 @@
     .actions {
         display: flex;
         margin-top: 0.5rem;
+        gap: 0.5rem;
     }
 
     .action-btn {
@@ -210,6 +232,13 @@
         color: var(--ink-3);
         cursor: pointer;
         transition: border-color 0.15s, color 0.15s;
+    }
+
+    @media (max-width: 600px) {
+        .action-btn {
+            width: 44px;
+            height: 44px;
+        }
     }
 
     .action-btn:hover {

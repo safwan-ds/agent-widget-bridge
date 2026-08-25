@@ -21,8 +21,8 @@
     let src: string = $derived(attrs.url ? resolveUrl(attrs.url) : '');
 
     const sizes: Record<string, string> = {
-        sm: '180px',
-        md: '320px',
+        sm: 'clamp(120px, 30vw, 180px)',
+        md: 'clamp(180px, 40vw, 320px)',
         lg: '100%',
     };
 
@@ -60,14 +60,18 @@
 <style>
     .image-widget {
         margin: 0.5rem 0;
+        max-width: 100%;
+        overflow: hidden;
     }
 
     .image-widget .img-btn {
         display: block;
+        max-width: 100%;
         padding: 0;
         border: none;
         background: none;
         cursor: zoom-in;
+        touch-action: manipulation;
     }
 
     .image-widget .img-btn.expanded {
@@ -77,6 +81,8 @@
     .image-widget img {
         border: 1px solid var(--line-2);
         display: block;
+        max-width: 100%;
+        height: auto;
         transition: border-color 0.15s;
     }
 
@@ -103,6 +109,12 @@
         text-align: center;
         color: var(--ink-4);
         font-size: 0.85rem;
+    }
+
+    @media (max-width: 600px) {
+        .placeholder {
+            padding: 1rem;
+        }
     }
 
     .sr-only {

@@ -549,6 +549,9 @@
         align-items: center;
         justify-content: center;
         z-index: 100;
+        overflow-y: auto;
+        padding: 1rem;
+        -webkit-overflow-scrolling: touch;
     }
 
     .modal {
@@ -556,9 +559,13 @@
         border: 2px solid var(--line-3);
         padding: 1.5rem;
         width: min(480px, calc(100vw - 2rem));
+        max-height: 85dvh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         display: flex;
         flex-direction: column;
         gap: 0.9rem;
+        margin: auto;
     }
 
     .modal h2 {
@@ -664,6 +671,7 @@
         display: flex;
         align-items: stretch;
         gap: 0.5rem;
+        flex-wrap: wrap;
     }
 
     .model-row :global(.model-select) {
@@ -742,6 +750,7 @@
         display: flex;
         gap: 0.6rem;
         justify-content: flex-end;
+        flex-wrap: wrap;
         margin-top: 0.25rem;
     }
 
@@ -782,5 +791,41 @@
     .actions button:disabled {
         opacity: 0.5;
         cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+        .modal {
+            padding: 1rem;
+            width: calc(100vw - 1rem);
+            max-height: 90dvh;
+        }
+
+        .field > input, .field > select {
+            font-size: 16px;
+            padding: 0.6rem 0.7rem;
+            min-height: 44px;
+        }
+
+        .model-row > input[type="text"] {
+            font-size: 16px;
+            min-height: 44px;
+        }
+
+        .inline-btn {
+            min-height: 44px;
+            padding: 0.5rem 0.8rem;
+        }
+
+        .actions button {
+            min-height: 44px;
+            flex: 1 1 140px;
+        }
+    }
+
+    @media (max-height: 600px) {
+        .overlay {
+            align-items: flex-start;
+            padding-top: 0.75rem;
+        }
     }
 </style>

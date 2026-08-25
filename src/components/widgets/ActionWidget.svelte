@@ -2,6 +2,7 @@
     import type {ActionKind, WidgetAttrs} from '../../lib/types.ts';
     import {isActionKind} from '../../lib/types.ts';
     import {ACTION_LINE_RE} from '../../lib/validate.ts';
+    import {copyWithFallback} from '../../lib/clipboard.ts';
 
     interface Props {
         attrs?: WidgetAttrs;
@@ -43,7 +44,7 @@
         return out;
     });
 
-    let copied: boolean = $state(false);
+    let copiedIdx: number | null = $state(null);
     let copyTimer: ReturnType<typeof setTimeout> | null = null;
     $effect(() => {
         return () => {
@@ -51,16 +52,13 @@
         };
     });
 
-    async function run(action: ParsedAction): Promise<void> {
+    async function run(action: ParsedAction, idx: number): Promise<void> {
         if (action.type === 'copy') {
-            try {
-                await navigator.clipboard.writeText(action.value);
-                copied = true;
-                if (copyTimer) clearTimeout(copyTimer);
-                copyTimer = setTimeout(() => (copied = false), 1500);
-            } catch {
-                /* ignore */
-            }
+            const ok = await copyWithFallback(action.value);
+            if (!ok) return;
+            copiedIdx = idx;
+            if (copyTimer) clearTimeout(copyTimer);
+            copyTimer = setTimeout(() => (copiedIdx = null), 1500);
         } else if (action.type === 'url') {
             const url = action.value;
             if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/')) {
@@ -90,10 +88,10 @@
             {#each actions as action, i (i)}
                 <button
                         class="action-btn {action.type}"
-                        onclick={() => run(action)}
+                        onclick={() => run(action, i)}
                 >
                     {#if action.type === 'copy'}
-                        {copied ? '✓ Copied' : (action.label || 'Copy')}
+                        {copiedIdx === i ? '✓ Copied' : (action.label || 'Copy')}
                     {:else}
                         {action.label}
                     {/if}
@@ -133,6 +131,14 @@
         padding: 0.4rem 0.8rem;
         cursor: pointer;
         transition: border-color 0.15s, color 0.15s, background 0.15s;
+        touch-action: manipulation;
+    }
+
+    @media (max-width: 600px) {
+        .action-btn {
+            min-height: 44px;
+            padding: 0.6rem 1rem;
+        }
     }
 
     .action-btn:hover {

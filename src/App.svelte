@@ -1,3 +1,4 @@
+<!--suppress CssOverwrittenProperties -->
 <script lang="ts">
     import ChatPanel from './components/ChatPanel.svelte';
     import ContextPanel from './components/ContextPanel.svelte';
@@ -248,6 +249,11 @@
         margin: 0;
         padding: 0;
         box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    :global(button:focus:not(:focus-visible)) {
+        outline: none;
     }
 
     :global(body) {
@@ -255,6 +261,7 @@
         background: var(--bg);
         color: var(--ink-2);
         height: 100vh;
+        height: 100dvh;
         overflow: hidden;
     }
 
@@ -262,6 +269,8 @@
         display: flex;
         flex-direction: column;
         height: 100vh;
+        height: 100dvh;
+        padding-top: env(safe-area-inset-top, 0px);
         border-top: var(--brand-bar, 4px) solid var(--crimson);
     }
 
@@ -284,5 +293,13 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        min-width: 0;
+    }
+
+    @media (max-width: 600px) {
+        .demo-banner {
+            padding: 6px 12px;
+            font-size: 11px;
+        }
     }
 </style>

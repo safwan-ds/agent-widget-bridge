@@ -7,6 +7,7 @@
 <script lang="ts">
     import {Workflow} from '@lucide/svelte';
     import DOMPurify from 'dompurify';
+    import {copyWithFallback} from '../../lib/clipboard.ts';
     import type {WidgetAttrs} from '../../lib/types.ts';
 
     interface Props {
@@ -59,17 +60,14 @@
     }
 
     async function copyRaw() {
-        try {
-            await navigator.clipboard.writeText(rawSource);
-            copied = true;
-            if (copyTimer) clearTimeout(copyTimer);
-            copyTimer = setTimeout(() => {
-                copied = false;
-                copyTimer = null;
-            }, 2000);
-        } catch {
-            // ignore clipboard errors
-        }
+        const ok = await copyWithFallback(rawSource);
+        if (!ok) return;
+        copied = true;
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+            copied = false;
+            copyTimer = null;
+        }, 2000);
     }
 
     function toggleFullscreen() {
@@ -315,9 +313,10 @@
     .mermaid-widget {
         border: 2px solid var(--line);
         background: var(--bg);
-        overflow: visible;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
+        max-width: 100%;
     }
 
     .mm-bar {
@@ -377,6 +376,7 @@
         line-height: 1;
         cursor: pointer;
         transition: border-color 0.15s, color 0.15s;
+        touch-action: manipulation;
     }
 
     .mm-btn:hover:not(:disabled) {
@@ -656,6 +656,22 @@
 
         .mm-toolbar {
             gap: 0.25rem;
+        }
+
+        .mm-btn {
+            min-height: 44px;
+            min-width: 32px;
+            height: auto;
+            padding: 0.45rem 0.5rem;
+        }
+
+        .mm-viewport {
+            min-height: 140px;
+            max-height: 50dvh;
+        }
+
+        .mm-body.with-raw .mm-viewport {
+            max-height: none;
         }
     }
 

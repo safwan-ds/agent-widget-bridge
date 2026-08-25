@@ -135,6 +135,9 @@
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
     }
 
     .thinking {

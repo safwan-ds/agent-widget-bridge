@@ -61,9 +61,11 @@
         background: var(--bg);
         border: 2px solid var(--line-3);
         padding: 0.5rem 0.7rem;
+        min-height: 44px;
         cursor: pointer;
         user-select: none;
         transition: border-color 0.15s;
+        box-sizing: border-box;
     }
 
     .select-trigger:hover, .select-trigger:focus-within {
@@ -99,7 +101,7 @@
         z-index: 10;
         display: flex;
         flex-direction: column;
-        max-height: 260px;
+        max-height: min(260px, 50dvh);
     }
 
     .select-filter {
@@ -131,6 +133,7 @@
         border: none;
         background: transparent;
         padding: 0.45rem 0.7rem;
+        min-height: 44px;
         color: var(--ink-2);
         font-size: 0.82rem;
         font-family: var(--font-body), sans-serif;
@@ -151,5 +154,16 @@
         border-top: 1px solid var(--line-3);
         color: var(--ink-4);
         font-style: italic;
+    }
+
+    @media (max-width: 600px) {
+        .select-value {
+            font-size: 16px;
+        }
+
+        .select-filter {
+            font-size: 16px;
+            min-height: 44px;
+        }
     }
 </style>

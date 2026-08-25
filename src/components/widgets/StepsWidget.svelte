@@ -45,6 +45,14 @@
         border: 1px solid var(--line);
         background: var(--bg-2);
         padding: 0.75rem;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    @media (max-width: 600px) {
+        .steps-widget {
+            padding: 0.6rem;
+        }
     }
 
     .steps-title {

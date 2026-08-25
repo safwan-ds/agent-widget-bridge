@@ -14,7 +14,7 @@ import {
     isDemoBuild,
     isDemoConfig,
 } from './demo.ts';
-import type {ProviderConfig} from './providers/index.ts';
+import type {ProviderConfig} from './providers';
 
 /* ---------- constants ---------- */
 

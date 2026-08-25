@@ -37,6 +37,14 @@
         letter-spacing: 0.05em;
         cursor: pointer;
         transition: border-color 0.15s, color 0.15s, background 0.15s;
+        touch-action: manipulation;
+    }
+
+    @media (max-width: 600px) {
+        .chart-mode {
+            min-height: 44px;
+            padding: 0.45rem 0.7rem;
+        }
     }
 
     .chart-mode:hover {

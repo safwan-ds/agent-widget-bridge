@@ -54,6 +54,8 @@
         display: flex;
         align-items: center;
         gap: 0.75rem;
+        flex-wrap: wrap;
+        min-width: 0;
     }
 
     .header h1 {
@@ -84,10 +86,12 @@
         background: var(--panel-2);
         border: 1px solid var(--line-3);
         padding: 0.28rem 0.6rem;
-        max-width: 300px;
+        max-width: clamp(120px, 40vw, 300px);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+        min-width: 0;
+        flex-shrink: 1;
     }
 
     .provider-chip .dot {
@@ -109,6 +113,8 @@
         margin-left: auto;
         display: flex;
         gap: 0.5rem;
+        flex-wrap: wrap;
+        min-width: 0;
     }
 
     .settings-btn {
@@ -130,5 +136,47 @@
     .settings-btn:focus-visible {
         outline: 1px solid var(--crimson);
         outline-offset: 2px;
+    }
+
+    @media (max-width: 600px) {
+        .header {
+            padding: 0.75rem 1rem;
+        }
+
+        .badge {
+            display: none;
+        }
+
+        .header h1 {
+            font-size: 0.95rem;
+        }
+
+        .provider-chip {
+            max-width: min(42vw, 160px);
+            font-size: 0.68rem;
+            padding: 0.22rem 0.45rem;
+        }
+
+        .settings-btn {
+            min-height: 44px;
+            padding: 0.45rem 0.7rem;
+            font-size: 0.72rem;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .header-inner {
+            gap: 0.5rem;
+        }
+
+        .provider-chip {
+            max-width: 100%;
+            flex-basis: 100%;
+            order: 10;
+        }
+
+        .header-actions {
+            gap: 0.4rem;
+        }
     }
 </style>

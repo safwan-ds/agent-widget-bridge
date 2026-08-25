@@ -8,6 +8,14 @@ export const WELCOME = `## Welcome to Agent Widget Bridge demo
 
 I render **Markdown** and speak the **Render Protocol** — rich widgets stream in live, with indicators like *creating a chart…* while each one is being prepared.
 
+<widget type="chart" chartType="bar" title="At a glance — weekly activity (outside panels)">
+Mon,18
+Tue,32
+Wed,24
+Thu,41
+Fri,29
+</widget>
+
 <widget type="panel" title="Render protocol — status" variant="success" open="false">
 <widget type="alert" variant="success">
 The render protocol is live. Try asking me for a diagram, a terminal session, an interactive chart, or highlighted code.

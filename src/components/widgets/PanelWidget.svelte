@@ -72,6 +72,7 @@
         margin: 0.5rem 0;
         overflow: hidden;
         background: var(--bg-2);
+        max-width: 100%;
     }
 
     .panel-header {
@@ -79,6 +80,7 @@
         align-items: center;
         gap: 0.5rem;
         padding: 0.6rem 0.75rem;
+        min-height: 44px;
         cursor: pointer;
         user-select: none;
         background: color-mix(in srgb, var(--accent) 10%, transparent);
@@ -89,6 +91,7 @@
         text-align: left;
         color: inherit;
         margin: 0;
+        touch-action: manipulation;
     }
 
     .panel-header:hover {
@@ -110,10 +113,14 @@
 
     .panel-title {
         flex: 1;
+        min-width: 0;
         font-size: 0.82rem;
         font-weight: 600;
         color: var(--ink-2);
         font-family: var(--font-display), sans-serif;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .panel-toggle {
@@ -124,5 +131,14 @@
     .panel-body {
         padding: 0.75rem;
         border-top: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+        overflow-x: auto;
+        min-width: 0;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 600px) {
+        .panel-body {
+            padding: 0.6rem;
+        }
     }
 </style>

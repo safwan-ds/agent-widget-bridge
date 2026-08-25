@@ -1,6 +1,7 @@
 <script lang="ts">
     import type {WidgetAttrs} from '../../lib/types.ts';
     import {highlightCode} from '../../lib/highlight.ts';
+    import {copyWithFallback} from '../../lib/clipboard.ts';
 
     interface Props {
         attrs?: WidgetAttrs;
@@ -23,14 +24,11 @@
     );
 
     async function copyCode(): Promise<void> {
-        try {
-            await navigator.clipboard.writeText(codeText);
-            copied = true;
-            if (copyTimer) clearTimeout(copyTimer);
-            copyTimer = setTimeout(() => (copied = false), 2000);
-        } catch {
-            /* ignore clipboard errors */
-        }
+        const ok = await copyWithFallback(codeText);
+        if (!ok) return;
+        copied = true;
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => (copied = false), 2000);
     }
 </script>
 
@@ -87,6 +85,8 @@
         padding: 0.4rem 0.75rem;
         background: var(--panel);
         border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+        min-width: 0;
     }
 
     .filename {
@@ -94,6 +94,11 @@
         color: var(--ink-3);
         font-weight: 600;
         font-family: var(--font-mono), monospace;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
     }
 
     .lang {
@@ -119,6 +124,8 @@
         height: 24px;
         cursor: pointer;
         transition: background 0.15s, color 0.15s;
+        flex-shrink: 0;
+        touch-action: manipulation;
     }
 
     .copy-btn:hover {
@@ -138,6 +145,17 @@
 
     .copy-btn svg {
         display: block;
+    }
+
+    @media (max-width: 600px) {
+        .code-header {
+            padding: 0.5rem 0.6rem;
+        }
+
+        .copy-btn {
+            width: 44px;
+            height: 44px;
+        }
     }
 
     .code-body {

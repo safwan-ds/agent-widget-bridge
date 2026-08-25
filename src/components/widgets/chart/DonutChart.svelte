@@ -1,18 +1,15 @@
 <script lang="ts">
-    import {H, PAD, W} from '../../../lib/chart/constants.ts';
-
     interface Props {
         total: number;
         r: number;
         circ: number;
         segments: Array<{ color: string; dash: number; offset: number }>;
         activeIdx: number | null;
+        cx: number;
+        cy: number;
     }
 
-    let {total, r, circ, segments, activeIdx}: Props = $props();
-    let plotH = H - PAD.top - PAD.bottom;
-    let cy = PAD.top + plotH / 2 + 6;
-    let cx = W / 2;
+    let {total, r, circ, segments, activeIdx, cx, cy}: Props = $props();
 
     function formatTotal(n: number): string {
         if (Number.isInteger(n)) return String(n);

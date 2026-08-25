@@ -59,6 +59,20 @@
         cursor: pointer;
         border: 1px solid;
         transition: background 0.15s;
+        touch-action: manipulation;
+    }
+
+    @media (max-width: 600px) {
+        .btn {
+            min-height: 44px;
+            padding: 0.6rem 0.75rem;
+        }
+    }
+
+    @media (max-width: 340px) {
+        .yesno-actions {
+            flex-direction: column;
+        }
     }
 
     .btn.yes {

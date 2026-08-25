@@ -14,7 +14,7 @@
   <textarea
           bind:value
           onkeydown={onKeydown}
-          placeholder="Ask me to generate images, panels, or UI elements..."
+          placeholder="Ask to generate images, panels, or UI…"
           aria-label="Message"
           rows="1"
           disabled={loading}
@@ -28,13 +28,15 @@
     .input-bar {
         display: flex;
         gap: 0.5rem;
-        padding: 0.9rem 1.5rem;
+        padding: 0.9rem 1.5rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
         background: var(--panel);
         border-top: 2px solid var(--crimson);
     }
 
     .input-bar textarea {
         flex: 1;
+        min-height: 44px;
+        max-height: 120px;
         background: var(--bg);
         border: 2px solid var(--line-3);
         padding: 0.7rem 0.9rem;
@@ -62,6 +64,9 @@
 
     .input-bar textarea::placeholder {
         color: var(--ink-4);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .input-bar button {
@@ -75,6 +80,8 @@
         cursor: pointer;
         transition: background 0.15s;
         min-width: 80px;
+        min-height: 44px;
+        align-self: flex-end;
     }
 
     .input-bar button:hover:not(:disabled) {
@@ -98,6 +105,23 @@
     @keyframes spin {
         to {
             transform: rotate(360deg);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .input-bar {
+            padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+        }
+
+        .input-bar textarea {
+            font-size: 16px;
+            min-height: 44px;
+        }
+
+        .input-bar button {
+            min-height: 44px;
+            padding: 0 1rem;
+            min-width: 72px;
         }
     }
 </style>

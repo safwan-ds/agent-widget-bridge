@@ -33,6 +33,8 @@
         border: 1px solid var(--alt-color);
         padding: 0.6rem 0.75rem;
         margin: 0.5rem 0;
+        max-width: 100%;
+        overflow: hidden;
     }
 
     .alert-icon {
@@ -43,6 +45,9 @@
 
     .alert-content {
         flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .alert-content :global(p) {

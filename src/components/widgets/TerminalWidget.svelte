@@ -14,24 +14,7 @@
     const user: string = $derived(attrs.user || '$');
     let lines: TerminalLine[] = $derived(parseTerminal(content, user));
 
-    let copiedLine = $state<number | null>(null);
-    let copyTimer: ReturnType<typeof setTimeout> | null = null;
-    $effect(() => {
-        return () => {
-            if (copyTimer) clearTimeout(copyTimer);
-        };
-    });
 
-    async function copyLine(line: TerminalLine): Promise<void> {
-        try {
-            await navigator.clipboard.writeText(line.text.substring(user.length).trim());
-        } catch {
-            return;
-        }
-        copiedLine = lines.indexOf(line);
-        if (copyTimer) clearTimeout(copyTimer);
-        copyTimer = setTimeout(() => (copiedLine = null), 1500);
-    }
 </script>
 
 <div class="terminal" role="region" aria-label="Terminal output">
@@ -40,14 +23,10 @@
         <span class="term-title">{title}</span>
     </div>
     <div class="term-body">
-        {#each lines as line, i}
+        {#each lines as line}
             {#if line.kind === 'prompt'}
                 <div class="term-line prompt">
                     <span class="term-prompt">{line.text}</span>
-                    <button class="term-copy" aria-label="Copy command" title="Copy command"
-                            onclick={() => copyLine(line)}>
-                        {copiedLine === i ? '✓' : '⧉'}
-                    </button>
                 </div>
             {:else}
                 <div class="term-line output">{line.text}</div>
@@ -64,6 +43,7 @@
         font-family: var(--font-mono, 'JetBrains Mono', monospace), monospace;
         font-size: 0.85rem;
         overflow: hidden;
+        max-width: 100%;
     }
 
     .term-bar {
@@ -92,6 +72,8 @@
     .term-body {
         padding: 0.75rem;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
     }
 
     .term-line {
@@ -108,28 +90,6 @@
 
     .term-prompt {
         color: var(--ok, #3dd68c);
-    }
-
-    .term-copy {
-        background: none;
-        border: 1px solid var(--line);
-        color: var(--ink);
-        font-family: inherit;
-        font-size: 0.75rem;
-        padding: 0 0.35rem;
-        cursor: pointer;
-        opacity: 0;
-        transition: opacity 0.15s;
-    }
-
-    .term-line.prompt:hover .term-copy,
-    .term-copy:focus-visible {
-        opacity: 1;
-    }
-
-    .term-copy:focus-visible {
-        outline: 1px solid var(--crimson);
-        outline-offset: 2px;
     }
 
     .term-cursor {

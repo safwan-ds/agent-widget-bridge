@@ -112,6 +112,14 @@
         padding: 0.45rem 0.6rem;
         cursor: pointer;
         transition: border-color 0.15s, background 0.15s, color 0.15s;
+        touch-action: manipulation;
+    }
+
+    @media (max-width: 600px) {
+        .option-btn {
+            min-height: 44px;
+            padding: 0.6rem 0.75rem;
+        }
     }
 
     .option-btn:hover {
