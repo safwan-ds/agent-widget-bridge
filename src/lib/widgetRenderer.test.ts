@@ -41,7 +41,23 @@ test('pipeline: panel widget with title and content', () => {
     assert.equal(widgets[0].content, 'Some details');
 });
 
-test('pipeline: code widget', () => {
+test('pipeline: fenced code block becomes a code widget', () => {
+    const widgets = pipeline('```python\nprint("hello")\n```');
+    assert.equal(widgets.length, 1);
+    assert.equal(widgets[0].type, 'code');
+    assert.equal(widgets[0].attrs.lang, 'python');
+    assert.equal(widgets[0].content, 'print("hello")');
+});
+
+test('pipeline: fenced code block with filename', () => {
+    const widgets = pipeline('```javascript filename=demo.js\nconst x = 1;\n```');
+    assert.equal(widgets.length, 1);
+    assert.equal(widgets[0].type, 'code');
+    assert.equal(widgets[0].attrs.lang, 'javascript');
+    assert.equal(widgets[0].attrs.filename, 'demo.js');
+});
+
+test('pipeline: legacy <widget type="code"> still parses (back-compat)', () => {
     const widgets = pipeline(
         '<widget type="code" lang="python">print("hello")</widget>'
     );
@@ -204,7 +220,9 @@ test('pipeline: sequence of different widget types', () => {
     const input = [
         '<widget type="alert" variant="info">First</widget>',
         '<widget type="divider" />',
-        '<widget type="code" lang="ts">const x = 1;</widget>',
+        '```ts',
+        'const x = 1;',
+        '```',
         '<widget type="steps">Step A</widget>',
     ].join('\n');
     const widgets = pipeline(input);

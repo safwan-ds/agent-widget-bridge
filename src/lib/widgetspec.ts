@@ -109,7 +109,9 @@ export function signatureFor(type: WidgetType): string {
 /**
  * Build the `<widgets>` prompt section: a TS-like type catalog of all widget
  * signatures, inserted into the system prompt so the model knows the exact
- * attribute contracts.
+ * attribute contracts. Excludes `code` — code is emitted as GFM fenced blocks
+ * (parsed into code widgets), never as `<widget type="code">`; the spec entry
+ * stays for validation and back-compat parsing.
  *
  * @returns The full `<widgets>…</widgets>` string for the system prompt.
  */
@@ -117,9 +119,11 @@ export function buildWidgetsPromptSection(): string {
     const lines = [
         '<widgets>',
         '// You may emit these widgets. Attributes after "?" are optional.',
+        '// For code, emit GFM fenced blocks (```lang … ```), not a widget tag.',
         'type WidgetCatalog = {',
     ];
-    for (const t of Object.keys(WIDGET_SPECS) as WidgetType[]) lines.push(`  ${signatureFor(t)};`);
+    const prompted = (Object.keys(WIDGET_SPECS) as WidgetType[]).filter((t) => t !== 'code');
+    for (const t of prompted) lines.push(`  ${signatureFor(t)};`);
     lines.push('};', '</widgets>');
     return lines.join('\n');
 }

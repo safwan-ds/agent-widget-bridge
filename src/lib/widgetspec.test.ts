@@ -17,13 +17,15 @@ test('signatures embed the same enums as validate.ts', () => {
     assert.match(signatureFor('image'), /sm\|md\|lg/);
 });
 
-test('buildWidgetsPromptSection wraps in <widgets> with every type present', () => {
+test('buildWidgetsPromptSection wraps in <widgets> with prompted types present', () => {
     const section = buildWidgetsPromptSection();
     assert.ok(section.startsWith('<widgets>'));
     assert.ok(section.endsWith('</widgets>'));
-    for (const t of ['image', 'panel', 'alert', 'code', 'chart', 'steps', 'action', 'yesno', 'divider']) {
+    for (const t of ['image', 'panel', 'alert', 'chart', 'steps', 'action', 'yesno', 'divider']) {
         assert.ok(section.includes(t), `missing ${t}`);
     }
+    // code is retired from the prompted catalog — fenced blocks, not a widget tag.
+    assert.ok(!section.includes('  code{'), 'code signature must not be prompted');
 });
 
 test('catalog covers every WidgetType including terminal, choice, and mermaid', () => {
@@ -45,6 +47,12 @@ test('catalog covers every WidgetType including terminal, choice, and mermaid', 
     const section = buildWidgetsPromptSection();
     for (const t of ALL) {
         assert.ok(signatureFor(t).length > 0, `no signature for ${t}`);
+        if (t === 'code') {
+            // Retired from the prompted catalog (fenced blocks instead), but the
+            // spec entry stays for validation and back-compat parsing.
+            assert.ok(!section.includes('  code{'), 'catalog must not prompt code');
+            continue;
+        }
         assert.ok(section.includes(t), `catalog missing ${t}`);
     }
     assert.deepEqual(Object.keys(WIDGET_SPECS).sort(), [...ALL].sort());

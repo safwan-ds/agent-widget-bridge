@@ -1,11 +1,15 @@
-// Render Protocol (RP) — <widget> XML tags.
+// Render Protocol (RP) — <widget> XML tags + GFM fenced code blocks.
 // The agent emits structured widgets the client parses and renders as rich UI.
+// Code is emitted as standard fenced blocks (```lang / ~~~lang, optional
+// filename=…) — never as <widget type="code"> (still parsed for back-compat).
+// Fenced spans shield their contents: <widget> tags inside fences are literal
+// text, never parsed as widgets (and never pending while streaming).
 //
 // Supported widget types (the type attribute selects the widget; "…" is content):
 //   <widget type="image" url="..." alt="..." caption="..." size="sm|md|lg" />
 //   <widget type="panel" title="..." variant="info|success|warning|danger|default" open="true|false">…markdown…</widget>
 //   <widget type="alert" variant="info|success|warning|danger">…markdown…</widget>
-//   <widget type="code" lang="javascript" filename="example.js">…code…</widget>
+//   ```javascript filename="example.js" …code… ```  → code widget
 //   <widget type="chart" chartType="bar|line|donut" title="..." data="[{\"label\":\"A\",\"value\":10}]">A,10 …</widget>
 //   <widget type="steps" title="...">…</widget>
 //   <widget type="action" title="...">Copy|copy:value …</widget>
@@ -32,6 +36,168 @@ function parseAttributes(attrString: string): WidgetAttrs {
         attrs[m[1]] = m[2].replace(/\\(["\\])/g, '$1');
     }
     return attrs;
+}
+
+// ── Fenced code blocks ───────────────────────────────────────────────
+// The model emits code as standard GFM fences (``` or ~~~, ≥3 chars). A fence
+// span shields its contents from widget parsing, and top-level fence spans
+// become {type:'code'} widgets reusing the internal code widget contract
+// (attrs lang/filename → CodeWidget.svelte). Fences inside a widget's inner
+// content are left alone — they stay literal inner content for markdown.ts.
+
+/** A fenced code span: offsets plus the attrs derived from the info string. */
+export interface FenceRange {
+    /** Offset of the opening fence line start (including ≤3 spaces indent). */
+    start: number;
+    /** Offset just past the opening line's newline (== contentStart). */
+    openEnd: number;
+    /** Offset where the code content starts (== openEnd). */
+    contentStart: number;
+    /** Offset where the code content ends (closing line start, or EOF). */
+    contentEnd: number;
+    /** Offset just past the closing line's newline (or EOF when unclosed). */
+    end: number;
+    /** False when the fence never closes (rest of input, streaming-friendly). */
+    closed: boolean;
+    /** First info-string token, when it looks like a language. */
+    lang?: string;
+    /** filename=… info-string token, if present. */
+    filename?: string;
+}
+
+const LANG_RE = /^[\w+.-]+$/;
+
+// Split an info string into whitespace-separated tokens, honoring single and
+// double quotes so filename="my file.js" survives as one token.
+function splitInfoTokens(info: string): string[] {
+    const out: string[] = [];
+    const re = /[^\s"']+|"[^"]*"|'[^']*'/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(info)) !== null) out.push(m[0]);
+    return out;
+}
+
+function stripQuotes(s: string): string {
+    if (s.length >= 2 && ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'")))) {
+        return s.slice(1, -1);
+    }
+    return s;
+}
+
+// First token → lang (when it is not key=value and looks like a language);
+// key=value tokens provide filename=… (bare or quoted, may contain spaces)
+// and a lang=… override. Quoted values are extracted before whitespace
+// splitting so filename="my file.js" survives as one value.
+function parseFenceInfo(info: string): { lang?: string; filename?: string } {
+    const text = (info || '').trim();
+    if (!text) return {};
+    let lang: string | undefined;
+    let filename: string | undefined;
+    const kvRe = /([A-Za-z_-]+)=("[^"]*"|'[^']*'|\S+)/g;
+    let m: RegExpExecArray | null;
+    while ((m = kvRe.exec(text)) !== null) {
+        const value = stripQuotes(m[2]);
+        if (!value) continue;
+        if (m[1] === 'filename') filename = value;
+        else if (m[1] === 'lang' && LANG_RE.test(value)) lang = value;
+    }
+    const firstTok = splitInfoTokens(text)[0] ?? '';
+    const first = stripQuotes(firstTok);
+    if (!first.includes('=') && LANG_RE.test(first) && lang === undefined) {
+        lang = first;
+    }
+    return {lang, filename};
+}
+
+// Scan all fenced code spans in the input (closed spans plus at most one
+// trailing unclosed span). Opening fences allow ≤3 leading spaces; backtick
+// info strings containing a backtick are not fences (per CommonMark).
+export function findFences(content: string): FenceRange[] {
+    const ranges: FenceRange[] = [];
+    if (!content) return ranges;
+    interface FenceLine {
+        text: string;
+        start: number;
+        end: number;
+    }
+    const lines: FenceLine[] = [];
+    let off = 0;
+    const chunks = content.split('\n');
+    for (let i = 0; i < chunks.length; i++) {
+        const chunk = chunks[i];
+        const start = off;
+        const end = i < chunks.length - 1 ? start + chunk.length + 1 : start + chunk.length;
+        lines.push({text: chunk.endsWith('\r') ? chunk.slice(0, -1) : chunk, start, end});
+        off = end;
+    }
+    interface OpenFence {
+        char: string;
+        len: number;
+        start: number;
+        openEnd: number;
+        lang?: string;
+        filename?: string;
+    }
+    let open: OpenFence | null = null;
+    for (const line of lines) {
+        if (!open) {
+            const m = /^( {0,3})(`{3,}|~{3,})(.*)$/.exec(line.text);
+            if (!m) continue;
+            const marker = m[2];
+            const info = m[3] ?? '';
+            if (marker[0] === '`' && info.includes('`')) continue;
+            const {lang, filename} = parseFenceInfo(info);
+            open = {char: marker[0], len: marker.length, start: line.start, openEnd: line.end, lang, filename};
+            continue;
+        }
+        const m = /^( {0,3})(`{3,}|~{3,})\s*$/.exec(line.text);
+        if (m && m[2][0] === open.char && m[2].length >= open.len) {
+            ranges.push({
+                start: open.start,
+                openEnd: open.openEnd,
+                contentStart: open.openEnd,
+                contentEnd: line.start,
+                end: line.end,
+                closed: true,
+                ...(open.lang ? {lang: open.lang} : {}),
+                ...(open.filename ? {filename: open.filename} : {}),
+            });
+            open = null;
+        }
+    }
+    if (open) {
+        ranges.push({
+            start: open.start,
+            openEnd: open.openEnd,
+            contentStart: open.openEnd,
+            contentEnd: content.length,
+            end: content.length,
+            closed: false,
+            ...(open.lang ? {lang: open.lang} : {}),
+            ...(open.filename ? {filename: open.filename} : {}),
+        });
+    }
+    return ranges;
+}
+
+// Fence range containing index, if any (end-exclusive).
+function fenceAt(ranges: FenceRange[], index: number): FenceRange | undefined {
+    for (const r of ranges) {
+        if (index >= r.start && index < r.end) return r;
+    }
+    return undefined;
+}
+
+// Build a {type:'code'} widget from a fence span fully inside a top-level gap.
+// Closed fences drop the single newline terminating the last content line;
+// unclosed (streaming) fences keep the raw remainder.
+function fenceWidget(content: string, fence: FenceRange): Widget {
+    let code = content.slice(Math.min(fence.contentStart, content.length), Math.min(fence.contentEnd, content.length));
+    if (fence.closed) code = code.replace(/\r?\n$/, '');
+    const attrs: WidgetAttrs = {};
+    if (fence.lang) attrs.lang = fence.lang;
+    if (fence.filename) attrs.filename = fence.filename;
+    return {type: 'code', attrs, content: code};
 }
 
 // Scan an opening tag <widget …> starting at openStart (index of the '<').
@@ -86,15 +252,22 @@ function scanOpenTag(content: string, openStart: number): ScannedTag | null {
 // The closing tag is generic </widget>, so a widget's close is found with a
 // stack: every non-self-closing <widget …> nested inside pushes, every
 // </widget> pops, and the first </widget> that empties the stack closes the
-// target widget. Returns { start, end } of that close tag, or null when the
-// widget is unclosed (or contains an unterminated nested tag).
-function findClose(content: string, from: number): { start: number; end: number } | null {
+// target widget. Tokens inside fenced code spans are skipped — a </widget>
+// written in code never closes the widget. Returns { start, end } of that
+// close tag, or null when the widget is unclosed (or contains an
+// unterminated nested tag).
+function findClose(content: string, from: number, fences: FenceRange[] = []): { start: number; end: number } | null {
     const re = /<widget\b|<\/widget\s*>/g;
     re.lastIndex = from;
     const stack: string[] = [];
     for (; ;) {
         const m = re.exec(content);
         if (!m) return null;
+        const fenced = fenceAt(fences, m.index);
+        if (fenced) {
+            re.lastIndex = fenced.end;
+            continue;
+        }
         const token = m[0];
         if (token[1] === '/') {
             // </widget> — closes the innermost open widget.
@@ -154,7 +327,8 @@ function makeWidget(type: string, attrs: WidgetAttrs, inner: string | undefined,
 /**
  * Parse raw RP text into an array of {@link Widget} objects.
  * Handles self-closing and paired `<widget>` tags, nesting, unclosed tags,
- * and strips empty text nodes.
+ * GFM fenced code blocks (``` / ~~~ → code widgets), and strips empty text
+ * nodes. `<widget>` tags inside fenced spans are literal text, never widgets.
  *
  * @param content - Raw RP text from the model.
  * @returns Array of parsed widgets (empty text nodes filtered out).
@@ -162,13 +336,40 @@ function makeWidget(type: string, attrs: WidgetAttrs, inner: string | undefined,
 export function parseWidgets(content: string): Widget[] {
     if (!content) return [{type: 'text', attrs: {}, content: ''}];
 
+    const fences = findFences(content);
     const widgets: Widget[] = [];
     const openRe = /<widget\b/g;
     let lastIndex = 0;
     let match: RegExpExecArray | null;
 
+    // Push the top-level gap [from, to): plain text interleaved with fence
+    // spans fully inside the gap (each becomes a code widget). Fences that
+    // merely straddle the gap edge belong to a widget span — leave them alone.
+    const pushGap = (from: number, to: number): void => {
+        if (from >= to) return;
+        let pos = from;
+        for (const fence of fences) {
+            if (fence.end <= from || fence.start >= to) continue;
+            if (fence.start < from || fence.end > to) continue;
+            if (fence.start > pos) {
+                widgets.push({type: 'text', attrs: {}, content: content.slice(pos, fence.start)});
+            }
+            widgets.push(fenceWidget(content, fence));
+            pos = fence.end;
+        }
+        if (pos < to) {
+            widgets.push({type: 'text', attrs: {}, content: content.slice(pos, to)});
+        }
+    };
+
     while ((match = openRe.exec(content)) !== null) {
         const openStart = match.index;
+        const fenced = fenceAt(fences, openStart);
+        if (fenced) {
+            // Opening tag inside a fenced span — literal code, skip the span.
+            openRe.lastIndex = fenced.end;
+            continue;
+        }
         const tag = scanOpenTag(content, openStart);
         if (!tag) {
             // Unterminated tag - skip past the '<' and treat as literal text below.
@@ -180,9 +381,9 @@ export function parseWidgets(content: string): Widget[] {
         delete attrs['type']; // the type attribute selects the widget, not a widget attr
         const type = tag.type;
 
-        // Text before this widget
+        // Text/code before this widget
         if (openStart > lastIndex) {
-            widgets.push({type: 'text', attrs: {}, content: content.slice(lastIndex, openStart)});
+            pushGap(lastIndex, openStart);
         }
 
         if (tag.selfClosing) {
@@ -194,7 +395,7 @@ export function parseWidgets(content: string): Widget[] {
         }
 
         // Find the matching </widget>, honoring nesting of any widget type.
-        const close = findClose(content, openEnd);
+        const close = findClose(content, openEnd, fences);
 
         if (!close) {
             // Unclosed widget - treat the opening tag as literal text.
@@ -217,9 +418,9 @@ export function parseWidgets(content: string): Widget[] {
         openRe.lastIndex = lastIndex;
     }
 
-    // Remaining text after last widget
+    // Remaining text/code after last widget
     if (lastIndex < content.length) {
-        widgets.push({type: 'text', attrs: {}, content: content.slice(lastIndex)});
+        pushGap(lastIndex, content.length);
     }
 
     return widgets.filter((b) => b.type !== 'text' || (b.content ?? '').trim().length > 0);
@@ -252,15 +453,26 @@ export interface StreamRender {
  * Find the first opening `<widget>` tag that has no matching close, indicating
  * the widget the model is still emitting. Complete widgets are skipped as whole
  * spans so inner literal `<widget>` text is never mistaken for a pending widget.
+ * Tags inside fenced code spans are literal code and never pending; a trailing
+ * unclosed fence instead reports a pending `code` widget.
  *
  * @param content - Raw RP text from the model (may be partial).
  * @returns A {@link PendingWidget} describing the in-progress tag, or `null` if complete.
  */
 export function findPendingWidget(content: string): PendingWidget | null {
     if (!content) return null;
+    const fences = findFences(content);
     const openRe = /<widget\b/g;
+    // Spans of complete top-level widgets — an unclosed fence starting inside
+    // one belongs to that widget's content, not to a top-level code widget.
+    const completeSpans: Array<{ start: number; end: number }> = [];
     let m: RegExpExecArray | null;
     while ((m = openRe.exec(content)) !== null) {
+        const fenced = fenceAt(fences, m.index);
+        if (fenced) {
+            openRe.lastIndex = fenced.end;
+            continue;
+        }
         const tag = scanOpenTag(content, m.index);
         if (!tag) {
             // Opening tag itself is still being typed (<widget type="ba).
@@ -268,26 +480,34 @@ export function findPendingWidget(content: string): PendingWidget | null {
         }
         if (tag.selfClosing) {
             // Complete self-closing tag — jump past it.
+            completeSpans.push({start: m.index, end: tag.endIndex});
             openRe.lastIndex = tag.endIndex;
             continue;
         }
-        const close = findClose(content, tag.endIndex);
+        const close = findClose(content, tag.endIndex, fences);
         if (close) {
             // Complete widget — jump past the whole span so inner literal <widget …>
             // text is never examined as a candidate pending widget.
+            completeSpans.push({start: m.index, end: close.end});
             openRe.lastIndex = close.end;
             continue;
         }
         // Opened at top level and never closed: the rest of the stream is its content.
         return {type: (tag.type || null) as WidgetType | null, rawType: tag.type, start: m.index};
     }
+    for (const fence of fences) {
+        if (fence.closed) continue;
+        if (completeSpans.some((s) => fence.start >= s.start && fence.start < s.end)) continue;
+        return {type: 'code', rawType: 'code', start: fence.start};
+    }
     return null;
 }
 
 /**
  * Parse content that may still be streaming. Complete widgets render as usual;
- * while a widget is mid-stream the raw text it has already produced is hidden
- * and surfaced as `pending` for a placeholder indicator.
+ * while a widget (or fenced code block) is mid-stream the raw text it has
+ * already produced is hidden and surfaced as `pending` for a placeholder
+ * indicator.
  *
  * @param content - Raw RP text from the model (may be partial during streaming).
  * @returns A {@link StreamRender} with fully-parsed widgets and an optional pending placeholder.
@@ -295,7 +515,7 @@ export function findPendingWidget(content: string): PendingWidget | null {
 export function parseWidgetsStreaming(content: string): StreamRender {
     const pending = findPendingWidget(content);
     if (!pending) return {widgets: parseWidgets(content), pending: null};
-    // Everything from the pending open tag onward is in-progress widget content.
+    // Everything from the pending open tag (or fence) onward is in-progress content.
     const head = content.slice(0, pending.start);
     return {widgets: parseWidgets(head), pending};
 }

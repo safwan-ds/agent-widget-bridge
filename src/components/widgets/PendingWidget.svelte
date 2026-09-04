@@ -16,7 +16,7 @@
         image: 'showing an image…',
         panel: 'opening a panel…',
         alert: 'preparing an alert…',
-        code: 'formatting a code widget…',
+        code: 'formatting code…',
         chart: 'creating a chart…',
         steps: 'building steps…',
         action: 'adding actions…',

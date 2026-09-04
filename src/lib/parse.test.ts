@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {findPendingWidget, parseWidgets, parseWidgetsStreaming} from './parse.ts';
+import {findFences, findPendingWidget, parseWidgets, parseWidgetsStreaming} from './parse.ts';
 
 test('complete content has no pending widget', () => {
     const content = 'See this: <widget type="chart" chartType="bar" title="Sales">\nJan,12\nFeb,19\n</widget>\n\nDone.';
@@ -247,4 +247,143 @@ test('verbatim architecture message renders every widget (reported bug)', () => 
     assert.ok(panel && (panel.content ?? '').includes('<widget type="widget">'));
     const yesno = r.widgets.find((b) => b.type === 'yesno');
     assert.ok(yesno && (yesno.content ?? '').includes('<widget type="image'));
+});
+
+// ── Fenced code blocks (``` / ~~~ → code widgets) ────────────────────
+
+test('closed fence becomes a code widget with lang', () => {
+    const widgets = parseWidgets('Here:\n\n```javascript\nconst x = 1;\n```\n\nDone.');
+    assert.deepEqual(widgets.map((b) => b.type), ['text', 'code', 'text']);
+    const code = widgets[1];
+    assert.equal(code.attrs.lang, 'javascript');
+    assert.equal(code.content, 'const x = 1;');
+    assert.ok(!widgets.some((b) => (b.content ?? '').includes('```')), 'no raw fence leaks');
+});
+
+test('fence info string maps filename= and lang=', () => {
+    const bare = parseWidgets('```js filename=app.js\nx\n```');
+    assert.equal(bare[0].type, 'code');
+    assert.equal(bare[0].attrs.lang, 'js');
+    assert.equal(bare[0].attrs.filename, 'app.js');
+    const quoted = parseWidgets('``` filename="my file.js"\nx\n```');
+    assert.equal(quoted[0].type, 'code');
+    assert.equal(quoted[0].attrs.filename, 'my file.js');
+    assert.ok(!('lang' in quoted[0].attrs), 'no lang when info has only filename');
+    const bareLang = parseWidgets('```typescript\nx\n```');
+    assert.equal(bareLang[0].attrs.lang, 'typescript');
+});
+
+test('tilde fences work and longer runs contain shorter ones', () => {
+    const tilde = parseWidgets('~~~python\nprint(1)\n~~~');
+    assert.equal(tilde[0].type, 'code');
+    assert.equal(tilde[0].attrs.lang, 'python');
+    const nested = parseWidgets('````\n```\nnot a fence\n```\n````');
+    assert.equal(nested.length, 1);
+    assert.equal(nested[0].type, 'code');
+    assert.ok((nested[0].content ?? '').includes('```'), 'inner backticks stay literal');
+});
+
+test('four-space-indented fences are not code widgets', () => {
+    const widgets = parseWidgets('    ```\n    code\n    ```');
+    assert.ok(widgets.every((b) => b.type === 'text'), 'indented block stays text');
+});
+
+test('widget tags inside a fenced block are literal text', () => {
+    const content = [
+        'Before',
+        '',
+        '```xml',
+        '<widget type="panel" title="P">',
+        'body',
+        '</widget>',
+        '<widget type="image" url="https://example.com/x.png" />',
+        '```',
+        '',
+        'After',
+    ].join('\n');
+    const widgets = parseWidgets(content);
+    assert.deepEqual(widgets.map((b) => b.type), ['text', 'code', 'text']);
+    const code = widgets[1];
+    assert.ok((code.content ?? '').includes('<widget type="panel" title="P">'));
+    assert.ok((code.content ?? '').includes('</widget>'));
+    assert.ok((code.content ?? '').includes('<widget type="image"'));
+    assert.equal(findPendingWidget(content), null);
+    const r = parseWidgetsStreaming(content);
+    assert.equal(r.pending, null);
+    assert.deepEqual(r.widgets.map((b) => b.type), ['text', 'code', 'text']);
+});
+
+test('unclosed widget tag inside a fence never becomes pending', () => {
+    const content = '```\nconst s = "<widget type="widget">";\nmore code\n```';
+    assert.equal(findPendingWidget(content), null);
+    const widgets = parseWidgets(content);
+    assert.equal(widgets.length, 1);
+    assert.equal(widgets[0].type, 'code');
+});
+
+test('fences mix with real widgets at top level', () => {
+    const content = [
+        '<widget type="alert" variant="info">Note</widget>',
+        '',
+        '```js',
+        'const x = 1;',
+        '```',
+        '',
+        '<widget type="divider" />',
+    ].join('\n');
+    const widgets = parseWidgets(content);
+    assert.deepEqual(widgets.map((b) => b.type), ['alert', 'code', 'divider']);
+});
+
+test('fence inside a widget stays inner content (markdown renders it)', () => {
+    const content = [
+        '<widget type="panel" title="P">',
+        'Some prose.',
+        '',
+        '```js',
+        'const x = 1;',
+        '```',
+        '</widget>',
+    ].join('\n');
+    const widgets = parseWidgets(content);
+    assert.deepEqual(widgets.map((b) => b.type), ['panel']);
+    assert.ok((widgets[0].content ?? '').includes('```js'), 'fence stays in panel content');
+    assert.equal(findPendingWidget(content), null);
+});
+
+test('unclosed fence parses the remainder as code', () => {
+    const content = 'Intro\n\n```js\nconst x = 1;\nmore';
+    const widgets = parseWidgets(content);
+    assert.deepEqual(widgets.map((b) => b.type), ['text', 'code']);
+    assert.equal(widgets[1].attrs.lang, 'js');
+    assert.ok((widgets[1].content ?? '').includes('const x = 1;'));
+});
+
+test('unclosed fence mid-stream withholds raw fences, reports pending code', () => {
+    const content = 'Here is code:\n\n```python\nprint("hi")';
+    const pending = findPendingWidget(content);
+    assert.ok(pending);
+    assert.equal(pending.type, 'code');
+    assert.equal(pending.rawType, 'code');
+    const r = parseWidgetsStreaming(content);
+    assert.equal(r.widgets.some((b) => (b.content ?? '').includes('```')), false);
+    assert.equal(r.widgets.some((b) => (b.content ?? '').includes('print("hi")')), false);
+    assert.ok(r.widgets.some((b) => b.type === 'text' && (b.content ?? '').includes('Here is code')));
+});
+
+test('closed fence is not pending; unclosed fence inside a complete widget is not top-level pending', () => {
+    assert.equal(findPendingWidget('```js\nx\n```'), null);
+    const panelUnclosedFence = '<widget type="panel" title="P">\nIntro\n\n```js\nx';
+    // The panel itself is unclosed, so the panel is pending (fence is its content).
+    const pending = findPendingWidget(panelUnclosedFence);
+    assert.ok(pending);
+    assert.equal(pending.rawType, 'panel');
+});
+
+test('findFences reports closed and unclosed spans', () => {
+    const fences = findFences('a\n```js\nx\n```\nb\n~~~\ny');
+    assert.equal(fences.length, 2);
+    assert.equal(fences[0].closed, true);
+    assert.equal(fences[0].lang, 'js');
+    assert.equal(fences[1].closed, false);
 });

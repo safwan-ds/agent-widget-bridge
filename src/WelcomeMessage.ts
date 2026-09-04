@@ -70,14 +70,14 @@ VITE ready in 1.6s
 </widget>
 
 <widget type="panel" title="Code — highlighted example" variant="default" open="false">
-<widget type="code" lang="javascript" filename="demo.js">
+\`\`\`javascript filename=demo.js
 // syntax highlighting + line numbers + soft wrap
 const greeting = "hello";
 function shout(text) {
   return text.toUpperCase();
 }
 console.log(shout(greeting));
-</widget>
+\`\`\`
 </widget>
 
 <widget type="panel" title="Walkthrough and actions" variant="default" open="false">

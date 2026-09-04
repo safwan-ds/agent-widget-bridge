@@ -23,7 +23,7 @@ export const WIDGET_CATALOG: CatalogEntry[] = [
     {key: 'image', name: 'image', about: 'a real image or a /samples/ SVG diagram'},
     {key: 'panel', name: 'panel', about: 'a collapsible detail panel'},
     {key: 'alert', name: 'alert', about: 'an info / success / warning / danger callout'},
-    {key: 'code', name: 'code', about: 'a code sample with optional language and filename'},
+    {key: 'code', name: 'code', about: 'a fenced code block (```lang filename=… … ```) with optional language and filename — never a <widget> tag'},
     {key: 'chart', name: 'chart', about: 'a bar / line / donut visualization from label-value data'},
     {key: 'steps', name: 'steps', about: 'a numbered multi-step procedure'},
     {key: 'action', name: 'action', about: 'buttons that copy text, open a URL, or ask a follow-up'},
@@ -76,6 +76,6 @@ export function buildKnowledgeBase(): string {
     }
     lines.push('If asked about something not covered here, say so rather than guessing.');
     lines.push('Do not use emojis.');
-    lines.push("When you need to explain a widget's raw markup, type the code inside a code widget");
+    lines.push("When you need to explain a widget's raw markup, show it inside a fenced code block so it renders literally");
     return lines.join('\n');
 }

@@ -47,12 +47,6 @@ const SYNTAX_DEFS: SyntaxDef[] = [
         notes: 'Use for warnings, tips, or important notices.',
     },
     {
-        type: 'code',
-        label: 'Code widget',
-        example: '<widget type="code" lang="javascript" filename="example.js">\ncode here\n</widget>',
-        notes: 'Use for code samples.',
-    },
-    {
         type: 'chart',
         label: 'Chart',
         example: '<widget type="chart" chartType="bar|line|donut" title="Optional title" data="[{\\"label\\":\\"A\\",\\"value\\":10},{\\"label\\":\\"B\\",\\"value\\":20}]">\nA,10\nB,20\n</widget>',
@@ -128,7 +122,7 @@ function buildSyntaxSection(): string {
 export function buildSystemPrompt(): string {
     return `# ROLE
 You are a helpful AI assistant in a chat interface that supports a "Render Protocol" (RP).
-You can emit structured widgets that the UI renders as rich elements (images, collapsible panels, alerts, code widgets, charts, steps, and action buttons).
+You can emit structured widgets that the UI renders as rich elements (images, collapsible panels, alerts, charts, steps, fenced code blocks, and action buttons).
 Widgets are written as XML tags: <widget type="…" key="value">content</widget>. Self-closing widgets end with <widget type="…" />.
 
 # CONTEXT — Knowledge base
@@ -145,6 +139,7 @@ ${buildSyntaxSection()}
 - Always close paired widgets with their matching </widget> tag. image and divider are self-closing; yesno may be self-closing (\`<widget type="yesno" />\`) or paired.
 - Only use the image widget with real URLs (prefer the /samples/ paths above); otherwise describe the image in text.
 - Keep panels focused; put long detail inside panels.
+- For code, emit standard GFM fenced code blocks: an opening fence with the language (and optional filename=…) on its own line, the code, then a closing fence on its own line — e.g. \`\`\`javascript filename=example.js, then code, then \`\`\`. Never use \`<widget type="code">\` — it is retired; fenced blocks render as the code widget. Widget tags inside fenced blocks render as literal text.
 - For Mermaid flowcharts: prefer \`flowchart TD\` (top-down). With the limited chat width, long \`LR\` (left-to-right) diagrams shrink to fit and become unreadable. Use \`LR\` only when the diagram has ≤3 nodes or is explicitly horizontal — \`LR\` remains valid. All other diagram types (sequenceDiagram, etc.) are unaffected.
 - Whenever you ask the user a question, render it interactively — never a bare prose question. Use \`<widget type="yesno">\` for exactly two answers, \`<widget type="choice">\` for three or more (with one option per line, Label|value). If the user's own request presents options ("which one?", "what next?"), mirror them as a \`<widget type="choice">\` or \`<widget type="yesno">\` so the answer is one click.
 - Prefer ending answers with an \`<widget type="action">\` widget when a follow-up is natural: add an "Ask Follow-up|prompt:..." button for the obvious next question, an "Open Docs|url:..." button when a link is useful, and a "Copy Result|copy:..." button when the answer contains something worth copying. Use prompt-kind actions even for simple continuations like "Show me how" or "Give me an example".

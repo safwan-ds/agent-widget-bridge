@@ -25,9 +25,19 @@ test('catalog lists every WidgetType and the prose list keeps its syntax example
     for (const t of ['text', 'image', 'divider', 'yesno', 'choice', 'panel', 'alert', 'code', 'chart', 'steps', 'action', 'terminal']) {
         assert.ok(p.includes(t), `prompt missing ${t}`);
     }
-    assert.ok(p.includes('11. Terminal — `terminal'), 'prompt missing auto-generated terminal signature');
+    assert.ok(p.includes('10. Terminal — `terminal'), 'prompt missing auto-generated terminal signature');
     assert.ok(p.includes('<widget type="terminal"'), 'prompt missing terminal example');
     assert.ok(p.includes('<widget type="chart" chartType="bar|line|donut"'));
+});
+
+test('code widget tag is retired in favor of fenced blocks', () => {
+    const p = buildSystemPrompt();
+    assert.ok(!p.includes('type="code" lang='), 'retired code widget example must not be taught');
+    assert.ok(!p.includes('Code widget'), 'retired Code widget label must be gone');
+    assert.ok(!p.includes('code{'), 'code signature must not be in the prompted catalog');
+    assert.ok(p.includes('Never use `<widget type="code">`'), 'prompt must retire the code widget tag');
+    assert.ok(p.includes('fenced code blocks'), 'prompt must teach fenced code blocks');
+    assert.ok(p.includes('filename='), 'prompt must teach the filename= info token');
 });
 
 test('prompt has clear section headers and guardrails', () => {
