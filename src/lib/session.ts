@@ -5,12 +5,16 @@
 
 import type { ChatMessage } from './types.ts';
 import type { ProviderConfig } from './providers.ts';
-import { estimateTokens } from './history.ts';
+import { estimateTokens, MAX_HISTORY_TOKENS } from './history.ts';
 
 /** Default maximum number of messages in a chat session. */
 export const DEFAULT_MAX_MESSAGES = 40;
-/** Default token budget for the chat context window. */
-export const DEFAULT_MAX_TOKENS = 3000;
+/**
+ * Default token budget for the chat context window. Aliased to
+ * history.ts MAX_HISTORY_TOKENS (single canonical literal) so the session
+ * gate and the payload pruning can never silently drift apart.
+ */
+export const DEFAULT_MAX_TOKENS = MAX_HISTORY_TOKENS;
 
 /**
  * Resolve effective session limits, preferring provider-specific overrides

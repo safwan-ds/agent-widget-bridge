@@ -14,16 +14,15 @@ export interface CatalogEntry {
   about: string;
 }
 
-// Every renderable widget, one line each — except `code`. Code is plain
-// markdown the model already knows; listing it here frames it as an emittable
-// `<widget>` type and teaches the retired `<widget type="code">` tag form.
-// Order mirrors WidgetRenderer.svelte. Single source of truth for the
+// Every emittable widget, one line each — except `code` (plain markdown the
+// model already knows; listing it frames it as an emittable `<widget>` type)
+// and `text` (bare prose, the default — not a widget). Order mirrors
+// WidgetRenderer.svelte. Single source of truth for the
 // knowledge base catalog — keep in sync with WIDGET_SPECS (widgetspec.ts)
 // and validate.ts WIDGET_TYPES. The exhaustive check below ensures adding a
-// WidgetType (other than the deliberately excluded `code`) without updating
-// this catalog fails.
+// WidgetType (other than the deliberately excluded `code`/`text`) without
+// updating this catalog fails.
 export const WIDGET_CATALOG: CatalogEntry[] = [
-  { key: 'text', name: 'text', about: 'markdown prose' },
   { key: 'image', name: 'image', about: 'a real image or a /samples/ SVG diagram' },
   { key: 'panel', name: 'panel', about: 'a collapsible detail panel' },
   { key: 'alert', name: 'alert', about: 'an info / success / warning / danger callout' },
@@ -58,10 +57,10 @@ export const WIDGET_CATALOG: CatalogEntry[] = [
 ];
 
 // Compile-time exhaustiveness: catalog must cover every WidgetType except the
-// deliberately excluded `code` (see above). Adding any other WidgetType
+// deliberately excluded `code`/`text` (see above). Adding any other WidgetType
 // without a matching catalog entry triggers a type error.
 const _catalogByKey = Object.fromEntries(WIDGET_CATALOG.map((e) => [e.key, e])) as Record<
-  Exclude<WidgetType, 'code'>,
+  Exclude<WidgetType, 'code' | 'text'>,
   CatalogEntry
 >;
 void _catalogByKey;
@@ -96,10 +95,7 @@ export function buildKnowledgeBase(): string {
   for (const s of SAMPLE_IMAGES) lines.push(`  - ${s.path}: ${s.about}`);
   lines.push('LLM providers in Settings (browser-direct; bring your own API key):');
   for (const p of PROVIDERS) {
-    const status = p.browserBlocked
-      ? 'NOT reachable from the browser'
-      : 'reachable from the browser';
-    lines.push(`  - ${p.label}: ${status}`);
+    lines.push(`  - ${p.label}`);
   }
   lines.push('If asked about something not covered here, say so rather than guessing.');
   lines.push('Do not use emojis.');

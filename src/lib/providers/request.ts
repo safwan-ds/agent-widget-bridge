@@ -1,11 +1,26 @@
+import { ApiError } from './errors.ts';
 import type { ChatMessageIn, ChatResult, ProviderSpec } from './types.ts';
 
 const DEFAULT_MAX_TOKENS_ANTHROPIC = 1024;
 const DEFAULT_TEMPERATURE = 0.7;
 const PROVIDER_KIND_ANTHROPIC = 'anthropic';
 
-export function buildChatHeaders(provider: ProviderSpec, apiKey: string): Record<string, string> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+/** Throw when the provider has no endpoint configured (shared guard for chat/models). */
+export function assertEndpoint(provider: ProviderSpec): void {
+  if (!provider.baseUrl) {
+    throw new ApiError(`no endpoint configured for ${provider.id}`, 0);
+  }
+}
+
+export function buildChatHeaders(
+  provider: ProviderSpec,
+  apiKey: string,
+  options: { json?: boolean } = {},
+): Record<string, string> {
+  // GET probes (models list, CORS probe) must not send Content-Type —
+  // Anthropic preflights reject it. Pass { json: false } for those.
+  const headers: Record<string, string> =
+    options.json === false ? {} : { 'Content-Type': 'application/json' };
   if (provider.auth === 'bearer') {
     headers.Authorization = `Bearer ${apiKey}`;
   } else {

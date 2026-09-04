@@ -24,15 +24,10 @@ export function truncateLabel(label: string, maxChars: number): string {
   return label.slice(0, maxChars - 1).trimEnd() + '…';
 }
 
-/** Continuous angle 0-90° for x-labels: longer label / more bars = more rotate (pixel-exact via sin). */
-export function calcAngle(maxLen: number, n: number): number {
-  const raw = (maxLen - 6) * 2.8 + (n - 4) * 1.2;
-  return Math.min(90, Math.max(0, Math.round(raw)));
-}
-
-/** Display angle capped to 45° — used for truncated labels to bound extra height. */
+/** Display angle for x-labels (0–90° by content, capped): longer label / more bars = more rotate. */
 export function calcAngleCapped(maxLen: number, n: number, cap = 45): number {
-  return Math.min(cap, calcAngle(maxLen, n));
+  const raw = (maxLen - 6) * 2.8 + (n - 4) * 1.2;
+  return Math.min(cap, Math.max(0, Math.round(raw)));
 }
 
 /** Color palette for donut chart segments — each maps to a CSS token in src/lib/markdown.css: */

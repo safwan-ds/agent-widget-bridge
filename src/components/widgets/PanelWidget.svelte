@@ -2,7 +2,7 @@
   /* eslint-disable svelte/no-unused-svelte-ignore -- snapshots intentional; svelte-check still flags state_referenced_locally */
   import { renderMarkdown } from '../../lib/markdown.ts';
   import { parseWidgets } from '../../lib/parse.ts';
-  import { sanitizeWidgets } from '../../lib/validate.ts';
+  import { MAX_DEEP_NESTING, sanitizeWidgets } from '../../lib/validate.ts';
   import WidgetRenderer from '../WidgetRenderer.svelte';
   import type { WidgetAttrs } from '../../lib/types.ts';
 
@@ -20,7 +20,9 @@
   // Protocol, so nested widgets (alerts, charts, panels, …) render as widgets
   // instead of raw <widget> text. Prose-only content falls back to plain
   // markdown, which is byte-for-byte the previous behavior.
-  const MAX_NESTING = 5;
+  // Recursion guard shared with collectInvalidDeep (validate.ts) via
+  // MAX_DEEP_NESTING — the correction loop descends exactly as far as
+  // rendering does, so nested failures it flags are failures we'd hit.
 
   const variants: Record<string, { border: string; icon: string }> = {
     info: { border: 'var(--crimson)', icon: 'ℹ' },
@@ -43,7 +45,7 @@
   });
   let parsed = $derived(sanitizeWidgets(parseWidgets(content)));
   let hasWidgets = $derived(parsed.some((b) => b.type !== 'text'));
-  let canNest = $derived(depth < MAX_NESTING);
+  let canNest = $derived(depth < MAX_DEEP_NESTING);
 </script>
 
 <div class="panel-widget" style="--accent: {variant.border}">

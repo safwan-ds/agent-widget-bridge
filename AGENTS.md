@@ -7,9 +7,10 @@ Frontend-only Svelte 5 + Vite + TypeScript. No backend — chat and API calls ru
 - `npm install` — requires Node `>=22.6` (`engines` in `package.json`)
 - `npm run dev` — Vite dev server (auto port, default 5173; `host: true`)
 - `npm run check` — `svelte-check --tsconfig ./tsconfig.json` — static typecheck only (no eslint/prettier)
-- `npm run test` — `node --experimental-strip-types --test "src/lib/*.test.ts"` — offline/mocked
-- `npm run test:live` — `LIVE=1 node --test "src/lib/*.test.ts"` — hits real providers, fails offline
+- `npm run test` — `node --experimental-strip-types --test "src/**/*.test.ts"` — offline/mocked (recursive: covers `lib/`, `lib/chart/`, `lib/providers/`, `data/`)
+- `npm run test:live` — `LIVE=1 node --test "src/**/*.test.ts"` — hits real providers, fails offline
 - Single test: `node --experimental-strip-types --test src/lib/<name>.test.ts`
+- Tests live next to their modules (`*.test.ts` colocated, e.g. `src/lib/providers/probe` → `src/lib/providers/providers.test.ts`)
 - `npm run build` — `vite build` to `dist/`; `npm run preview` serves it
 - Verify before finishing: `npm run check && npm run test && npm run build`
 

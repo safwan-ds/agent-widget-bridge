@@ -1,7 +1,7 @@
 <script lang="ts">
   import WidgetRenderer from './WidgetRenderer.svelte';
   import { renderMarkdown } from '../lib/markdown.ts';
-  import { highlightRp } from '../lib/highlightRp.ts';
+  import { highlightWidgets } from '../lib/highlightWidgets.ts';
   import { copyWithFallback } from '../lib/clipboard.ts';
   import type { ChatMessage } from '../lib/types.ts';
 
@@ -67,7 +67,7 @@
             {#if rawOpen[msg.id]}
               <div class="raw-pane">
                 <div class="raw-head">raw response</div>
-                <pre class="rp-raw">{@html highlightRp(msg.content)}</pre>
+                <pre class="rp-raw">{@html highlightWidgets(msg.content)}</pre>
               </div>
             {/if}
             <div class="rendered-pane">

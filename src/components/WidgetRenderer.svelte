@@ -34,7 +34,12 @@
   let parsed = $derived(
     streaming ? parseWidgetsStreaming(content) : { widgets: parseWidgets(content), pending: null },
   );
-  let widgets: Widget[] = $derived(sanitizeWidgets(parsed.widgets));
+  // While streaming, render raw parsed widgets: the "unsupported widget" error
+  // card is deferred until streaming ends, because the post-stream
+  // self-correction loop (App.svelte streamResponse) may fix the reply a
+  // moment later — flashing the card mid-stream is premature. Invalid nodes
+  // meanwhile render as plain prose.
+  let widgets: Widget[] = $derived(streaming ? parsed.widgets : sanitizeWidgets(parsed.widgets));
   let showThinking = $derived(streaming && content.trim().length === 0 && !parsed.pending);
 
   // Exhaustiveness check — adding a WidgetType without updating this switch
@@ -71,8 +76,8 @@
 
 <div aria-label="Widget output" class="widget-renderer" role="region">
   {#each widgets as widget, i (i)}
-    {@const _exhaustive = checkExhaustive(widget)}
-    {#if widget.type === 'text' && isInvalid(widget)}
+    {checkExhaustive(widget)}
+    {#if widget.type === 'text' && isInvalid(widget) && !streaming}
       <div class="widget-error unsupported-widget">
         <span class="ub-label">unsupported widget</span>
         {#if widgetErrors(widget).length}
@@ -101,9 +106,9 @@
     {:else if widget.type === 'action'}
       <ActionWidget attrs={widget.attrs} content={widget.content} {onAction} />
     {:else if widget.type === 'yesno'}
-      <YesNoWidget attrs={widget.attrs} content={widget.content} {onAction} />
+      <YesNoWidget content={widget.content} {onAction} />
     {:else if widget.type === 'choice'}
-      <ChoiceWidget attrs={widget.attrs} content={widget.content} {onAction} />
+      <ChoiceWidget content={widget.content} {onAction} />
     {:else if widget.type === 'terminal'}
       <TerminalWidget attrs={widget.attrs} content={widget.content} />
     {:else if widget.type === 'mermaid'}

@@ -22,7 +22,8 @@
 // image / divider are self-closing; yesno may be self-closing or paired.
 
 import type { Widget, WidgetAttrs, WidgetType } from './types.ts';
-import { isWidgetType } from './types.ts';
+import { assertNever, isWidgetType } from './types.ts';
+import { WIDGET_SPECS } from './widgetspec.ts';
 
 // Attribute values support backslash escapes (\" and \\) so JSON/quote-laden
 // values like data="[{\"label\":\"A\",\"value\":10}]" parse correctly.
@@ -43,19 +44,12 @@ function parseAttributes(attrString: string): WidgetAttrs {
 // instead of the required <widget type="..."> syntax. Normalize these before
 // parsing so the widget system handles them correctly.
 
-const KNOWN_WIDGET_TYPES = [
-  'panel',
-  'alert',
-  'chart',
-  'steps',
-  'action',
-  'yesno',
-  'choice',
-  'terminal',
-  'mermaid',
-  'image',
-  'divider',
-];
+// Derived from WIDGET_SPECS so adding a widget type automatically gains
+// shorthand normalization. `code` (fenced blocks) and `text` (bare prose)
+// have no shorthand form and are excluded.
+const KNOWN_WIDGET_TYPES = (Object.keys(WIDGET_SPECS) as WidgetType[]).filter(
+  (t) => t !== 'code' && t !== 'text',
+);
 
 /**
  * Convert shorthand widget tags (<panel>, <steps>, etc.) to the canonical
@@ -70,14 +64,14 @@ export function normalizeShorthandTags(content: string): string {
   // 1. Self-closing shorthand: <image ... /> → <widget type="image" ... />
   for (const type of KNOWN_WIDGET_TYPES) {
     const re = new RegExp(`<${type}(\\s[^>]*)?/>`, 'g');
-    result = result.replace(re, (match, attrs) => `<widget type="${type}"${attrs ?? ''} />`);
+    result = result.replace(re, (_match, attrs) => `<widget type="${type}"${attrs ?? ''} />`);
   }
 
   // 2. Opening shorthand: <panel ...> → <widget type="panel" ...>
   //    Excludes self-closing tags (/> at end) via (?!/).
   for (const type of KNOWN_WIDGET_TYPES) {
     const re = new RegExp(`<${type}(\\s[^>]*)?(?!/)>`, 'g');
-    result = result.replace(re, (match, attrs) => `<widget type="${type}"${attrs ?? ''}>`);
+    result = result.replace(re, (_match, attrs) => `<widget type="${type}"${attrs ?? ''}>`);
   }
 
   // 3. Closing shorthand: </panel> → </widget>
@@ -368,8 +362,9 @@ function scanOpenTag(content: string, openStart: number): ScannedTag | null {
 // </widget> pops, and the first </widget> that empties the stack closes the
 // target widget. Tokens inside fenced code spans or inline code spans are
 // skipped — a </widget> written in code (or mentioned in `backticks`) never
-// closes the widget. Returns { start, end } of that close tag, or null when
-// the widget is unclosed (or contains an unterminated nested tag).
+// closes the widget. An unterminated nested tag is skipped in isolation so one
+// bad nest can't poison its parent. Returns { start, end } of that close tag,
+// or null when the widget is unclosed.
 function findClose(
   content: string,
   from: number,
@@ -396,7 +391,12 @@ function findClose(
     }
     // <widget — an opening tag. Self-closing tags do not nest.
     const tag = scanOpenTag(content, m.index);
-    if (!tag) return null; // unterminated nested tag ⇒ this widget can't close
+    if (!tag) {
+      // Unterminated nested tag — skip its '<' and keep looking for this
+      // widget's close instead of poisoning the parent into a downgrade.
+      re.lastIndex = m.index + 1;
+      continue;
+    }
     if (tag.selfClosing) {
       re.lastIndex = tag.endIndex;
       continue;
@@ -444,7 +444,8 @@ function makeWidget(
     case 'text':
       return { type: 'text', attrs: {}, content: literal, invalid: true };
     default:
-      return { type: 'text', attrs: {}, content: literal, invalid: true };
+      // Exhaustive: adding a WidgetType without a case here fails to compile.
+      return assertNever(type);
   }
 }
 

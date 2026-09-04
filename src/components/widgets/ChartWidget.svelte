@@ -70,7 +70,7 @@
   // truncated length drives layout so extra height never explodes
   let maxLen: number = $derived(Math.max(...truncatedData.map((d) => d.label.length), 0));
   // cap angle to 45° — bounds extraH and keeps truncated text inside viewBox
-  let angle: number = $derived(calcAngleCapped(maxLen, data.length, 45));
+  let angle: number = $derived(calcAngleCapped(maxLen, data.length));
 
   // --- shrink-then-scroll: measure container, shrink down to MIN_BW_MIN, else scroll ---
   let idealW: number = $derived(Math.max(W, PAD.left + PAD.right + data.length * MIN_BW));

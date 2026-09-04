@@ -107,18 +107,8 @@ export function buildPersonalRestoreConfig(opts: {
   maxMessages: number;
   maxTokens: number;
   keyFor: (id: string) => string;
-  getAvailableDemoProviders: () => { id: string }[];
-  getDemoApiKey: (id: string) => string;
 }): PersonalRestoreResult {
-  const {
-    config,
-    cachedPersonal,
-    maxMessages,
-    maxTokens,
-    keyFor,
-    getAvailableDemoProviders: availProviders,
-    getDemoApiKey: demoKey,
-  } = opts;
+  const { config, cachedPersonal, maxMessages, maxTokens, keyFor } = opts;
 
   const maxMsgs = Math.max(1, Number(maxMessages) || DEFAULT_MAX_MESSAGES);
   const maxTkns = Math.max(1, Number(maxTokens) || DEFAULT_MAX_TOKENS);
@@ -130,7 +120,8 @@ export function buildPersonalRestoreConfig(opts: {
 
     const apiKeys = { ...(config?.apiKeys ?? {}) };
     if (cpkey.trim()) apiKeys[cpid] = cpkey.trim();
-    for (const p of availProviders()) apiKeys[p.id] = apiKeys[p.id] ?? demoKey(p.id);
+    for (const p of getAvailableDemoProviders())
+      apiKeys[p.id] = apiKeys[p.id] ?? getDemoApiKey(p.id);
 
     const cfg: ProviderConfig = {
       providerId: cpid,
@@ -208,7 +199,8 @@ export function buildPersonalRestoreConfig(opts: {
       ...(config.apiKeys ?? {}),
     };
     if (resolvedApiKey.trim()) apiKeys[prev.providerId] = resolvedApiKey.trim();
-    for (const p of availProviders()) apiKeys[p.id] = apiKeys[p.id] ?? demoKey(p.id);
+    for (const p of getAvailableDemoProviders())
+      apiKeys[p.id] = apiKeys[p.id] ?? getDemoApiKey(p.id);
 
     return {
       formState: {
@@ -252,14 +244,15 @@ export function buildPersonalRestoreConfig(opts: {
 
   // --- Branch 4a: non-demo key in apiKeys ---------------------------------
   const keys = config?.apiKeys ?? {};
-  const demoIds = new Set(availProviders().map((p) => p.id));
+  const demoIds = new Set(getAvailableDemoProviders().map((p) => p.id));
   const nonDemoEntry = Object.entries(keys).find(([k, v]) => !demoIds.has(k) && v);
 
   if (nonDemoEntry) {
     const [nid, nkey] = nonDemoEntry;
     const nmodel = !opts.model || opts.model === DEMO_MODEL ? '' : opts.model;
     const apiKeys = { ...(config?.apiKeys ?? {}) };
-    for (const p of availProviders()) apiKeys[p.id] = apiKeys[p.id] ?? demoKey(p.id);
+    for (const p of getAvailableDemoProviders())
+      apiKeys[p.id] = apiKeys[p.id] ?? getDemoApiKey(p.id);
 
     return {
       formState: { providerId: nid, apiKey: nkey, model: nmodel },
@@ -278,9 +271,12 @@ export function buildPersonalRestoreConfig(opts: {
   }
 
   // --- Branch 4b: no personal key — clear demo values ---------------------
-  if (!opts.apiKey || availProviders().some((p) => opts.apiKey === demoKey(p.id))) {
+  if (
+    !opts.apiKey ||
+    getAvailableDemoProviders().some((p) => opts.apiKey === getDemoApiKey(p.id))
+  ) {
     const apiKeys = { ...(config?.apiKeys ?? {}) };
-    for (const p of availProviders()) apiKeys[p.id] = demoKey(p.id);
+    for (const p of getAvailableDemoProviders()) apiKeys[p.id] = getDemoApiKey(p.id);
 
     const restoredId = opts.providerId || config?.demoPrev?.providerId || PROVIDERS[0].id;
 

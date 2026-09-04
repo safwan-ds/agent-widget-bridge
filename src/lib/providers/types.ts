@@ -16,7 +16,7 @@ export interface ProviderSpec {
   kind: ProviderKind;
   /** Base URL for API requests (no trailing slash). */
   baseUrl: string;
-  /** Path segment for the chat completions endpoint (e.g. `'/v1/chat/completions'`). */
+  /** Path segment for the chat completions endpoint (e.g. `'/chat/completions'` — base already includes `/v1`). */
   chatPath: string;
   /** Path segment for listing available models. */
   modelsPath: string;
@@ -24,10 +24,6 @@ export interface ProviderSpec {
   auth: AuthStyle;
   /** Extra headers to include in every request (e.g. `HTTP-Referer`). */
   extraHeaders?: Record<string, string>;
-  /** When `true`, a runtime CORS probe confirmed the browser cannot reach this provider. */
-  browserBlocked?: boolean;
-  /** URL to the provider's documentation page. */
-  docsUrl?: string;
   /** Additional usage notes shown in the settings UI. */
   usageNotes?: string;
 }
@@ -77,14 +73,18 @@ export interface ChatResult {
   raw: unknown;
 }
 
-/** Result of a runtime CORS probe against a provider's API endpoint. */
+/** Result of a runtime reachability probe against a provider's API endpoint. */
 export interface CorsProbeResult {
-  /** Whether the browser can successfully reach the provider. */
-  ok: boolean;
-  /** HTTP status code of the probe response. */
+  /**
+   * Whether the probe fetch resolved — i.e. the browser could reach the
+   * endpoint at all. Any HTTP status (even 401) counts as reachable; only an
+   * opaque network/CORS failure yields `false`. This is NOT a preflight check
+   * for the real `POST` chat request (which sends `Content-Type`), just a
+   * "does the endpoint resolve" gate.
+   */
+  reachable: boolean;
+  /** HTTP status code of the probe response (0 when the fetch rejected). */
   status: number;
-  /** Value of the `Access-Control-Allow-Origin` header, if present. */
-  acao: string | null;
   /** Human-readable explanation of the probe result. */
   reason: string;
 }

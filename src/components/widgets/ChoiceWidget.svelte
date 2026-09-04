@@ -1,15 +1,13 @@
 <script lang="ts">
   import { renderMarkdown } from '../../lib/markdown.ts';
-  import type { WidgetAttrs } from '../../lib/types.ts';
   import { CHOICE_LINE_RE } from '../../lib/validate.ts';
 
   interface Props {
-    attrs?: WidgetAttrs;
     content?: string;
     onAction?: (prompt: string) => void;
   }
 
-  let { attrs = {}, content = '', onAction = () => {} }: Props = $props();
+  let { content = '', onAction = () => {} }: Props = $props();
 
   interface Option {
     label: string;
@@ -45,12 +43,12 @@
         // Stray line after options started — invalid. Validation would have
         // downgraded; in renderer, treat as placeholder (no options).
         return {
-          question: questionLines.join('\n') || attrs.prompt || '',
+          question: questionLines.join('\n'),
           options: [] as Option[],
         };
       }
     }
-    return { question: questionLines.join('\n') || attrs.prompt || '', options };
+    return { question: questionLines.join('\n'), options };
   });
 </script>
 

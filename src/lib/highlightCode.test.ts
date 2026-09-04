@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { highlightCode } from './highlight.ts';
+import { highlightCode } from './highlightCode.ts';
 
 // ── Known languages ────────────────────────────────────────────────
 

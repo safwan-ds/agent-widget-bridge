@@ -1,16 +1,14 @@
 <script lang="ts">
   import { renderMarkdown } from '../../lib/markdown.ts';
-  import type { WidgetAttrs } from '../../lib/types.ts';
 
   interface Props {
-    attrs?: WidgetAttrs;
     content?: string;
     onAction?: (prompt: string) => void;
   }
 
-  let { attrs = {}, content = '', onAction = () => {} }: Props = $props();
+  let { content = '', onAction = () => {} }: Props = $props();
 
-  let question: string = $derived((content || '').trim() || attrs.prompt || '');
+  let question: string = $derived((content || '').trim());
 </script>
 
 <div class="yesno-widget">

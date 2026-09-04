@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { buildKnowledgeBase, SAMPLE_IMAGES, WIDGET_CATALOG } from '../data/knowledge.ts';
-import { buildSystemPrompt } from './prompt.ts';
+import { buildKnowledgeBase, SAMPLE_IMAGES, WIDGET_CATALOG } from './knowledge.ts';
+import { buildSystemPrompt } from '../lib/prompt.ts';
 
 test('knowledge base covers every renderable widget', () => {
   const kb = buildKnowledgeBase();
@@ -16,7 +16,7 @@ test('knowledge base lists every provider with its browser status', () => {
   for (const label of ['OpenAI', 'Groq', 'OpenRouter', 'Anthropic']) {
     assert.ok(kb.includes(label), `missing provider "${label}"`);
   }
-  assert.ok(kb.includes('reachable from the browser'));
+  assert.ok(kb.includes('browser-direct'), 'missing browser-direct note');
   // The knowledge base is sent to the LLM - it must never leak any
   // infrastructure details. Tokens are built dynamically so THIS file never
   // embeds them.

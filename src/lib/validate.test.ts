@@ -77,6 +77,43 @@ test('alert with unknown variant is downgraded', () => {
   assert.equal(widgets[0].type, 'text');
 });
 
+test('alert with variant="default" is downgraded (default is panel-only)', () => {
+  assert.equal(
+    validateWidget({ type: 'alert', attrs: { variant: 'default' }, content: 'x' }).valid,
+    false,
+  );
+  const widgets = parse('<widget type="alert" variant="default">boom</widget>');
+  assert.equal(widgets[0].type, 'text');
+});
+
+test('panel with variant="default" passes', () => {
+  assert.equal(
+    validateWidget({
+      type: 'panel',
+      attrs: { title: 'T', variant: 'default' },
+      content: 'x',
+    }).valid,
+    true,
+  );
+});
+
+test('downgraded literal round-trips quoted attrs with backslash escapes', () => {
+  const bad = {
+    type: 'panel',
+    attrs: { title: 'say "hi"', variant: 'nuclear' },
+    content: 'x',
+  } as const;
+  assert.equal(validateWidget({ ...bad, attrs: { ...bad.attrs } }).valid, false);
+  const [down] = sanitizeWidgets([{ ...bad, attrs: { ...bad.attrs } }]);
+  assert.equal(down.type, 'text');
+  assert.ok(!down.content?.includes('&quot;'), 'must not leak HTML entities');
+  assert.ok(down.content?.includes('title="say \\"hi\\""'), 'must use backslash escapes');
+  // Re-parsing the literal recovers the original attr values.
+  const [re] = parseWidgets(down.content ?? '');
+  assert.equal(re.type, 'panel');
+  assert.equal(re.attrs.title, 'say "hi"');
+});
+
 test('chart with valid inline data attribute passes', () => {
   const widgets = parse(
     '<widget type="chart" chartType="bar" data="[{\\"label\\":\\"A\\",\\"value\\":10}]"></widget>',

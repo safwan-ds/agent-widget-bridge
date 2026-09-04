@@ -90,41 +90,6 @@ export function computeDonut(
   });
   return { total, r, circ, segments };
 }
-
-export function svgPointFromEvent(
-  e: PointerEvent | MouseEvent,
-  svgRect: DOMRect | undefined,
-  W: number,
-  H: number,
-): { x: number; y: number } | null {
-  if (!svgRect || svgRect.width === 0 || svgRect.height === 0) return null;
-  return {
-    x: ((e.clientX - svgRect.left) / svgRect.width) * W,
-    y: ((e.clientY - svgRect.top) / svgRect.height) * H,
-  };
-}
-
-export function widgetPointFromEvent(
-  e: PointerEvent | MouseEvent,
-  widgetRect: DOMRect | undefined,
-): {
-  x: number;
-  y: number;
-} {
-  return { x: e.clientX - (widgetRect?.left ?? 0), y: e.clientY - (widgetRect?.top ?? 0) };
-}
-
-export function svgToWidgetPoint(
-  sx: number,
-  sy: number,
-  svgRect: DOMRect | undefined,
-  widgetRect: DOMRect | undefined,
-  W: number,
-  H: number,
-): { x: number; y: number } {
-  if (!svgRect || !widgetRect) return { x: 0, y: 0 };
-  return {
-    x: svgRect.left - widgetRect.left + (sx / W) * svgRect.width,
-    y: svgRect.top - widgetRect.top + (sy / H) * svgRect.height,
-  };
-}
+// NOTE: pointer-coordinate conversion lives in touchInteraction.ts
+// (svgPoint/widgetPoint/svgToWidget take element refs). The older
+// rect-taking variants were removed — ChartWidget uses the element-ref ones.

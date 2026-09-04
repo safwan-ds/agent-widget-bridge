@@ -2,8 +2,7 @@ import type { ProviderConfig } from './types.ts';
 import { CONFIG_STORAGE_KEY } from './types.ts';
 import { PROVIDERS } from './registry.ts';
 import { getEnv } from '../env.ts';
-
-export { CONFIG_STORAGE_KEY };
+import { DEMO_MODEL_GROQ, DEMO_MODEL_OPENROUTER } from '../demo.ts';
 
 const KNOWN_IDS = new Set(PROVIDERS.map((p) => p.id));
 const LEGACY_IDS = new Set(['opencode-go', 'opencode-zen', 'opencode', 'opencode-demo']);
@@ -14,8 +13,6 @@ const GROQ_DEPRECATED_MODELS = new Set([
   'llama3-70b-8192',
   'mixtral-8x7b-32768',
 ]);
-const GROQ_FALLBACK_MODEL = 'openai/gpt-oss-20b';
-const OPENROUTER_FALLBACK_MODEL = 'openrouter/free';
 
 function isProviderConfig(v: unknown): v is ProviderConfig {
   if (typeof v !== 'object' || v === null) return false;
@@ -50,9 +47,9 @@ export function loadConfig(): ProviderConfig | null {
       if (demoKey && !cfg.apiKeys[pid]) cfg.apiKeys[pid] = demoKey;
       if (!cfg.apiKey && demoKey) cfg.apiKey = demoKey;
       if (!cfg.model || (pid === 'groq' && GROQ_DEPRECATED_MODELS.has(cfg.model)))
-        cfg.model = pid === 'groq' ? GROQ_FALLBACK_MODEL : OPENROUTER_FALLBACK_MODEL;
+        cfg.model = pid === 'groq' ? DEMO_MODEL_GROQ : DEMO_MODEL_OPENROUTER;
       // also catch prefixed ids like meta-llama/llama-*
-      if (pid === 'groq' && cfg.model.startsWith('llama')) cfg.model = GROQ_FALLBACK_MODEL;
+      if (pid === 'groq' && cfg.model.startsWith('llama')) cfg.model = DEMO_MODEL_GROQ;
       if (!cfg.providerId) cfg.providerId = pid;
       // persist migration so the 404 doesn't recur
       try {
@@ -82,8 +79,4 @@ export function saveConfig(cfg: ProviderConfig): boolean {
     if (import.meta.env.DEV) console.warn('[config] Failed to save config to localStorage');
     return false;
   }
-}
-
-export function clearConfig(): void {
-  localStorage.removeItem(CONFIG_STORAGE_KEY);
 }

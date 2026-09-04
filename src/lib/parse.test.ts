@@ -622,3 +622,13 @@ test('incident reply: nested panel with backtick mentions sanitizes clean', () =
     assert.ok(types.includes(t as (typeof types)[number]), `missing nested ${t}`);
   }
 });
+
+test('unterminated nested tag does not poison its parent widget', () => {
+  // The inner `<widget type="aler` never terminates; the outer panel must
+  // still close at its own </widget> instead of downgrading wholesale.
+  const content = '<widget type="panel" title="T">intro\n<widget type="aler\n</widget>';
+  const widgets = parseWidgets(content);
+  assert.equal(widgets.length, 1);
+  assert.equal(widgets[0].type, 'panel');
+  assert.ok((widgets[0].content ?? '').includes('intro'));
+});

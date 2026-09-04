@@ -20,7 +20,7 @@ const TAG_RE = /&lt;\/?widget(?=\s|[/>&gt])(?:\s[a-zA-Z_-]+="[^"]*")*\s*\/?&gt;/
  * @param raw - Raw RP text from the model (may contain `<widget>` tags).
  * @returns Sanitized HTML with widget tags highlighted.
  */
-export function highlightRp(raw: string): string {
+export function highlightWidgets(raw: string): string {
   const escaped = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const highlighted = escaped.replace(TAG_RE, (m) => `<span class="rp-tag">${m}</span>`);
   // Under node --test, dompurify's default export is the FACTORY, not an

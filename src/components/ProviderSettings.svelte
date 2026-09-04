@@ -3,13 +3,14 @@
   import {
     ApiError,
     fetchModels,
+    filteredModelOptions,
     getProvider,
+    getProviderApiKey,
     probeProviderCors,
     PROVIDERS,
     saveConfig,
   } from '../lib/providers.ts';
   import { DEFAULT_MAX_MESSAGES, DEFAULT_MAX_TOKENS } from '../lib/session.ts';
-  import { filteredModelOptions } from '../lib/providers/modelFilter.ts';
   import ModelSelect from './ProviderSettings/ModelSelect.svelte';
   import {
     DEMO_PROVIDER,
@@ -60,14 +61,6 @@
       return PROVIDERS[0];
     }
   });
-
-  function keyFor(id: string): string {
-    if (!config) return '';
-    const fromMap = config.apiKeys?.[id];
-    if (fromMap) return fromMap;
-    if (config.providerId === id) return config.apiKey ?? '';
-    return '';
-  }
 
   let autoFetchGen = 0;
 
@@ -143,9 +136,7 @@
         model,
         maxMessages,
         maxTokens,
-        keyFor,
-        getAvailableDemoProviders,
-        getDemoApiKey,
+        keyFor: (id: string) => (config ? getProviderApiKey(config, id) : ''),
       });
       cachedPersonal = null;
       testResult = '';
@@ -175,7 +166,7 @@
           apiKey = form.apiKey;
         } else {
           providerId = config.providerId;
-          apiKey = keyFor(config.providerId);
+          apiKey = getProviderApiKey(config, config.providerId);
           model = config.model;
           // init demo selector to first available for next toggle
           demoProviderId = resolveDemoProviderId(DEMO_PROVIDER, null);
@@ -199,7 +190,7 @@
   function pickProvider(e: Event & { currentTarget: HTMLSelectElement }) {
     const id = e.currentTarget.value;
     providerId = id;
-    apiKey = keyFor(id);
+    apiKey = config ? getProviderApiKey(config, id) : '';
     model = '';
     fetchedModels = [];
     modelFilter = '';
@@ -254,7 +245,7 @@
       try {
         const prov = getProvider(demoProviderId);
         const probe = await probeProviderCors(prov);
-        if (!probe.ok) {
+        if (!probe.reachable) {
           testResult = `Cannot reach ${prov.label} from the browser right now.`;
           return;
         }
@@ -276,10 +267,8 @@
     testing = true;
     try {
       const probe = await probeProviderCors(provider);
-      if (!probe.ok) {
-        testResult = provider.browserBlocked
-          ? `${provider.label} blocks browser calls from its own servers. Use OpenAI, Groq, OpenRouter, or Anthropic instead.`
-          : `Cannot reach ${provider.label} from the browser right now.`;
+      if (!probe.reachable) {
+        testResult = `Cannot reach ${provider.label} from the browser right now.`;
         return;
       }
       const list = await fetchModels(provider, apiKey.trim());

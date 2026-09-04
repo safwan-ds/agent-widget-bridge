@@ -1,6 +1,6 @@
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import { highlightCode } from './highlight.ts';
+import { highlightCode } from './highlightCode.ts';
 
 marked.setOptions({
   breaks: true,

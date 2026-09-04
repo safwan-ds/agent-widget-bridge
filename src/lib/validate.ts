@@ -5,7 +5,7 @@
 
 import type { ActionKind, ChartKind, Widget, WidgetAttrs, WidgetType } from './types.ts';
 import { CHART_TYPES as CHART_TYPES_ARR } from './chart/constants.ts';
-import { WIDGET_SPECS } from './widgetspec.ts';
+import { WIDGET_SPECS, SELF_CLOSING_TYPES, MERMAID_DIAGRAM_TYPES } from './widgetspec.ts';
 import { tryParseChartData } from './chart/parseData.ts';
 import { parseWidgets } from './parse.ts';
 
@@ -29,10 +29,10 @@ export const WIDGET_TYPES = new Set<Exclude<WidgetType, 'text'>>(
 const _exhaustiveCheck: Record<WidgetType, unknown> = WIDGET_SPECS;
 void _exhaustiveCheck;
 
-const SELF_CLOSING = new Set<WidgetType>(['image', 'divider', 'yesno']);
-
-/** Valid panel/alert variant values. */
-export const VARIANTS = new Set(['info', 'success', 'warning', 'danger', 'default']);
+/** Valid panel variant values (panel supports a neutral `default`). */
+export const PANEL_VARIANTS = new Set(['info', 'success', 'warning', 'danger', 'default']);
+/** Valid alert variant values (`default` is rejected — AlertWidget only styles these four). */
+export const ALERT_VARIANTS = new Set(['info', 'success', 'warning', 'danger']);
 /** Valid chart kind values. */
 export const CHART_TYPES = new Set<ChartKind>(CHART_TYPES_ARR);
 /** Valid image size values. */
@@ -41,9 +41,8 @@ export const IMAGE_SIZES = new Set(['sm', 'md', 'lg']);
 export const ACTION_TYPES = new Set<ActionKind>(['copy', 'url', 'prompt']);
 // First meaningful token of a mermaid diagram must name its diagram type.
 // Cheap gate for the correction loop; the browser renderer is the real parser.
-// Keep in sync with prompt.ts mermaid diagram list and widgetspec.ts WIDGET_SPECS.
-export const MERMAID_STARTER_RE =
-  /^(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram-v2|stateDiagram|erDiagram|journey|gantt|pie|mindmap|timeline|xychart-beta|quadrantChart|sankey-beta|gitGraph|block-beta|packet-beta|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|info)\b/;
+// Derived from MERMAID_DIAGRAM_TYPES in widgetspec.ts (shared with prompt.ts).
+export const MERMAID_STARTER_RE = new RegExp(`^(${MERMAID_DIAGRAM_TYPES.join('|')})\\b`);
 export const ACTION_LINE_RE = /^\s*([^|]+)\|(copy|url|prompt):(.+?)\s*$/;
 // One multiple-choice option: Label|value (both non-empty). The value is what
 // gets sent back to the assistant when the option is clicked.
@@ -78,7 +77,7 @@ const VALIDATORS: Record<Exclude<WidgetType, 'text'>, ValidatorFn> = {
   panel(attrs) {
     const errors: string[] = [];
     if (!has(attrs, 'title')) errors.push('panel: missing required title');
-    if (attrs.variant && !VARIANTS.has(attrs.variant)) {
+    if (attrs.variant && !PANEL_VARIANTS.has(attrs.variant)) {
       errors.push(`panel: invalid variant "${attrs.variant}"`);
     }
     if (attrs.open && attrs.open !== 'true' && attrs.open !== 'false') {
@@ -89,7 +88,7 @@ const VALIDATORS: Record<Exclude<WidgetType, 'text'>, ValidatorFn> = {
 
   alert(attrs) {
     const errors: string[] = [];
-    if (attrs.variant && !VARIANTS.has(attrs.variant)) {
+    if (attrs.variant && !ALERT_VARIANTS.has(attrs.variant)) {
       errors.push(`alert: invalid variant "${attrs.variant}"`);
     }
     return { valid: ok(errors), errors };
@@ -190,20 +189,16 @@ const VALIDATORS: Record<Exclude<WidgetType, 'text'>, ValidatorFn> = {
   },
 };
 
-// Unified chart data parser lives in chart/parseData.ts — this wrapper exists
-// only for backward-compat callers that imported this private helper.
-// Prefer `tryParseChartData` directly.
-export function parseChartData(attrs: WidgetAttrs, content: string): boolean {
-  return tryParseChartData(attrs, content) !== null;
-}
-
 // Reconstruct the raw widget text (used when downgrading an invalid widget to text).
+// Attribute values use backslash escapes (\" and \\) — the same escapes the
+// parser understands (scanOpenTag/parseAttributes in parse.ts) — so the
+// literal round-trips instead of leaking HTML entities into <pre> output.
 function widgetLiteral(widget: Widget): string {
   const attrs = Object.entries(widget.attrs ?? {})
-    .map(([k, v]) => ` ${k}="${String(v).replace(/"/g, '&quot;')}"`)
+    .map(([k, v]) => ` ${k}="${String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`)
     .join('');
   const open = `<widget type="${widget.type}"${attrs}>`;
-  if (SELF_CLOSING.has(widget.type) && !(widget.content ?? '').trim())
+  if (SELF_CLOSING_TYPES.has(widget.type) && !(widget.content ?? '').trim())
     return `<widget type="${widget.type}"${attrs} />`;
   return `${open}${widget.content || ''}</widget>`;
 }
@@ -277,7 +272,7 @@ export function collectInvalid(widgets: Widget[]): InvalidWidget[] {
   return out;
 }
 
-/** Maximum nesting depth for deep invalid collection (mirrors PanelWidget MAX_NESTING). */
+/** Maximum panel nesting depth, shared by rendering (PanelWidget) and deep invalid collection. */
 export const MAX_DEEP_NESTING = 5;
 
 /**

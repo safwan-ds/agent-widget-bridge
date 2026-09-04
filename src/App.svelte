@@ -70,23 +70,28 @@
     );
   }
 
+  /** Push the shared "unknown provider" alert and open Settings. */
+  function pushUnknownProvider(providerId: string): void {
+    pushMessage(
+      'assistant',
+      `## Unknown provider "${providerId}"\n\n<widget type="alert" variant="danger">\nUnknown provider "${providerId}". Please pick OpenAI, Groq, OpenRouter, or Anthropic in Settings.\n</widget>`,
+    );
+    settingsOpen = true;
+  }
+
   async function ensureProbeOk(providerId: string): Promise<boolean> {
     if (probeCache[providerId] !== undefined) return probeCache[providerId];
     let provider: ReturnType<typeof getProvider>;
     try {
       provider = getProvider(providerId);
     } catch {
-      pushMessage(
-        'assistant',
-        `## Unknown provider "${providerId}"\n\n<widget type="alert" variant="danger">\nUnknown provider "${providerId}". Please pick OpenAI, Groq, OpenRouter, or Anthropic in Settings.\n</widget>`,
-      );
-      settingsOpen = true;
+      pushUnknownProvider(providerId);
       return false;
     }
     const apiKey = config ? getProviderApiKey(config, providerId) : '';
     const probe = await probeProviderCors(provider, apiKey);
-    probeCache[providerId] = probe.ok;
-    return probe.ok;
+    probeCache[providerId] = probe.reachable;
+    return probe.reachable;
   }
 
   /** Probe, stream tokens into the assistant message, then self-correct. */
@@ -98,12 +103,9 @@
   ): Promise<void> {
     const directOk = await ensureProbeOk(provider.id);
     if (!directOk) {
-      const reason = provider.browserBlocked
-        ? `**${provider.label}** blocks browser calls from its own servers${provider.docsUrl ? ` — see ${provider.docsUrl}` : ''}.`
-        : `The **${provider.label}** endpoint does not allow direct browser requests right now.`;
       pushMessage(
         'assistant',
-        `## Browser call blocked\n\n${reason}\n\n<widget type="alert" variant="warning">\nPick another provider from Settings that supports browser requests (OpenAI, Groq, OpenRouter, Anthropic).\n</widget>`,
+        `## Browser call blocked\n\nThe **${provider.label}** endpoint does not allow direct browser requests right now.\n\n<widget type="alert" variant="warning">\nPick another provider from Settings that supports browser requests (OpenAI, Groq, OpenRouter, Anthropic).\n</widget>`,
       );
       return;
     }
@@ -150,11 +152,7 @@
     try {
       return getProvider(providerId);
     } catch {
-      pushMessage(
-        'assistant',
-        `## Unknown provider "${providerId}"\n\n<widget type="alert" variant="danger">\nUnknown provider "${providerId}". Please pick OpenAI, Groq, OpenRouter, or Anthropic in Settings.\n</widget>`,
-      );
-      settingsOpen = true;
+      pushUnknownProvider(providerId);
       return null;
     }
   }
@@ -226,17 +224,11 @@
     }
   }
 
-  function handleSave(cfg: ProviderConfig): void {
+  function handleSaveConfig(cfg: ProviderConfig, close: boolean): void {
     config = cfg;
     probeCache = {};
     saveConfig(cfg);
-    settingsOpen = false;
-  }
-
-  function handleAutoSave(cfg: ProviderConfig): void {
-    config = cfg;
-    probeCache = {};
-    saveConfig(cfg);
+    if (close) settingsOpen = false;
   }
 
   function handleNewSession(): void {
@@ -299,9 +291,9 @@
 
   <ProviderSettings
     {config}
-    onAutoSave={handleAutoSave}
+    onAutoSave={(cfg) => handleSaveConfig(cfg, false)}
     onClose={() => (settingsOpen = false)}
-    onSave={handleSave}
+    onSave={(cfg) => handleSaveConfig(cfg, true)}
     open={settingsOpen}
   />
 </div>

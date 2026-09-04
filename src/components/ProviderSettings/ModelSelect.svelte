@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { filteredModelOptions } from '../../lib/providers/modelFilter.ts';
+  import { filteredModelOptions } from '../../lib/providers.ts';
 
   interface Props {
     model: string;

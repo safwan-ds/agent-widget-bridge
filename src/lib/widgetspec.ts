@@ -39,7 +39,7 @@ export const WIDGET_SPECS: Record<
     attrs: {
       title: { names: ['title'], required: ['title'] },
       variant: { names: ['variant'], enumOf: ['info', 'success', 'warning', 'danger', 'default'] },
-      open: { names: ['open'], kind: 'bool' },
+      open: { names: ['open'], enumOf: ['true', 'false'], kind: 'bool' },
     },
     content: 'markdown',
   },
@@ -69,9 +69,9 @@ export const WIDGET_SPECS: Record<
   },
   yesno: { content: 'markdown', selfClosing: true },
   // Markdown question, then one option per line: Label|value (CHOICE_LINE_RE
-  // in validate.ts). Paired — needs a </widget> close.
+  // in validate.ts). Paired — needs a </widget> close. The question comes
+  // from leading content lines only (no prompt= attribute).
   choice: {
-    attrs: { prompt: { names: ['prompt'] } },
     content: 'choice-options',
   },
   divider: { selfClosing: true },
@@ -87,6 +87,46 @@ export const WIDGET_SPECS: Record<
     content: 'mermaid',
   },
 };
+
+/**
+ * Widget types that may self-close (`<widget … />`), derived from
+ * {@link WIDGET_SPECS} so the set cannot drift from the catalog.
+ */
+export const SELF_CLOSING_TYPES: ReadonlySet<WidgetType> = new Set(
+  (Object.keys(WIDGET_SPECS) as WidgetType[]).filter((t) => WIDGET_SPECS[t].selfClosing),
+);
+
+/**
+ * Canonical Mermaid diagram types — single source of truth for the validator
+ * (`MERMAID_STARTER_RE` in validate.ts) and the prompt (`SYNTAX_DEFS` mermaid
+ * notes in prompt.ts). Add new diagram types here only.
+ */
+export const MERMAID_DIAGRAM_TYPES = [
+  'flowchart',
+  'graph',
+  'sequenceDiagram',
+  'classDiagram',
+  'stateDiagram-v2',
+  'stateDiagram',
+  'erDiagram',
+  'journey',
+  'gantt',
+  'pie',
+  'mindmap',
+  'timeline',
+  'xychart-beta',
+  'quadrantChart',
+  'sankey-beta',
+  'gitGraph',
+  'block-beta',
+  'packet-beta',
+  'C4Context',
+  'C4Container',
+  'C4Component',
+  'C4Dynamic',
+  'C4Deployment',
+  'info',
+] as const;
 
 /**
  * Generate a compact TS-like signature string for a widget type, used in the
@@ -109,9 +149,9 @@ export function signatureFor(type: WidgetType): string {
 /**
  * Build the `<widgets>` prompt section: a TS-like type catalog of all widget
  * signatures, inserted into the system prompt so the model knows the exact
- * attribute contracts. Excludes `code` — code is emitted as GFM fenced blocks
- * (parsed into code widgets), never as `<widget type="code">`; the spec entry
- * stays for validation and back-compat parsing.
+ * attribute contracts. Excludes `code` (emitted as GFM fenced blocks, never as
+ * `<widget type="code">`) and `text` (bare prose, never emitted as a tag);
+ * both spec entries stay for validation and back-compat parsing.
  *
  * @returns The full `<widgets>…</widgets>` string for the system prompt.
  */
@@ -121,7 +161,9 @@ export function buildWidgetsPromptSection(): string {
     '// You may emit these widgets. Attributes after "?" are optional.',
     'type WidgetCatalog = {',
   ];
-  const prompted = (Object.keys(WIDGET_SPECS) as WidgetType[]).filter((t) => t !== 'code');
+  const prompted = (Object.keys(WIDGET_SPECS) as WidgetType[]).filter(
+    (t) => t !== 'code' && t !== 'text',
+  );
   for (const t of prompted) lines.push(`  ${signatureFor(t)};`);
   lines.push('};', '</widgets>');
   return lines.join('\n');

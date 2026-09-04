@@ -35,3 +35,17 @@ test('multiple invalid widgets each get their own correction line', () => {
   assert.ok(out.includes("widget 'image'"));
   assert.ok(out.includes("widget 'panel'"));
 });
+
+test('malformed-syntax text nodes get a generic correction (no bogus signature)', () => {
+  const invalid: InvalidWidget[] = [
+    {
+      widget: { type: 'text', attrs: {}, content: '<widget type="pane', invalid: true },
+      errors: ['unclosed or malformed widget syntax'],
+    },
+  ];
+  const out = buildCorrectionPrompt(invalid);
+  assert.ok(out.includes('[System Error]'));
+  assert.ok(out.includes('malformed widget syntax'));
+  assert.ok(!out.includes('Expected: text'), 'must not emit a nonsense text signature');
+  assert.ok(out.includes('Please retry.'));
+});

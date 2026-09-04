@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import type { ProviderConfig, ProviderSpec } from './providers.ts';
+import type { ProviderConfig, ProviderSpec } from './types.ts';
 import {
   ApiError,
   buildChatBody,
   buildChatHeaders,
   CONFIG_STORAGE_KEY,
+  extractDelta,
   getProvider,
   getProviderApiKey,
   loadConfig,
@@ -15,9 +16,8 @@ import {
   PROVIDERS,
   sendChat,
   sendChatStream,
-} from './providers.ts';
-import { extractDelta } from './providers/request.ts';
-import { withMockedFetch } from './_test-helpers.ts';
+} from '../providers.ts';
+import { withMockedFetch } from '../_test-helpers.ts';
 
 const TEST_ORIGIN = 'https://safwa.github.io';
 
@@ -196,7 +196,7 @@ test('probe is a keyless GET on the models endpoint, no Content-Type', async () 
     },
     async () => {
       const result = await probeProviderCors(getProvider('anthropic'));
-      assert.ok(result.ok);
+      assert.ok(result.reachable);
     },
   );
   assert.equal(seen.url, 'https://api.anthropic.com/v1/models');
@@ -215,7 +215,7 @@ test('probe: resolve = reachable (even without readable ACAO), reject = blocked'
     () => new Response(null, { status: 401 }),
     async () => {
       const resolved = await probeProviderCors(getProvider('groq'));
-      assert.ok(resolved.ok);
+      assert.ok(resolved.reachable);
       assert.equal(resolved.status, 401);
     },
   );
@@ -226,7 +226,7 @@ test('probe: resolve = reachable (even without readable ACAO), reject = blocked'
     },
     async () => {
       const rejected = await probeProviderCors(getProvider('groq'));
-      assert.equal(rejected.ok, false);
+      assert.equal(rejected.reachable, false);
       assert.equal(rejected.status, 0);
     },
   );
@@ -327,8 +327,8 @@ test('provider URLs and account subdomains never appear in source files', () => 
   for (const file of [
     'src/lib/providers.ts',
     'src/data/knowledge.ts',
-    'src/lib/providers.test.ts',
-    'src/lib/knowledge.test.ts',
+    'src/lib/providers/providers.test.ts',
+    'src/data/knowledge.test.ts',
   ]) {
     const src = readFileSync(file, 'utf8');
     assert.ok(!src.includes(workerTld), `${file} embeds a worker URL`);

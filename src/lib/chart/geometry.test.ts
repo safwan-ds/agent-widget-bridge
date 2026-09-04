@@ -1,13 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  computeBars,
-  computeDonut,
-  computePoints,
-  svgPointFromEvent,
-  svgToWidgetPoint,
-  widgetPointFromEvent,
-} from './geometry.ts';
+import { computeBars, computeDonut, computePoints } from './geometry.ts';
 import { PAD } from './constants.ts';
 import type { ChartPoint } from '../types.ts';
 
@@ -195,96 +188,6 @@ test('computeDonut pct rounds correctly', () => {
   assert.strictEqual(result.segments[1].pct, 33);
   assert.strictEqual(result.segments[2].pct, 50);
 });
-
-/* ------------------------------------------------------------------ */
-/*  svgPointFromEvent                                                  */
-
-/* ------------------------------------------------------------------ */
-
-function makeDOMRect(left: number, top: number, width: number, height: number): DOMRect {
-  return {
-    left,
-    top,
-    width,
-    height,
-    right: left + width,
-    bottom: top + height,
-    x: left,
-    y: top,
-    toJSON: () => '',
-  } as DOMRect;
-}
-
-function makePointerEvent(clientX: number, clientY: number): PointerEvent {
-  return { clientX, clientY } as unknown as PointerEvent;
-}
-
-test('svgPointFromEvent converts coordinates correctly', () => {
-  const rect = makeDOMRect(100, 50, 400, 300);
-  const e = makePointerEvent(300, 200); // middle of the rect
-  const result = svgPointFromEvent(e, rect, 340, 260);
-  // x = ((300-100)/400)*340 = (200/400)*340 = 170
-  // y = ((200-50)/300)*260 = (150/300)*260 = 130
-  assert.deepStrictEqual(result, { x: 170, y: 130 });
-});
-
-test('svgPointFromEvent returns null for undefined rect', () => {
-  const e = makePointerEvent(100, 100);
-  assert.strictEqual(svgPointFromEvent(e, undefined, 340, 260), null);
-});
-
-test('svgPointFromEvent returns null for zero-size rect', () => {
-  const rect = makeDOMRect(0, 0, 0, 0);
-  const e = makePointerEvent(100, 100);
-  assert.strictEqual(svgPointFromEvent(e, rect, 340, 260), null);
-});
-
-/* ------------------------------------------------------------------ */
-/*  widgetPointFromEvent                                               */
-/* ------------------------------------------------------------------ */
-
-test('widgetPointFromEvent subtracts widget origin', () => {
-  const rect = makeDOMRect(200, 100, 300, 250);
-  const e = makePointerEvent(250, 150);
-  const result = widgetPointFromEvent(e, rect);
-  assert.deepStrictEqual(result, { x: 50, y: 50 });
-});
-
-test('widgetPointFromEvent uses zero when widgetRect is undefined', () => {
-  const e = makePointerEvent(123, 456);
-  const result = widgetPointFromEvent(e, undefined);
-  assert.deepStrictEqual(result, { x: 123, y: 456 });
-});
-
-/* ------------------------------------------------------------------ */
-/*  svgToWidgetPoint                                                   */
-/* ------------------------------------------------------------------ */
-
-test('svgToWidgetPoint converts SVG coords to widget-relative coords', () => {
-  const svgRect = makeDOMRect(100, 50, 400, 300);
-  const widgetRect = makeDOMRect(50, 20, 500, 400);
-  const W = 340;
-  const H = 260;
-
-  const result = svgToWidgetPoint(170, 130, svgRect, widgetRect, W, H);
-  // x = 100 - 50 + (170/340)*400 = 50 + 200 = 250
-  // y = 50 - 20 + (130/260)*300 = 30 + 150 = 180
-  assert.deepStrictEqual(result, { x: 250, y: 180 });
-});
-
-test('svgToWidgetPoint returns (0,0) when svgRect is undefined', () => {
-  const widgetRect = makeDOMRect(50, 20, 500, 400);
-  const result = svgToWidgetPoint(100, 100, undefined, widgetRect, 340, 260);
-  assert.deepStrictEqual(result, { x: 0, y: 0 });
-});
-
-test('svgToWidgetPoint returns (0,0) when widgetRect is undefined', () => {
-  const svgRect = makeDOMRect(100, 50, 400, 300);
-  const result = svgToWidgetPoint(100, 100, svgRect, undefined, 340, 260);
-  assert.deepStrictEqual(result, { x: 0, y: 0 });
-});
-
-test('svgToWidgetPoint returns (0,0) when both rects are undefined', () => {
-  const result = svgToWidgetPoint(100, 100, undefined, undefined, 340, 260);
-  assert.deepStrictEqual(result, { x: 0, y: 0 });
-});
+// NOTE: pointer-coordinate conversion is tested via touchInteraction (the
+// element-ref variants ChartWidget uses); the removed rect-taking geometry
+// helpers had no production callers.

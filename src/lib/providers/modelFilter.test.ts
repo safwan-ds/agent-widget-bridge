@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { filteredModelOptions, modelOptions } from './providers/modelFilter.ts';
+import { filteredModelOptions, modelOptions } from '../providers.ts';
 
 /* ---------- modelOptions ---------- */
 

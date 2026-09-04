@@ -19,6 +19,11 @@ import type { WidgetType } from './types.ts';
 export function buildCorrectionPrompt(invalid: InvalidWidget[]): string {
   if (!invalid.length) return '';
   const lines = invalid.map(({ widget, errors }) => {
+    if (widget.type === 'text') {
+      // Unclosed or malformed tag syntax — there is no widget signature to
+      // show (signatureFor('text') would emit the nonsense `Expected: text`).
+      return `[System Error]: malformed widget syntax: ${errors.join('; ')}. Expected: a well-formed <widget type="…">…</widget> tag from the catalog. Please retry.`;
+    }
     const expected = signatureFor(widget.type as WidgetType);
     return `[System Error]: widget '${widget.type}' is invalid: ${errors.join('; ')}. Expected: ${expected}. Please retry.`;
   });

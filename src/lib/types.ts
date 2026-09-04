@@ -48,8 +48,10 @@ export interface ChatMessage {
 
 /** Supported chart visualization kinds. */
 export type ChartKind = 'bar' | 'line' | 'donut';
-/** Visual variant for alert and panel widgets. */
-export type AlertVariant = 'info' | 'success' | 'warning' | 'danger' | 'default';
+/** Visual variant for panel widgets (includes neutral `default`). */
+export type PanelVariant = 'info' | 'success' | 'warning' | 'danger' | 'default';
+/** Visual variant for alert widgets (`default` is invalid — see ALERT_VARIANTS). */
+export type AlertVariant = 'info' | 'success' | 'warning' | 'danger';
 /** Preset size for image widgets. */
 export type ImageSize = 'sm' | 'md' | 'lg';
 /** Interaction type for an action button (copy text, open URL, or send a prompt). */

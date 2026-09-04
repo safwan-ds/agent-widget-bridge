@@ -1,5 +1,11 @@
 import { ApiError } from './errors.ts';
-import { buildChatBody, buildChatHeaders, extractDelta, parseChatResponse } from './request.ts';
+import {
+  assertEndpoint,
+  buildChatBody,
+  buildChatHeaders,
+  extractDelta,
+  parseChatResponse,
+} from './request.ts';
 import type { ChatMessageIn, ChatResult, ProviderSpec } from './types.ts';
 
 export interface SendChatOptions {
@@ -10,12 +16,6 @@ export interface SendChatOptions {
 export interface StreamCallbacks {
   onDelta: (text: string) => void;
   onDone?: () => void;
-}
-
-function assertEndpoint(provider: ProviderSpec): void {
-  if (!provider.baseUrl) {
-    throw new ApiError(`no endpoint configured for ${provider.id}`, 0);
-  }
 }
 
 async function postChat(
@@ -41,23 +41,19 @@ async function postChat(
   }
 }
 
+/** Error detail from an already-parsed JSON body (falls back to status text). */
+function errorDetail(json: unknown, res: Response): string {
+  const j = json as { error?: { message?: string }; message?: string } | null;
+  return j?.error?.message ?? j?.message ?? res.statusText;
+}
+
 /** Parse error detail from a raw Response — reads and parses the body as JSON. */
 async function getErrorDetail(res: Response): Promise<string> {
   try {
-    const json = (await res.json()) as { error?: { message?: string }; message?: string };
-    return json.error?.message ?? json.message ?? res.statusText;
+    return errorDetail((await res.json()) as unknown, res);
   } catch {
     return res.statusText;
   }
-}
-
-/** Parse error detail from an already-parsed JSON object (avoids re-reading the body). */
-function getErrorDetailFromJson(json: unknown, res: Response): string {
-  return (
-    (json as { error?: { message?: string } })?.error?.message ??
-    (json as { message?: string })?.message ??
-    res.statusText
-  );
 }
 
 /**
@@ -175,7 +171,7 @@ export async function sendChat(
   }
 
   if (!res.ok) {
-    const detail = getErrorDetailFromJson(json, res);
+    const detail = errorDetail(json, res);
     throw new ApiError(`HTTP ${res.status} from ${provider.label}`, res.status, detail);
   }
 

@@ -21,6 +21,13 @@ export interface CorrectionOptions {
 
 export type RequestFn = (system: string) => Promise<string>;
 
+/**
+ * Cap for the accumulated `[System Error]` feedback passed to `request`.
+ * Retries concatenate, so without a cap a high `maxRetries` could grow the
+ * prompt without bound; when exceeded, the oldest feedback is dropped.
+ */
+export const MAX_FEEDBACK_CHARS = 2000;
+
 /** Object-style options for {@link resolveWithCorrection} — preferred for new callers. */
 export interface ResolveWithCorrectionOpts extends CorrectionOptions {
   /** Initial model text to validate before any request. If omitted, the first text comes from `request('')`. */
@@ -33,6 +40,13 @@ export interface ResolveWithCorrectionOpts extends CorrectionOptions {
  * Bounded self-correction loop. Parses `initialText` (or fetches via `request`
  * when none is provided), collects invalid widgets, and re-requests with
  * `[System Error]` feedback until valid or `maxRetries` is exhausted.
+ *
+ * Contract for `request`: the `system` argument is *cumulative incremental*
+ * feedback — `''` on the first call, then all `[System Error]` messages so
+ * far concatenated (capped at {@link MAX_FEEDBACK_CHARS}, newest wins). It is
+ * NOT the full system prompt: the caller prepends the base prompt and is
+ * responsible for keeping this transient feedback out of visible chat history.
+ * Note each retry is a full extra LLM call (`maxRetries: 1` = up to 2 calls).
  *
  * Supports both legacy positional overloads and the preferred object form:
  * `resolveWithCorrection({ initialText, request, maxRetries })`.
@@ -100,6 +114,7 @@ export async function resolveWithCorrection(
 
   while (invalid.length > 0 && retried < max) {
     system += `${system ? '\n' : ''}${buildCorrectionPrompt(invalid)}`;
+    if (system.length > MAX_FEEDBACK_CHARS) system = system.slice(-MAX_FEEDBACK_CHARS);
     text = await request(system);
     retried++;
     invalid = collectInvalidDeep(parseWidgets(text));
