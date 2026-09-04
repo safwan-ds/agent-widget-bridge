@@ -1,8 +1,9 @@
 // Welcome message shown as the first assistant message. Kept out of App.svelte
 // so the big template literal doesn't clutter the component. Rendered by the
 // same WidgetRenderer pipeline as model replies — every widget type is
-// demonstrated here. All widgets are wrapped in collapsed panels so the
-// page does not fill on first visit.
+// demonstrated here. Code is demoed as a plain fenced block (never a widget
+// tag), mirroring what the model emits natively. All widgets are wrapped in
+// collapsed panels so the page does not fill on first visit.
 
 export const WELCOME = `## Welcome to Agent Widget Bridge demo
 
@@ -26,7 +27,6 @@ The render protocol is live. Try asking me for a diagram, a terminal session, an
 - **Charts** — bar, line, and donut; hover to inspect values, click to pin, switch the type
 - **Mermaid diagrams** — flowcharts, sequences, ER, gantt, pie, timelines, and more
 - **Terminal** — copyable command sessions with a blinking cursor
-- **Code** — syntax-highlighted, line-numbered, soft-wrapped, and copyable
 - **Images** — click any image to zoom
 - **Panels** — collapsible detail sections
 - **Alerts** — info, success, warning, danger
@@ -77,6 +77,13 @@ function shout(text) {
   return text.toUpperCase();
 }
 console.log(shout(greeting));
+\`\`\`
+
+Widget syntax inside a code block renders literally — never as a widget:
+\`\`\`xml
+<widget type="alert" variant="info">
+Short message
+</widget>
 \`\`\`
 </widget>
 

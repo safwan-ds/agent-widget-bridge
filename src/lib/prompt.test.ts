@@ -56,17 +56,23 @@ test('catalog lists every WidgetType and the prose list keeps its syntax example
   assert.ok(p.includes('<widget type="chart" chartType="bar|line|donut"'));
 });
 
-test('code widget tag is retired in favor of fenced blocks', () => {
+test('retired code widget tag is never mentioned to the model', () => {
   const p = buildSystemPrompt();
-  assert.ok(!p.includes('type="code" lang='), 'retired code widget example must not be taught');
+  assert.ok(!p.includes('type="code"'), 'model must never see the retired code widget tag');
   assert.ok(!p.includes('Code widget'), 'retired Code widget label must be gone');
   assert.ok(!p.includes('code{'), 'code signature must not be in the prompted catalog');
+  // Models already know code natively — the prompt must not tutorialize
+  // it in any form.
+  assert.ok(!p.includes('fenced code blocks'), 'prompt must not teach fence syntax');
+  assert.ok(!p.includes('filename='), 'prompt must not teach the filename= info token');
+});
+
+test('mermaid guidance requires quoting labels with parens', () => {
+  const p = buildSystemPrompt();
   assert.ok(
-    p.includes('Never use `<widget type="code">`'),
-    'prompt must retire the code widget tag',
+    p.includes('A["label (with parens)"]'),
+    'prompt must teach quoting mermaid labels with special characters',
   );
-  assert.ok(p.includes('fenced code blocks'), 'prompt must teach fenced code blocks');
-  assert.ok(p.includes('filename='), 'prompt must teach the filename= info token');
 });
 
 test('prompt has clear section headers and guardrails', () => {

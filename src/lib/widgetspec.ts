@@ -119,7 +119,6 @@ export function buildWidgetsPromptSection(): string {
   const lines = [
     '<widgets>',
     '// You may emit these widgets. Attributes after "?" are optional.',
-    '// For code, emit GFM fenced blocks (```lang … ```), not a widget tag.',
     'type WidgetCatalog = {',
   ];
   const prompted = (Object.keys(WIDGET_SPECS) as WidgetType[]).filter((t) => t !== 'code');

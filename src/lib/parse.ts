@@ -249,6 +249,56 @@ function fenceAt(ranges: FenceRange[], index: number): FenceRange | undefined {
   return undefined;
 }
 
+// ── Inline code spans ────────────────────────────────────────────────
+// Single-backtick runs (`…`, ``…``) shield their contents from widget
+// parsing exactly like fenced spans do: prose that merely mentions
+// `<widget …>` or `</widget>` in backticks is literal text, never a widget
+// tag, and never closes an open widget. GFM-minimal: an opener is a backtick
+// run, the closer is the next run of equal length; unmatched runs are
+// literal text. Runs inside fenced spans are ignored (fences win).
+
+/** An inline code span: offsets covering both backtick runs (end-exclusive). */
+export interface InlineCodeSpan {
+  /** Offset of the opening backtick run. */
+  start: number;
+  /** Offset just past the closing backtick run. */
+  end: number;
+}
+
+// Scan all inline code spans in the input. Backtick runs inside fenced spans
+// are skipped so a span can never straddle a fence boundary.
+export function findInlineCodeSpans(content: string, fences: FenceRange[] = []): InlineCodeSpan[] {
+  const spans: InlineCodeSpan[] = [];
+  if (!content || !content.includes('`')) return spans;
+  const runs: Array<{ start: number; len: number }> = [];
+  const re = /`+/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(content)) !== null) {
+    if (!fenceAt(fences, m.index)) runs.push({ start: m.index, len: m[0].length });
+  }
+  const used = new Set<number>();
+  for (let i = 0; i < runs.length; i++) {
+    if (used.has(i)) continue;
+    for (let j = i + 1; j < runs.length; j++) {
+      if (used.has(j)) continue;
+      if (runs[j].len === runs[i].len) {
+        spans.push({ start: runs[i].start, end: runs[j].start + runs[j].len });
+        for (let k = i; k <= j; k++) used.add(k);
+        break;
+      }
+    }
+  }
+  return spans.sort((a, b) => a.start - b.start);
+}
+
+// Inline span containing index, if any (end-exclusive).
+function inlineAt(spans: InlineCodeSpan[], index: number): InlineCodeSpan | undefined {
+  for (const s of spans) {
+    if (index >= s.start && index < s.end) return s;
+  }
+  return undefined;
+}
+
 // Build a {type:'code'} widget from a fence span fully inside a top-level gap.
 // Closed fences drop the single newline terminating the last content line;
 // unclosed (streaming) fences keep the raw remainder.
@@ -316,14 +366,15 @@ function scanOpenTag(content: string, openStart: number): ScannedTag | null {
 // The closing tag is generic </widget>, so a widget's close is found with a
 // stack: every non-self-closing <widget …> nested inside pushes, every
 // </widget> pops, and the first </widget> that empties the stack closes the
-// target widget. Tokens inside fenced code spans are skipped — a </widget>
-// written in code never closes the widget. Returns { start, end } of that
-// close tag, or null when the widget is unclosed (or contains an
-// unterminated nested tag).
+// target widget. Tokens inside fenced code spans or inline code spans are
+// skipped — a </widget> written in code (or mentioned in `backticks`) never
+// closes the widget. Returns { start, end } of that close tag, or null when
+// the widget is unclosed (or contains an unterminated nested tag).
 function findClose(
   content: string,
   from: number,
   fences: FenceRange[] = [],
+  inlines: InlineCodeSpan[] = [],
 ): { start: number; end: number } | null {
   const re = /<widget\b|<\/widget\s*>/g;
   re.lastIndex = from;
@@ -331,7 +382,7 @@ function findClose(
   for (;;) {
     const m = re.exec(content);
     if (!m) return null;
-    const fenced = fenceAt(fences, m.index);
+    const fenced = fenceAt(fences, m.index) ?? inlineAt(inlines, m.index);
     if (fenced) {
       re.lastIndex = fenced.end;
       continue;
@@ -401,7 +452,8 @@ function makeWidget(
  * Parse raw RP text into an array of {@link Widget} objects.
  * Handles self-closing and paired `<widget>` tags, nesting, unclosed tags,
  * GFM fenced code blocks (``` / ~~~ → code widgets), and strips empty text
- * nodes. `<widget>` tags inside fenced spans are literal text, never widgets.
+ * nodes. `<widget>` tags inside fenced spans or inline code spans are literal
+ * text, never widgets.
  *
  * @param content - Raw RP text from the model.
  * @returns Array of parsed widgets (empty text nodes filtered out).
@@ -411,6 +463,7 @@ export function parseWidgets(content: string): Widget[] {
   if (!content) return [{ type: 'text', attrs: {}, content: '' }];
 
   const fences = findFences(content);
+  const inlines = findInlineCodeSpans(content, fences);
   const widgets: Widget[] = [];
   const openRe = /<widget\b/g;
   let lastIndex = 0;
@@ -438,10 +491,10 @@ export function parseWidgets(content: string): Widget[] {
 
   while ((match = openRe.exec(content)) !== null) {
     const openStart = match.index;
-    const fenced = fenceAt(fences, openStart);
-    if (fenced) {
-      // Opening tag inside a fenced span — literal code, skip the span.
-      openRe.lastIndex = fenced.end;
+    const shielded = fenceAt(fences, openStart) ?? inlineAt(inlines, openStart);
+    if (shielded) {
+      // Opening tag inside a fenced span or inline code — literal text, skip it.
+      openRe.lastIndex = shielded.end;
       continue;
     }
     const tag = scanOpenTag(content, openStart);
@@ -469,7 +522,7 @@ export function parseWidgets(content: string): Widget[] {
     }
 
     // Find the matching </widget>, honoring nesting of any widget type.
-    const close = findClose(content, openEnd, fences);
+    const close = findClose(content, openEnd, fences, inlines);
 
     if (!close) {
       // Unclosed widget - treat the opening tag as literal text.
@@ -526,8 +579,9 @@ export interface StreamRender {
  * Find the first opening `<widget>` tag that has no matching close, indicating
  * the widget the model is still emitting. Complete widgets are skipped as whole
  * spans so inner literal `<widget>` text is never mistaken for a pending widget.
- * Tags inside fenced code spans are literal code and never pending; a trailing
- * unclosed fence instead reports a pending `code` widget.
+ * Tags inside fenced code spans or inline code spans are literal text and
+ * never pending; a trailing unclosed fence instead reports a pending `code`
+ * widget.
  *
  * @param content - Raw RP text from the model (may be partial).
  * @returns A {@link PendingWidget} describing the in-progress tag, or `null` if complete.
@@ -535,15 +589,16 @@ export interface StreamRender {
 export function findPendingWidget(content: string): PendingWidget | null {
   if (!content) return null;
   const fences = findFences(content);
+  const inlines = findInlineCodeSpans(content, fences);
   const openRe = /<widget\b/g;
   // Spans of complete top-level widgets — an unclosed fence starting inside
   // one belongs to that widget's content, not to a top-level code widget.
   const completeSpans: Array<{ start: number; end: number }> = [];
   let m: RegExpExecArray | null;
   while ((m = openRe.exec(content)) !== null) {
-    const fenced = fenceAt(fences, m.index);
-    if (fenced) {
-      openRe.lastIndex = fenced.end;
+    const shielded = fenceAt(fences, m.index) ?? inlineAt(inlines, m.index);
+    if (shielded) {
+      openRe.lastIndex = shielded.end;
       continue;
     }
     const tag = scanOpenTag(content, m.index);
@@ -557,7 +612,7 @@ export function findPendingWidget(content: string): PendingWidget | null {
       openRe.lastIndex = tag.endIndex;
       continue;
     }
-    const close = findClose(content, tag.endIndex, fences);
+    const close = findClose(content, tag.endIndex, fences, inlines);
     if (close) {
       // Complete widget — jump past the whole span so inner literal <widget …>
       // text is never examined as a candidate pending widget.

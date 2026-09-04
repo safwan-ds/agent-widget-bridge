@@ -6,7 +6,7 @@
 // unchanged; callers fall back to the literal-text downgrade.
 
 import { parseWidgets } from './parse.ts';
-import { collectInvalid, type InvalidWidget } from './validate.ts';
+import { collectInvalidDeep, type InvalidWidget } from './validate.ts';
 import { buildCorrectionPrompt } from './feedback.ts';
 
 export interface CorrectionResult {
@@ -92,17 +92,17 @@ export async function resolveWithCorrection(
 
   if (initialText !== null) {
     text = initialText;
-    invalid = collectInvalid(parseWidgets(text));
+    invalid = collectInvalidDeep(parseWidgets(text));
   } else {
     text = await request(system);
-    invalid = collectInvalid(parseWidgets(text));
+    invalid = collectInvalidDeep(parseWidgets(text));
   }
 
   while (invalid.length > 0 && retried < max) {
     system += `${system ? '\n' : ''}${buildCorrectionPrompt(invalid)}`;
     text = await request(system);
     retried++;
-    invalid = collectInvalid(parseWidgets(text));
+    invalid = collectInvalidDeep(parseWidgets(text));
   }
   return { text, retried, invalid };
 }

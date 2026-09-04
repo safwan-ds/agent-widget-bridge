@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findFences, findPendingWidget, parseWidgets, parseWidgetsStreaming } from './parse.ts';
+import {
+  findFences,
+  findInlineCodeSpans,
+  findPendingWidget,
+  parseWidgets,
+  parseWidgetsStreaming,
+} from './parse.ts';
+import { sanitizeWidgets } from './validate.ts';
 
 test('complete content has no pending widget', () => {
   const content =
@@ -225,10 +232,10 @@ test('pending panel wins over a literal inside its own streaming content', () =>
 });
 
 test('unclosed tag in top-level prose is only pending while streaming', () => {
-  // A literal <widget> in open prose is indistinguishable from a real widget
+  // A bare literal <widget> in open prose is indistinguishable from a real widget
   // start mid-stream — that is why the renderer gates the placeholder on
   // streaming. A finished message parses literally and keeps it as text.
-  const content = 'The reply carries `<widget type="widget">` tags.';
+  const content = 'The reply carries <widget type="widget"> tags.';
   assert.ok(findPendingWidget(content), 'streaming parse would show indicator');
   const widgets = parseWidgets(content);
   assert.ok(widgets.length > 0);
@@ -237,6 +244,13 @@ test('unclosed tag in top-level prose is only pending while streaming', () => {
     'finished message renders as text',
   );
   assert.ok(widgets.some((b) => (b.content ?? '').includes('<widget type="widget">')));
+});
+
+test('tag mentioned in inline code is never pending, even mid-stream', () => {
+  // Backtick spans are complete literal text — unlike a bare prose tag, there
+  // is nothing ambiguous for the streaming placeholder to wait on.
+  const content = 'The reply carries `<widget type="widget">` tags.';
+  assert.equal(findPendingWidget(content), null);
 });
 
 test('verbatim architecture message renders every widget (reported bug)', () => {
@@ -501,4 +515,110 @@ test('mixed shorthand and proper tags both parse correctly', () => {
   assert.equal(widgets.length, 2);
   assert.equal(widgets[0].type, 'panel');
   assert.equal(widgets[1].type, 'alert');
+});
+
+// ── Inline code spans (`…`) shield widget syntax ───────────────────────
+
+test('findInlineCodeSpans pairs equal-length runs, leaves unmatched literal', () => {
+  assert.deepEqual(findInlineCodeSpans('no ticks here'), []);
+  assert.deepEqual(findInlineCodeSpans('`a` and `b`'), [
+    { start: 0, end: 3 },
+    { start: 8, end: 11 },
+  ]);
+  assert.deepEqual(findInlineCodeSpans('unclosed `tick'), []);
+  assert.deepEqual(findInlineCodeSpans('`` `x` ``'), [{ start: 0, end: 9 }]);
+});
+
+test('findInlineCodeSpans ignores runs inside fenced blocks', () => {
+  const content = '```\n`not inline`\n```\nreal `x` here';
+  const fences = findFences(content);
+  const spans = findInlineCodeSpans(content, fences);
+  assert.equal(spans.length, 1);
+  assert.ok(content.slice(spans[0].start, spans[0].end).includes('`x`'));
+});
+
+test('widget syntax mentioned in inline code stays literal text', () => {
+  const widgets = parseWidgets(
+    'scans it for widget tags (the `<widget …>` syntax), validates each',
+  );
+  assert.equal(widgets.length, 1);
+  assert.equal(widgets[0].type, 'text');
+  assert.equal(widgets[0].invalid, undefined);
+  assert.ok((widgets[0].content ?? '').includes('`<widget …>`'));
+});
+
+test('escaped backticks pair up the same way (models over-escape)', () => {
+  // A preceding backslash does not break run pairing: \`<widget …>\`
+  // shields exactly like `<widget …>`. (Strict CommonMark would read \`
+  // as an escape rather than a delimiter, but both interpretations keep
+  // the enclosed text out of widget parsing, so shielding holds either way.)
+  const widgets = parseWidgets('scans it for widget tags (the \\`<widget …>\\` syntax)');
+  assert.equal(widgets.length, 1);
+  assert.equal(widgets[0].type, 'text');
+  assert.equal(widgets[0].invalid, undefined);
+});
+
+test('inline `</widget>` never closes an open widget', () => {
+  const content =
+    '<widget type="steps" title="T">\nBody mentions `</widget>` in backticks\nmore\n</widget>';
+  const widgets = parseWidgets(content);
+  assert.equal(widgets.length, 1);
+  assert.equal(widgets[0].type, 'steps');
+  assert.ok((widgets[0].content ?? '').includes('more'));
+  assert.ok((widgets[0].content ?? '').includes('`</widget>`'));
+});
+
+test('unclosed backtick shields nothing (documents the edge)', () => {
+  const widgets = parseWidgets('a `stray tick and <widget type="bogus">x</widget> tail');
+  assert.ok(widgets.some((b) => b.invalid === true));
+});
+
+test('pending widget ignores tags mentioned in inline code', () => {
+  const content =
+    'Prose about `<widget type="chart">` syntax\n\n<widget type="panel" title="T">body';
+  const pending = findPendingWidget(content);
+  assert.ok(pending);
+  assert.equal(pending.rawType, 'panel');
+  const r = parseWidgetsStreaming(content);
+  assert.ok(r.widgets.some((b) => b.type === 'text' && (b.content ?? '').includes('Prose about')));
+  assert.ok(r.widgets.every((b) => !b.invalid));
+});
+
+test('incident reply: nested panel with backtick mentions sanitizes clean', () => {
+  const content = [
+    '<widget type="panel" title="Overview" variant="info" open="true">',
+    'What it does',
+    'The renderer scans replies for widget tags (the `<widget …>` syntax).',
+    '<widget type="mermaid" title="Flow">',
+    'flowchart TD',
+    '  A["Start (here)"] --> B[End]',
+    '</widget>',
+    '<widget type="steps" title="Algorithm">',
+    '**Step 1 – Tokenization** Split text and entire `<widget …>` blocks.',
+    'Tag detection matches the opening `<widget type="…">` and closing `</widget>`.',
+    '</widget>',
+    '<widget type="action" title="Next">',
+    'Copy|copy:hello',
+    'Open Docs|url:https://opencode.ai',
+    '</widget>',
+    '<widget type="yesno">',
+    'Want more?',
+    '</widget>',
+    '</widget>',
+  ].join('\n');
+  const top = sanitizeWidgets(parseWidgets(content));
+  assert.equal(top.length, 1);
+  assert.equal(top[0].type, 'panel');
+  assert.equal(top[0].invalid, undefined);
+  // PanelWidget re-parse path: nested content must also sanitize clean.
+  const nested = sanitizeWidgets(parseWidgets(top[0].content ?? ''));
+  assert.ok(nested.length > 1);
+  assert.ok(
+    nested.every((b) => !b.invalid),
+    `nested invalid: ${JSON.stringify(nested.filter((b) => b.invalid))}`,
+  );
+  const types = nested.map((b) => b.type);
+  for (const t of ['mermaid', 'steps', 'action', 'yesno']) {
+    assert.ok(types.includes(t as (typeof types)[number]), `missing nested ${t}`);
+  }
 });

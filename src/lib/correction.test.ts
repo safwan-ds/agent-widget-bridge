@@ -85,3 +85,17 @@ test('maxRetries 0: no retries, single attempt', async () => {
   assert.equal(res.retried, 0);
   assert.ok(res.invalid.length > 0);
 });
+
+test('nested invalid inside a valid panel triggers a corrected retry', async () => {
+  let calls = 0;
+  const request = async (_system: string) => {
+    calls++;
+    return calls === 1
+      ? '<widget type="panel" title="T">\nIntro\n\n<widget type="image" />\n</widget>'
+      : '<widget type="panel" title="T">\nIntro\n</widget>';
+  };
+  const res = await resolveWithCorrection(request, { maxRetries: 1 });
+  assert.equal(calls, 2);
+  assert.equal(res.retried, 1);
+  assert.ok(!res.invalid.length);
+});

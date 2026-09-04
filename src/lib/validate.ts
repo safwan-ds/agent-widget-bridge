@@ -7,6 +7,7 @@ import type { ActionKind, ChartKind, Widget, WidgetAttrs, WidgetType } from './t
 import { CHART_TYPES as CHART_TYPES_ARR } from './chart/constants.ts';
 import { WIDGET_SPECS } from './widgetspec.ts';
 import { tryParseChartData } from './chart/parseData.ts';
+import { parseWidgets } from './parse.ts';
 
 /** Result of validating a single widget: `true` if valid, error messages otherwise. */
 export interface ValidationResult {
@@ -272,6 +273,39 @@ export function collectInvalid(widgets: Widget[]): InvalidWidget[] {
     }
     const res = validateWidget(b);
     if (!res.valid) out.push({ widget: b, errors: res.errors });
+  }
+  return out;
+}
+
+/** Maximum nesting depth for deep invalid collection (mirrors PanelWidget MAX_NESTING). */
+export const MAX_DEEP_NESTING = 5;
+
+/**
+ * Collect invalid widgets recursively, descending into `panel` content.
+ * A top-level parse can be fully valid while nested content breaks at render
+ * time (`PanelWidget` re-parses its content as Render Protocol), so the
+ * self-correction loop uses this to catch nested failures. Operates on raw
+ * parsed widgets (not yet sanitized).
+ *
+ * @param widgets - Raw parsed widgets from {@link parseWidgets} (not yet sanitized).
+ * @param depth - Current nesting depth (recursion guard).
+ * @returns Array of {@link InvalidWidget} entries (empty if all widgets are valid).
+ */
+export function collectInvalidDeep(widgets: Widget[], depth = 0): InvalidWidget[] {
+  const out: InvalidWidget[] = [];
+  for (const b of widgets ?? []) {
+    if (b.type === 'text') {
+      if (b.invalid) out.push({ widget: b, errors: ['unclosed or malformed widget syntax'] });
+      continue;
+    }
+    const res = validateWidget(b);
+    if (!res.valid) {
+      out.push({ widget: b, errors: res.errors });
+      continue;
+    }
+    if (depth < MAX_DEEP_NESTING && b.type === 'panel' && (b.content ?? '').includes('<widget')) {
+      out.push(...collectInvalidDeep(parseWidgets(b.content ?? ''), depth + 1));
+    }
   }
   return out;
 }

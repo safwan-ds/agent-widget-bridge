@@ -14,21 +14,19 @@ export interface CatalogEntry {
   about: string;
 }
 
-// Every renderable widget, one line each. Order mirrors WidgetRenderer.svelte.
-// Single source of truth for the knowledge base catalog — keep in sync with
-// WIDGET_SPECS (widgetspec.ts) and validate.ts WIDGET_TYPES. The exhaustive
-// check below ensures adding a WidgetType without updating this catalog fails.
+// Every renderable widget, one line each — except `code`. Code is plain
+// markdown the model already knows; listing it here frames it as an emittable
+// `<widget>` type and teaches the retired `<widget type="code">` tag form.
+// Order mirrors WidgetRenderer.svelte. Single source of truth for the
+// knowledge base catalog — keep in sync with WIDGET_SPECS (widgetspec.ts)
+// and validate.ts WIDGET_TYPES. The exhaustive check below ensures adding a
+// WidgetType (other than the deliberately excluded `code`) without updating
+// this catalog fails.
 export const WIDGET_CATALOG: CatalogEntry[] = [
   { key: 'text', name: 'text', about: 'markdown prose' },
   { key: 'image', name: 'image', about: 'a real image or a /samples/ SVG diagram' },
   { key: 'panel', name: 'panel', about: 'a collapsible detail panel' },
   { key: 'alert', name: 'alert', about: 'an info / success / warning / danger callout' },
-  {
-    key: 'code',
-    name: 'code',
-    about:
-      'a fenced code block (```lang filename=… … ```) with optional language and filename — never a <widget> tag',
-  },
   {
     key: 'chart',
     name: 'chart',
@@ -59,10 +57,11 @@ export const WIDGET_CATALOG: CatalogEntry[] = [
   },
 ];
 
-// Compile-time exhaustiveness: catalog must cover every WidgetType. Adding a
-// WidgetType without a matching catalog entry triggers a type error.
+// Compile-time exhaustiveness: catalog must cover every WidgetType except the
+// deliberately excluded `code` (see above). Adding any other WidgetType
+// without a matching catalog entry triggers a type error.
 const _catalogByKey = Object.fromEntries(WIDGET_CATALOG.map((e) => [e.key, e])) as Record<
-  WidgetType,
+  Exclude<WidgetType, 'code'>,
   CatalogEntry
 >;
 void _catalogByKey;
@@ -105,7 +104,7 @@ export function buildKnowledgeBase(): string {
   lines.push('If asked about something not covered here, say so rather than guessing.');
   lines.push('Do not use emojis.');
   lines.push(
-    "When you need to explain a widget's raw markup, show it inside a fenced code block so it renders literally",
+    "When you need to explain a widget's raw markup, show it as code so it renders literally",
   );
   return lines.join('\n');
 }

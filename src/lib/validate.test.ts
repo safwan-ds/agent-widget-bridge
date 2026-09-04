@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Widget } from './types.ts';
 import { parseWidgets } from './parse.ts';
-import { collectInvalid, sanitizeWidgets, validateWidget } from './validate.ts';
+import { collectInvalid, collectInvalidDeep, sanitizeWidgets, validateWidget } from './validate.ts';
 
 function parse(content: string): Widget[] {
   return sanitizeWidgets(parseWidgets(content));
@@ -342,4 +342,19 @@ test('collectInvalid returns [] for a clean reply', () => {
     { type: 'image', attrs: { url: '/samples/architecture.svg' } },
   ];
   assert.deepStrictEqual(collectInvalid(widgets), []);
+});
+
+test('collectInvalidDeep finds invalid widgets nested inside a valid panel', () => {
+  const reply = '<widget type="panel" title="T">\nIntro\n\n<widget type="image" />\n</widget>';
+  const widgets = parseWidgets(reply);
+  assert.deepStrictEqual(collectInvalid(widgets), []);
+  const deep = collectInvalidDeep(widgets);
+  assert.equal(deep.length, 1);
+  assert.ok(deep[0].errors.some((e) => e.includes('missing required url')));
+});
+
+test('collectInvalidDeep returns [] for a clean nested reply', () => {
+  const reply =
+    '<widget type="panel" title="T">\nIntro `<widget …>` mention\n\n<widget type="divider" />\n</widget>';
+  assert.deepStrictEqual(collectInvalidDeep(parseWidgets(reply)), []);
 });
