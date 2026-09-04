@@ -1,4 +1,5 @@
 import type { ChartKind } from '../types.ts';
+import { DONUT_COLORS } from '../theme.ts';
 
 /** SVG viewBox width for chart rendering. */
 export const W = 370;
@@ -30,17 +31,10 @@ export function calcAngleCapped(maxLen: number, n: number, cap = 45): number {
   return Math.min(cap, Math.max(0, Math.round(raw)));
 }
 
-/** Color palette for donut chart segments — each maps to a CSS token in src/lib/markdown.css: */
-export const DONUT_COLORS = [
-  '#ef2d56', // --crimson
-  '#a3304a', // --crimson shade (derived from --crimson, no direct token)
-  '#ff7a93', // --coral
-  '#5f2b3a', // --panel-3 tint / --line-3 mix
-  '#ff8a4d', // --warn
-  '#3dd68c', // --ok
-];
+/** Color palette for donut chart segments — centralized in src/lib/theme.ts. */
+export { DONUT_COLORS };
 // SVG stroke attributes cannot reliably resolve var(--*) in all contexts (SSR/tests, older SVG engines),
-// so hex values are kept. To use live tokens, set stroke via inline style="stroke: var(--crimson)" at render time.
+// so hex values from THEME are kept. To use live tokens, set stroke via inline style="stroke: var(--crimson)" at render time.
 
 /** Ordered list of supported chart kinds. */
 export const CHART_TYPES: ChartKind[] = ['bar', 'line', 'donut'];

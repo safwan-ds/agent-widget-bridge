@@ -8,6 +8,7 @@
   import { Workflow } from '@lucide/svelte';
   import DOMPurify from 'dompurify';
   import { copyWithFallback } from '../../lib/clipboard.ts';
+  import { THEME, cssVar } from '../../lib/theme.ts';
   import type { WidgetAttrs } from '../../lib/types.ts';
 
   interface Props {
@@ -111,46 +112,42 @@
   // (render queue is module-level — see <script module> above)
 
   // Mermaid writes inline SVG attributes and cannot read CSS custom
-  // properties — hex values mirror src/lib/markdown.css tokens. getMermaidTheme()
-  // reads computed --crimson etc. at runtime (guarded for SSR/tests where
-  // document is undefined) so restyling tokens stays in sync without manual hex sync.
-  function cssVar(name: string, fallback: string): string {
-    if (typeof document === 'undefined') return fallback;
-    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    return v || fallback;
-  }
+  // properties — hex fallbacks come from src/lib/theme.ts (which mirrors
+  // src/lib/markdown.css tokens). getMermaidTheme() reads computed
+  // --crimson etc. at runtime (guarded for SSR/tests where document is
+  // undefined) so restyling tokens stays in sync without manual hex sync.
 
   function getMermaidTheme() {
     return {
       background: 'transparent',
-      primaryColor: cssVar('--panel', '#24151a'),
-      primaryTextColor: cssVar('--ink', '#fbeef1'),
-      primaryBorderColor: cssVar('--line', '#462730'),
-      lineColor: cssVar('--line', '#462730'),
-      secondaryColor: cssVar('--panel-2', '#2f1c22'),
-      tertiaryColor: cssVar('--panel-3', '#3a232b'),
-      clusterBkg: cssVar('--bg', '#170f13'),
-      clusterBorder: cssVar('--line', '#462730'),
-      edgeLabelBackground: cssVar('--panel', '#24151a'),
-      titleColor: cssVar('--ink', '#fbeef1'),
-      actorBkg: cssVar('--panel', '#24151a'),
-      actorBorder: cssVar('--line', '#462730'),
-      actorTextColor: cssVar('--ink', '#fbeef1'),
-      noteBkgColor: cssVar('--panel-2', '#2f1c22'),
-      noteTextColor: cssVar('--ink-2', '#ecd7dc'),
-      noteBorderColor: cssVar('--line-3', '#5d3340'),
-      activationBkgColor: cssVar('--line', '#462730'),
-      activationBorderColor: cssVar('--line-3', '#5d3340'),
-      labelBoxBkgColor: cssVar('--panel', '#24151a'),
-      labelTextColor: cssVar('--ink', '#fbeef1'),
-      labelBoxBorderColor: cssVar('--line', '#462730'),
-      classText: cssVar('--ink-2', '#ecd7dc'),
-      pie1: cssVar('--crimson', '#ef2d56'),
-      pie2: cssVar('--coral', '#ff7a93'),
-      pie3: cssVar('--crimson-deep', '#d11f43'),
-      pie4: cssVar('--ink-3', '#c79ba4'),
-      pie5: cssVar('--line-3', '#5d3340'),
-      pie6: cssVar('--panel-3', '#3a232b'),
+      primaryColor: cssVar('--panel', THEME.panel),
+      primaryTextColor: cssVar('--ink', THEME.ink),
+      primaryBorderColor: cssVar('--line', THEME.line),
+      lineColor: cssVar('--line', THEME.line),
+      secondaryColor: cssVar('--panel-2', THEME.panel2),
+      tertiaryColor: cssVar('--panel-3', THEME.panel3),
+      clusterBkg: cssVar('--bg', THEME.bg),
+      clusterBorder: cssVar('--line', THEME.line),
+      edgeLabelBackground: cssVar('--panel', THEME.panel),
+      titleColor: cssVar('--ink', THEME.ink),
+      actorBkg: cssVar('--panel', THEME.panel),
+      actorBorder: cssVar('--line', THEME.line),
+      actorTextColor: cssVar('--ink', THEME.ink),
+      noteBkgColor: cssVar('--panel-2', THEME.panel2),
+      noteTextColor: cssVar('--ink-2', THEME.ink2),
+      noteBorderColor: cssVar('--line-3', THEME.line3),
+      activationBkgColor: cssVar('--line', THEME.line),
+      activationBorderColor: cssVar('--line-3', THEME.line3),
+      labelBoxBkgColor: cssVar('--panel', THEME.panel),
+      labelTextColor: cssVar('--ink', THEME.ink),
+      labelBoxBorderColor: cssVar('--line', THEME.line),
+      classText: cssVar('--ink-2', THEME.ink2),
+      pie1: cssVar('--crimson', THEME.crimson),
+      pie2: cssVar('--coral', THEME.coral),
+      pie3: cssVar('--crimson-deep', THEME.crimsonDeep),
+      pie4: cssVar('--ink-3', THEME.ink3),
+      pie5: cssVar('--line-3', THEME.line3),
+      pie6: cssVar('--panel-3', THEME.panel3),
     } as const;
   }
 
