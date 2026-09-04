@@ -1,9 +1,9 @@
 <script lang="ts">
-    import {renderMarkdown} from '../../lib/markdown.ts';
-    import type {WidgetAttrs} from '../../lib/types.ts';
-    import {CHOICE_LINE_RE} from '../../lib/validate.ts';
+  import {renderMarkdown} from '../../lib/markdown.ts';
+  import type {WidgetAttrs} from '../../lib/types.ts';
+  import {CHOICE_LINE_RE} from '../../lib/validate.ts';
 
-    interface Props {
+  interface Props {
     attrs?: WidgetAttrs;
     content?: string;
     onAction?: (prompt: string) => void;
@@ -63,7 +63,12 @@
   {:else}
     <div class="choice-options">
       {#each parsed.options as option, i (i)}
-        <button class="option-btn" type="button" onclick={() => onAction(option.value)}>
+        <button
+          class="option-btn"
+          type="button"
+          aria-label={option.label}
+          onclick={() => onAction(option.value)}
+        >
           <span class="option-key" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
           <span class="option-label">{option.label}</span>
         </button>
@@ -129,11 +134,6 @@
     border-color: var(--crimson);
     background: color-mix(in srgb, var(--crimson) 12%, transparent);
     color: var(--coral);
-  }
-
-  .option-btn:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
   }
 
   .option-key {

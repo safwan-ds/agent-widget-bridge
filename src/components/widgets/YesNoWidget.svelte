@@ -1,8 +1,8 @@
 <script lang="ts">
-    import {renderMarkdown} from '../../lib/markdown.ts';
-    import type {WidgetAttrs} from '../../lib/types.ts';
+  import {renderMarkdown} from '../../lib/markdown.ts';
+  import type {WidgetAttrs} from '../../lib/types.ts';
 
-    interface Props {
+  interface Props {
     attrs?: WidgetAttrs;
     content?: string;
     onAction?: (prompt: string) => void;
@@ -18,8 +18,8 @@
     <div class="yesno-question markdown-body">{@html renderMarkdown(question)}</div>
   {/if}
   <div class="yesno-actions">
-    <button class="btn yes" onclick={() => onAction('Yes')}>✓ Yes</button>
-    <button class="btn no" onclick={() => onAction('No')}>✗ No</button>
+    <button aria-label="Confirm" class="btn yes" onclick={() => onAction('Yes')}>✓ Yes</button>
+    <button aria-label="Decline" class="btn no" onclick={() => onAction('No')}>✗ No</button>
   </div>
 </div>
 
@@ -80,11 +80,6 @@
 
   .btn.yes:hover {
     background: color-mix(in srgb, var(--ok) 18%, transparent);
-  }
-
-  .btn:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
   }
 
   .btn.no {

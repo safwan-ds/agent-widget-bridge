@@ -322,7 +322,7 @@ function makeWidget(
   literal: string,
 ): Widget {
   if (!isWidgetType(type)) {
-    return { type: 'text', attrs: {}, content: literal, invalid: true, __invalid: true };
+    return { type: 'text', attrs: {}, content: literal, invalid: true };
   }
   switch (type) {
     case 'image':
@@ -340,9 +340,9 @@ function makeWidget(
     case 'mermaid':
       return { type, attrs, content: inner ?? '' };
     case 'text':
-      return { type: 'text', attrs: {}, content: literal, invalid: true, __invalid: true };
+      return { type: 'text', attrs: {}, content: literal, invalid: true };
     default:
-      return { type: 'text', attrs: {}, content: literal, invalid: true, __invalid: true };
+      return { type: 'text', attrs: {}, content: literal, invalid: true };
   }
 }
 
@@ -426,7 +426,6 @@ export function parseWidgets(content: string): Widget[] {
         attrs: {},
         content: content.slice(openStart, openEnd),
         invalid: true,
-        __invalid: true,
       });
       lastIndex = openEnd;
       openRe.lastIndex = lastIndex;

@@ -205,7 +205,7 @@ test('terminal is valid with content', () => {
 test('terminal without content lines downgrades', () => {
   const out = sanitizeWidgets([{ type: 'terminal' as const, attrs: {}, content: '   \n ' }]);
   assert.equal(out[0].type, 'text');
-  assert.equal(out[0].__invalid, true);
+  assert.equal(out[0].invalid, true);
 });
 
 test('mermaid is valid with a flowchart source', () => {
@@ -231,8 +231,8 @@ test('mermaid without source lines downgrades', () => {
     { type: 'mermaid' as const, attrs: {}, content: '   \n%% just a comment' },
   ]);
   assert.equal(out[0].type, 'text');
-  assert.equal(out[0].__invalid, true);
-  assert.ok((out[0].__errors ?? []).some((e) => e.includes('no diagram source')));
+  assert.equal(out[0].invalid, true);
+  assert.ok((out[0].errors ?? []).some((e) => e.includes('no diagram source')));
 });
 
 test('mermaid with an unrecognized diagram type downgrades', () => {
@@ -240,8 +240,8 @@ test('mermaid with an unrecognized diagram type downgrades', () => {
     { type: 'mermaid' as const, attrs: {}, content: 'pikachu diagram\nA --> B' },
   ]);
   assert.equal(out[0].type, 'text');
-  assert.equal(out[0].__invalid, true);
-  assert.ok((out[0].__errors ?? []).some((e) => e.includes('unrecognized diagram type')));
+  assert.equal(out[0].invalid, true);
+  assert.ok((out[0].errors ?? []).some((e) => e.includes('unrecognized diagram type')));
 });
 
 test('mermaid with empty title attr downgrades', () => {
@@ -306,18 +306,18 @@ test('text around valid widgets is preserved', () => {
   assert.equal(widgets[2].content, '\nGoodbye');
 });
 
-test('sanitizeWidgets attaches __errors to downgraded widgets', () => {
+test('sanitizeWidgets attaches errors to downgraded widgets', () => {
   const bad: Widget = { type: 'chart', attrs: { chartType: 'bar' }, content: 'not,valid,data' };
   const out = sanitizeWidgets([bad])[0];
   assert.equal(out.type, 'text');
-  assert.equal(out.__invalid, true);
-  assert.ok((out.__errors ?? []).some((e: string) => e.includes('could not parse data')));
+  assert.equal(out.invalid, true);
+  assert.ok((out.errors ?? []).some((e: string) => e.includes('could not parse data')));
 });
 
-test('valid widgets carry no __errors', () => {
+test('valid widgets carry no errors', () => {
   const ok: Widget = { type: 'panel', attrs: { title: 'T' }, content: 'x' };
   const out = sanitizeWidgets([ok])[0];
-  assert.equal(out.__errors, undefined);
+  assert.equal(out.errors, undefined);
   assert.equal(out.type, 'panel');
 });
 

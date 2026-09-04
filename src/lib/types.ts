@@ -24,7 +24,6 @@ export type WidgetAttrs = Record<string, string>;
  * @remarks Text nodes have no `attrs`; paired widgets carry their inner `content`.
  * The `invalid` / `errors` fields are set when the widget failed validation
  * and was downgraded to plain text for safe display.
- * `__invalid` / `__errors` are deprecated aliases kept for backward compat.
  */
 export interface Widget {
   type: WidgetType;
@@ -34,10 +33,6 @@ export interface Widget {
   invalid?: boolean;
   /** Validation error strings, present only on downgraded (invalid) widgets. */
   errors?: string[];
-  /** @deprecated use `invalid` */
-  __invalid?: boolean;
-  /** @deprecated use `errors` */
-  __errors?: string[];
 }
 
 /** Role of a participant in the chat: either the human user or the AI assistant. */

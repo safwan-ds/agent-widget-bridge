@@ -241,8 +241,6 @@ export function sanitizeWidgets(widgets: Widget[]): Widget[] {
         content: widgetLiteral(widget),
         invalid: true,
         errors: res.errors,
-        __invalid: true,
-        __errors: res.errors,
       };
     }
     return widget;
@@ -269,8 +267,7 @@ export function collectInvalid(widgets: Widget[]): InvalidWidget[] {
   const out: InvalidWidget[] = [];
   for (const b of widgets ?? []) {
     if (b.type === 'text') {
-      if (b.invalid || b.__invalid)
-        out.push({ widget: b, errors: ['unclosed or malformed widget syntax'] });
+      if (b.invalid) out.push({ widget: b, errors: ['unclosed or malformed widget syntax'] });
       continue;
     }
     const res = validateWidget(b);

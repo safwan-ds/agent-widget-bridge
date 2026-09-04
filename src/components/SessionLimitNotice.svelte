@@ -1,7 +1,7 @@
 <script lang="ts">
-    import type {ChatMessage} from '../lib/types.ts';
+  import type {ChatMessage} from '../lib/types.ts';
 
-    interface Props {
+  interface Props {
     messages: ChatMessage[];
     maxMessages: number;
     atMessageLimit: boolean;

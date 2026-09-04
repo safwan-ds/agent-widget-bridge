@@ -1,7 +1,7 @@
 <script lang="ts">
-    import type {DonutSegment} from '../../../lib/chart/geometry.ts';
+  import type {DonutSegment} from '../../../lib/chart/geometry.ts';
 
-    interface Props {
+  interface Props {
     segments: DonutSegment[];
     hoverIdx: number | null;
     pinnedIdx: number | null;
@@ -172,6 +172,7 @@
     <button
       class="legend-item"
       class:active={i === (peekIdx ?? hoverIdx ?? pinnedIdx)}
+      aria-label="{seg.label}: {seg.value} ({seg.pct}%)"
       aria-pressed={pinnedIdx === i}
       onpointerenter={(e) => handleEnter(i, e as PointerEvent)}
       onpointerleave={(e) => handleLeave(i, e as PointerEvent)}

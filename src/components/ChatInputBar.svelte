@@ -56,16 +56,6 @@
     border-color: var(--crimson);
   }
 
-  .input-bar textarea:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
-  }
-
-  .input-bar button:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
-  }
-
   .input-bar textarea::placeholder {
     color: var(--ink-4);
     white-space: nowrap;

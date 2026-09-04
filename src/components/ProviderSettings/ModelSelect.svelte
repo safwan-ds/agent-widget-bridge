@@ -1,7 +1,7 @@
 <script lang="ts">
-    import {filteredModelOptions} from '../../lib/providers/modelFilter.ts';
+  import {filteredModelOptions} from '../../lib/providers/modelFilter.ts';
 
-    interface Props {
+  interface Props {
     model: string;
     fetchedModels: string[];
     filter: string;

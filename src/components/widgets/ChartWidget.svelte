@@ -1,28 +1,28 @@
 <script lang="ts">
-    import type {ChartKind, WidgetAttrs} from '../../lib/types.ts';
-    import {isChartKind} from '../../lib/types.ts';
-    import {
-        calcAngleCapped,
-        DONUT_COLORS,
-        H,
-        MIN_BW,
-        MIN_BW_MIN,
-        PAD,
-        TRUNC_LIMIT,
-        TRUNC_LIMIT_DENSE,
-        truncateLabel,
-        W,
-    } from '../../lib/chart/constants.ts';
-    import {parseData} from '../../lib/chart/parseData.ts';
-    import {computeBars, computeDonut, computePoints} from '../../lib/chart/geometry.ts';
-    import ChartToolbar from './chart/ChartToolbar.svelte';
-    import ChartTooltip from './chart/ChartTooltip.svelte';
-    import DonutLegend from './chart/DonutLegend.svelte';
-    import BarChart from './chart/BarChart.svelte';
-    import LineChart from './chart/LineChart.svelte';
-    import DonutChart from './chart/DonutChart.svelte';
+  import type {ChartKind, WidgetAttrs} from '../../lib/types.ts';
+  import {isChartKind} from '../../lib/types.ts';
+  import {
+    calcAngleCapped,
+    DONUT_COLORS,
+    H,
+    MIN_BW,
+    MIN_BW_MIN,
+    PAD,
+    TRUNC_LIMIT,
+    TRUNC_LIMIT_DENSE,
+    truncateLabel,
+    W,
+  } from '../../lib/chart/constants.ts';
+  import {parseData} from '../../lib/chart/parseData.ts';
+  import {computeBars, computeDonut, computePoints} from '../../lib/chart/geometry.ts';
+  import ChartToolbar from './chart/ChartToolbar.svelte';
+  import ChartTooltip from './chart/ChartTooltip.svelte';
+  import DonutLegend from './chart/DonutLegend.svelte';
+  import BarChart from './chart/BarChart.svelte';
+  import LineChart from './chart/LineChart.svelte';
+  import DonutChart from './chart/DonutChart.svelte';
 
-    interface Props {
+  interface Props {
     attrs?: WidgetAttrs;
     content?: string;
   }
@@ -880,11 +880,6 @@
     height: auto;
     max-width: none;
     overflow: visible;
-  }
-
-  .chart-surface:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
   }
 
   @media (max-width: 600px) {

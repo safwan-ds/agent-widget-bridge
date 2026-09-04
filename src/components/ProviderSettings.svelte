@@ -1,20 +1,20 @@
 <script lang="ts">
-    import type {ProviderConfig} from '../lib/providers.ts';
-    import {ApiError, fetchModels, getProvider, probeProviderCors, PROVIDERS, saveConfig,} from '../lib/providers.ts';
-    import {DEFAULT_MAX_MESSAGES, DEFAULT_MAX_TOKENS} from '../lib/session.ts';
-    import {filteredModelOptions} from '../lib/providers/modelFilter.ts';
-    import ModelSelect from './ProviderSettings/ModelSelect.svelte';
-    import {
-        DEMO_MODEL,
-        DEMO_PROVIDER,
-        getAvailableDemoProviders,
-        getDemoApiKey,
-        getDemoConfig,
-        getDemoModel,
-        isDemoConfig,
-    } from '../lib/demo.ts';
+  import type {ProviderConfig} from '../lib/providers.ts';
+  import {ApiError, fetchModels, getProvider, probeProviderCors, PROVIDERS, saveConfig,} from '../lib/providers.ts';
+  import {DEFAULT_MAX_MESSAGES, DEFAULT_MAX_TOKENS} from '../lib/session.ts';
+  import {filteredModelOptions} from '../lib/providers/modelFilter.ts';
+  import ModelSelect from './ProviderSettings/ModelSelect.svelte';
+  import {
+    DEMO_MODEL,
+    DEMO_PROVIDER,
+    getAvailableDemoProviders,
+    getDemoApiKey,
+    getDemoConfig,
+    getDemoModel,
+    isDemoConfig,
+  } from '../lib/demo.ts';
 
-    interface Props {
+  interface Props {
     open: boolean;
     config: ProviderConfig | null;
     onClose: () => void;
@@ -662,12 +662,6 @@
     border-color: var(--crimson);
   }
 
-  .field > input:focus-visible,
-  .field > select:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
-  }
-
   .note {
     font-size: 0.75rem;
     color: var(--warn-text);
@@ -748,11 +742,6 @@
     border-color: var(--crimson);
   }
 
-  .model-row > input[type='text']:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
-  }
-
   .inline-btn {
     flex-shrink: 0;
     align-self: stretch;
@@ -823,16 +812,6 @@
 
   .actions button:hover {
     background: var(--crimson-deep);
-  }
-
-  .actions button:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
-  }
-
-  .inline-btn:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
   }
 
   .actions button.secondary {

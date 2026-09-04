@@ -459,11 +459,6 @@
     background: var(--panel-2);
   }
 
-  .mm-btn:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
-  }
-
   .mm-btn.copied {
     border-color: var(--ok);
     color: var(--ok);

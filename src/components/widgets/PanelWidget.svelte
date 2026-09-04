@@ -1,12 +1,12 @@
 <script lang="ts">
-    /* eslint-disable svelte/no-unused-svelte-ignore -- snapshots intentional; svelte-check still flags state_referenced_locally */
-    import {renderMarkdown} from '../../lib/markdown.ts';
-    import {parseWidgets} from '../../lib/parse.ts';
-    import {sanitizeWidgets} from '../../lib/validate.ts';
-    import WidgetRenderer from '../WidgetRenderer.svelte';
-    import type {WidgetAttrs} from '../../lib/types.ts';
+  /* eslint-disable svelte/no-unused-svelte-ignore -- snapshots intentional; svelte-check still flags state_referenced_locally */
+  import {renderMarkdown} from '../../lib/markdown.ts';
+  import {parseWidgets} from '../../lib/parse.ts';
+  import {sanitizeWidgets} from '../../lib/validate.ts';
+  import WidgetRenderer from '../WidgetRenderer.svelte';
+  import type {WidgetAttrs} from '../../lib/types.ts';
 
-    interface Props {
+  interface Props {
     attrs?: WidgetAttrs;
     content?: string;
     onAction?: (prompt: string) => void;
@@ -94,11 +94,6 @@
 
   .panel-header:hover {
     background: color-mix(in srgb, var(--accent) 18%, transparent);
-  }
-
-  .panel-header:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
   }
 
   .panel-icon {

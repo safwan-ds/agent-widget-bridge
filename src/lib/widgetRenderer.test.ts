@@ -157,35 +157,35 @@ test('pipeline: interleaved text and widgets', () => {
 
 // ---- error cases: malformed / invalid → downgraded to text -----------------
 
-test('pipeline: unknown widget type is downgraded to __invalid text', () => {
+test('pipeline: unknown widget type is downgraded to invalid text', () => {
   const widgets = pipeline('<widget type="widget">Something</widget>');
-  // 'widget' is not a known type → parser makes it a text widget with __invalid
+  // 'widget' is not a known type → parser makes it a text widget with invalid
   assert.equal(widgets.length, 1);
   assert.equal(widgets[0].type, 'text');
-  assert.equal(widgets[0].__invalid, true);
+  assert.equal(widgets[0].invalid, true);
 });
 
-test('pipeline: image missing url is downgraded to __invalid text', () => {
+test('pipeline: image missing url is downgraded to invalid text', () => {
   const widgets = pipeline('<widget type="image" />');
   assert.equal(widgets.length, 1);
   assert.equal(widgets[0].type, 'text');
-  assert.equal(widgets[0].__invalid, true);
-  assert.ok(widgets[0].__errors!.some((e) => e.includes('missing required url')));
+  assert.equal(widgets[0].invalid, true);
+  assert.ok(widgets[0].errors!.some((e) => e.includes('missing required url')));
 });
 
-test('pipeline: panel missing title is downgraded to __invalid text', () => {
+test('pipeline: panel missing title is downgraded to invalid text', () => {
   const widgets = pipeline('<widget type="panel">No title here</widget>');
   assert.equal(widgets.length, 1);
   assert.equal(widgets[0].type, 'text');
-  assert.equal(widgets[0].__invalid, true);
-  assert.ok(widgets[0].__errors!.some((e) => e.includes('missing required title')));
+  assert.equal(widgets[0].invalid, true);
+  assert.ok(widgets[0].errors!.some((e) => e.includes('missing required title')));
 });
 
-test('pipeline: unclosed widget is flagged __invalid', () => {
+test('pipeline: unclosed widget is flagged invalid', () => {
   const widgets = pipeline('<widget type="code" lang="js">var x = 1;');
   assert.ok(widgets.length >= 1);
-  // The unclosed widget becomes text with __invalid
-  const invalid = widgets.find((w) => w.__invalid);
+  // The unclosed widget becomes text with invalid
+  const invalid = widgets.find((w) => w.invalid);
   assert.ok(invalid, 'unclosed widget flagged as invalid');
   assert.equal(invalid!.type, 'text');
 });
@@ -222,7 +222,7 @@ test('pipeline: chart with invalid JSON data attr is downgraded', () => {
   );
   assert.equal(widgets.length, 1);
   assert.equal(widgets[0].type, 'text');
-  assert.equal(widgets[0].__invalid, true);
+  assert.equal(widgets[0].invalid, true);
 });
 
 test('pipeline: chart with bad CSV (no comma) is downgraded', () => {
@@ -231,7 +231,7 @@ test('pipeline: chart with bad CSV (no comma) is downgraded', () => {
   );
   assert.equal(widgets.length, 1);
   assert.equal(widgets[0].type, 'text');
-  assert.equal(widgets[0].__invalid, true);
+  assert.equal(widgets[0].invalid, true);
 });
 
 // ---- mermaid edge cases ----------------------------------------------------
@@ -240,14 +240,14 @@ test('pipeline: mermaid with no content is downgraded', () => {
   const widgets = pipeline('<widget type="mermaid" title="Empty"></widget>');
   assert.equal(widgets.length, 1);
   assert.equal(widgets[0].type, 'text');
-  assert.equal(widgets[0].__invalid, true);
+  assert.equal(widgets[0].invalid, true);
 });
 
 test('pipeline: mermaid with bad diagram type is downgraded', () => {
   const widgets = pipeline('<widget type="mermaid">INVALID_DIAGRAM foo</widget>');
   assert.equal(widgets.length, 1);
   assert.equal(widgets[0].type, 'text');
-  assert.equal(widgets[0].__invalid, true);
+  assert.equal(widgets[0].invalid, true);
 });
 
 // ---- action edge cases -----------------------------------------------------
@@ -256,5 +256,5 @@ test('pipeline: action with no content is downgraded', () => {
   const widgets = pipeline('<widget type="action"></widget>');
   assert.equal(widgets.length, 1);
   assert.equal(widgets[0].type, 'text');
-  assert.equal(widgets[0].__invalid, true);
+  assert.equal(widgets[0].invalid, true);
 });

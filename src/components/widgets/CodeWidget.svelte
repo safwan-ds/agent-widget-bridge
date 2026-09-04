@@ -1,9 +1,9 @@
 <script lang="ts">
-    import type {WidgetAttrs} from '../../lib/types.ts';
-    import {highlightCode} from '../../lib/highlight.ts';
-    import {copyWithFallback} from '../../lib/clipboard.ts';
+  import type {WidgetAttrs} from '../../lib/types.ts';
+  import {highlightCode} from '../../lib/highlight.ts';
+  import {copyWithFallback} from '../../lib/clipboard.ts';
 
-    interface Props {
+  interface Props {
     attrs?: WidgetAttrs;
     content?: string;
   }
@@ -147,11 +147,6 @@
   .copy-btn:hover {
     background: var(--panel-3);
     color: var(--ink-2);
-  }
-
-  .copy-btn:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
   }
 
   .copy-btn.copied {

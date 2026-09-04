@@ -1,9 +1,9 @@
 <script lang="ts">
-    import {Terminal} from '@lucide/svelte';
-    import {parseTerminal, type TerminalLine} from '../../lib/terminal.ts';
-    import type {WidgetAttrs} from '../../lib/types.ts';
+  import {Terminal} from '@lucide/svelte';
+  import {parseTerminal, type TerminalLine} from '../../lib/terminal.ts';
+  import type {WidgetAttrs} from '../../lib/types.ts';
 
-    interface Props {
+  interface Props {
     attrs?: WidgetAttrs;
     content?: string;
   }

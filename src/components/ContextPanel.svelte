@@ -1,10 +1,10 @@
 <script lang="ts">
-    import type {ProviderConfig} from '../lib/providers.ts';
-    import {getProvider} from '../lib/providers.ts';
-    import type {ChatMessage} from '../lib/types.ts';
-    import {sessionAtMessageLimit, sessionOverTokenBudget, sessionTokens} from '../lib/session.ts';
+  import type {ProviderConfig} from '../lib/providers.ts';
+  import {getProvider} from '../lib/providers.ts';
+  import type {ChatMessage} from '../lib/types.ts';
+  import {sessionAtMessageLimit, sessionOverTokenBudget, sessionTokens} from '../lib/session.ts';
 
-    interface Props {
+  interface Props {
     messages: ChatMessage[];
     config: ProviderConfig | null;
     open: boolean;

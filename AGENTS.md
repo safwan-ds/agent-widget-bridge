@@ -6,7 +6,7 @@ Frontend-only Svelte 5 + Vite + TypeScript. No backend — chat and API calls ru
 
 - `npm install` — requires Node `>=22.6` (`engines` in `package.json`)
 - `npm run dev` — Vite dev server (auto port, default 5173; `host: true`)
-- `npm run check` — `svelte-check --tsconfig ./tsconfig.json` — only static check (no eslint/prettier)
+- `npm run check` — `svelte-check --tsconfig ./tsconfig.json` — static typecheck only (no eslint/prettier)
 - `npm run test` — `node --experimental-strip-types --test "src/lib/*.test.ts"` — offline/mocked
 - `npm run test:live` — `LIVE=1 node --test "src/lib/*.test.ts"` — hits real providers, fails offline
 - Single test: `node --experimental-strip-types --test src/lib/<name>.test.ts`
@@ -59,6 +59,62 @@ Frontend-only Svelte 5 + Vite + TypeScript. No backend — chat and API calls ru
 - Mermaid: lazy `import('mermaid')` (code-split), module-level render queue (shared state), `htmlLabels: false` +
   DOMPurify svg `foreignObject`/`style` allow, theme derived at runtime via `getComputedStyle` with hex fallback
   (mermaid needs inline attrs, not CSS vars).
+
+### Svelte 5 patterns
+
+- **Runes only** — `$state`, `$derived`, `$derived.by`, `$props`, `$effect`. Never use `let`/`$:` reactive
+  statements or Svelte stores (`writable`/`readable`/`derived` from `svelte/store`).
+- **Event handlers** — use `onclick={}` syntax (Svelte 5), never `on:click={}` (Svelte 4). Same for all
+  events: `onchange`, `oninput`, `onkeydown`, `onpointerdown`, etc.
+- **Props** — `let { foo, bar }: Props = $props()` in `<script lang="ts">`. Never `export let`.
+- **Slots** — use `{@render children?.()}` with the `children` snippet prop (Svelte 5). Never `<slot>`.
+- **Refs** — `let el: HTMLElement = $state()` + `bind:this={el}`. Never `use:` actions for DOM measurement.
+- **Transitions** — use CSS `transition:` property for state changes (hover, focus, active). Use Svelte
+  `transition:`, `in:`, `out:` directives only for enter/exit animations on `{#if}`/`{#each}` block changes.
+- **Scoped styles** — prefer `<style>` blocks in components. Global styles go in `src/lib/markdown.css` only.
+  Never add global styles to individual component files.
+
+### Visual rules
+
+- **No shadows** — never use `box-shadow`, `text-shadow`, or `drop-shadow` (colored or neutral). Depth comes
+  from flat 1px hairline borders, solid color blocks, and spacing only.
+- **No glow** — never use colored box-shadow glows, text-shadow glow, or `shadow-[0_0_*]` patterns. Flat, crisp
+  borders and solid accents only.
+- **No instant flips** — every hover/focus/active/expand state change must have a CSS transition. Scope
+  transitions to the animated props (`border-color`, `color`, `background`, `opacity`). Duration 100–300ms.
+- **Reduced motion** — respect `prefers-reduced-motion: reduce`. Disable transitions and animations in that
+  media query. Already enforced in WidgetRenderer, PendingWidget, TerminalWidget, ChartWidget, and markdown.css.
+- **No duplication** — if a 3+ line block or 3+ token class set appears in a second place, extract it. In Svelte:
+  (1) extend an existing component with props, (2) create a new shared component in `src/components/widgets/`, or
+  (3) extract non-visual logic to `src/lib/`. Before adding, search the codebase — if it exists, reuse it.
+
+## Accessibility
+
+- Interactive elements (`<button>`, `<input>`, `<select>`, `<textarea>`) must have an accessible name: visible text
+  content, `aria-label`, or an associated `<label>`. Prefer `aria-label` for icon-only or terse-text buttons where
+  the visible label alone is ambiguous (e.g. `aria-label="Toggle panel: {title}"` on a `▾` toggle).
+- Use semantic HTML: `<ol>` for numbered lists (steps), `<nav>` for navigation, `<header>` for banners, `<main>` for
+  the primary content region, `<aside>` for side panels.
+- `role="alert"` for error/status messages that should be announced immediately (alert widget, session limit notice).
+- `role="log"` for the chat message container (append-only live region).
+- `aria-expanded` on collapsible triggers (panel headers).
+- `aria-live="polite"` on status regions that update without focus (pending widget, thinking indicator, mermaid
+  zoom level).
+- `:focus-visible` outlines on all interactive elements (crimson 1px outline, 2px offset) — keyboard users must
+  always see where focus is.
+- Minimum touch target 44×44px on mobile for all interactive elements (already enforced via `min-height: 44px` in
+  responsive breakpoints).
+
+## Git Hygiene
+
+- Do not enable format-on-save in the IDE — run `npm run format` manually or let CI enforce it.
+- Do not auto-stash before pull or rebase — resolve conflicts explicitly.
+- Do not force push (`--force`, `--force-with-lease`) unless the user explicitly requests it.
+- Do not rebase branches that have been pushed/publicly shared without user confirmation.
+- Do not install commit hooks that auto-format or auto-modify files — the CI pipeline runs
+  `check → lint → format:check → test → build` and catches issues there.
+- Branch protection: `main` is the deploy branch. Direct pushes to `main` are the norm (user manages git);
+  no PR requirement unless the user sets one up.
 
 ## Gotchas
 

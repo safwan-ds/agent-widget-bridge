@@ -1,8 +1,8 @@
 <script lang="ts">
-    import {renderMarkdown} from '../../lib/markdown.ts';
-    import type {WidgetAttrs} from '../../lib/types.ts';
+  import {renderMarkdown} from '../../lib/markdown.ts';
+  import type {WidgetAttrs} from '../../lib/types.ts';
 
-    interface Props {
+  interface Props {
     attrs?: WidgetAttrs;
     content?: string;
   }

@@ -1,10 +1,10 @@
 <script lang="ts">
-    import type {ActionKind, WidgetAttrs} from '../../lib/types.ts';
-    import {isActionKind} from '../../lib/types.ts';
-    import {ACTION_LINE_RE} from '../../lib/validate.ts';
-    import {copyWithFallback} from '../../lib/clipboard.ts';
+  import type {ActionKind, WidgetAttrs} from '../../lib/types.ts';
+  import {isActionKind} from '../../lib/types.ts';
+  import {ACTION_LINE_RE} from '../../lib/validate.ts';
+  import {copyWithFallback} from '../../lib/clipboard.ts';
 
-    interface Props {
+  interface Props {
     attrs?: WidgetAttrs;
     content?: string;
     onAction?: (prompt: string) => void;
@@ -142,11 +142,6 @@
     border-color: var(--crimson);
     background: color-mix(in srgb, var(--crimson) 12%, transparent);
     color: var(--coral);
-  }
-
-  .action-btn:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
   }
 
   .action-btn.copy {

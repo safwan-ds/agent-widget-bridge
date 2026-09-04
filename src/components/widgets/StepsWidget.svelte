@@ -1,9 +1,9 @@
 <script lang="ts">
-    import {renderMarkdown} from '../../lib/markdown.ts';
-    import {parseSteps} from '../../lib/steps.ts';
-    import type {WidgetAttrs} from '../../lib/types.ts';
+  import {renderMarkdown} from '../../lib/markdown.ts';
+  import {parseSteps} from '../../lib/steps.ts';
+  import type {WidgetAttrs} from '../../lib/types.ts';
 
-    interface Props {
+  interface Props {
     attrs?: WidgetAttrs;
     content?: string;
   }
@@ -23,7 +23,7 @@
     {#if title}
       <div class="steps-title">{title}</div>
     {/if}
-    <ol class="steps-list">
+    <ol class="steps-list" aria-label={title}>
       {#each steps as step, i (i)}
         <li class="step">
           <span class="step-badge">{step.n}</span>

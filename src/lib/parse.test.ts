@@ -142,10 +142,10 @@ test('unclosed same-type nesting still renders as literal text', () => {
   assert.ok(widgets.some((b) => (b.content ?? '').includes('<widget type="panel"')));
 });
 
-test('unknown widget type is flagged __invalid', () => {
+test('unknown widget type is flagged invalid', () => {
   const widgets = parseWidgets('before <widget type="kanban">items</widget> after');
-  const flagged = widgets.find((b) => b.__invalid);
-  assert.ok(flagged, 'expected an __invalid text widget');
+  const flagged = widgets.find((b) => b.invalid);
+  assert.ok(flagged, 'expected an invalid text widget');
   assert.match(flagged!.content ?? '', /<widget type="kanban">/);
 });
 

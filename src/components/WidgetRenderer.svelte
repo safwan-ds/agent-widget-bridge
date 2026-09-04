@@ -1,23 +1,23 @@
 <script lang="ts">
-    import {parseWidgets, parseWidgetsStreaming} from '../lib/parse.ts';
-    import {sanitizeWidgets} from '../lib/validate.ts';
-    import {renderMarkdown} from '../lib/markdown.ts';
-    import ImageWidget from './widgets/ImageWidget.svelte';
-    import PanelWidget from './widgets/PanelWidget.svelte';
-    import AlertWidget from './widgets/AlertWidget.svelte';
-    import CodeWidget from './widgets/CodeWidget.svelte';
-    import ChartWidget from './widgets/ChartWidget.svelte';
-    import StepsWidget from './widgets/StepsWidget.svelte';
-    import ActionWidget from './widgets/ActionWidget.svelte';
-    import YesNoWidget from './widgets/YesNoWidget.svelte';
-    import ChoiceWidget from './widgets/ChoiceWidget.svelte';
-    import TerminalWidget from './widgets/TerminalWidget.svelte';
-    import MermaidWidget from './widgets/MermaidWidget.svelte';
-    import PendingWidget from './widgets/PendingWidget.svelte';
-    import type {Widget} from '../lib/types.ts';
-    import {assertNever} from '../lib/types.ts';
+  import {parseWidgets, parseWidgetsStreaming} from '../lib/parse.ts';
+  import {sanitizeWidgets} from '../lib/validate.ts';
+  import {renderMarkdown} from '../lib/markdown.ts';
+  import ImageWidget from './widgets/ImageWidget.svelte';
+  import PanelWidget from './widgets/PanelWidget.svelte';
+  import AlertWidget from './widgets/AlertWidget.svelte';
+  import CodeWidget from './widgets/CodeWidget.svelte';
+  import ChartWidget from './widgets/ChartWidget.svelte';
+  import StepsWidget from './widgets/StepsWidget.svelte';
+  import ActionWidget from './widgets/ActionWidget.svelte';
+  import YesNoWidget from './widgets/YesNoWidget.svelte';
+  import ChoiceWidget from './widgets/ChoiceWidget.svelte';
+  import TerminalWidget from './widgets/TerminalWidget.svelte';
+  import MermaidWidget from './widgets/MermaidWidget.svelte';
+  import PendingWidget from './widgets/PendingWidget.svelte';
+  import type {Widget} from '../lib/types.ts';
+  import {assertNever} from '../lib/types.ts';
 
-    interface Props {
+  interface Props {
     content?: string;
     streaming?: boolean;
     onAction?: (prompt: string) => void;
@@ -61,11 +61,11 @@
   }
 
   function widgetErrors(w: Widget): string[] {
-    return w.errors ?? w.__errors ?? [];
+    return w.errors ?? [];
   }
 
   function isInvalid(w: Widget): boolean {
-    return Boolean(w.invalid || w.__invalid);
+    return Boolean(w.invalid);
   }
 </script>
 

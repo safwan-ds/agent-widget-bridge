@@ -1,11 +1,11 @@
 <script lang="ts">
-    import WidgetRenderer from './WidgetRenderer.svelte';
-    import {renderMarkdown} from '../lib/markdown.ts';
-    import {highlightRp} from '../lib/highlightRp.ts';
-    import {copyWithFallback} from '../lib/clipboard.ts';
-    import type {ChatMessage} from '../lib/types.ts';
+  import WidgetRenderer from './WidgetRenderer.svelte';
+  import {renderMarkdown} from '../lib/markdown.ts';
+  import {highlightRp} from '../lib/highlightRp.ts';
+  import {copyWithFallback} from '../lib/clipboard.ts';
+  import type {ChatMessage} from '../lib/types.ts';
 
-    interface Props {
+  interface Props {
     messages?: ChatMessage[];
     streamingId?: number | null;
     onAction?: (prompt: string) => void;
@@ -261,11 +261,6 @@
   .action-btn:hover {
     border-color: var(--crimson);
     color: var(--crimson);
-  }
-
-  .action-btn:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
   }
 
   .action-btn.copied {

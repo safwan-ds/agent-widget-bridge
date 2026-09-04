@@ -1,8 +1,8 @@
 <script lang="ts">
-    import type {ProviderConfig} from '../lib/providers.ts';
-    import {getProvider} from '../lib/providers.ts';
+  import type {ProviderConfig} from '../lib/providers.ts';
+  import {getProvider} from '../lib/providers.ts';
 
-    interface Props {
+  interface Props {
     config: ProviderConfig | null;
     onToggleContext: () => void;
     onNewSession: () => void;
@@ -36,9 +36,15 @@
       </span>
     {/if}
     <div class="header-actions">
-      <button class="settings-btn" onclick={onToggleContext}>Context</button>
-      <button class="settings-btn" onclick={onNewSession}>New session</button>
-      <button class="settings-btn" onclick={onOpenSettings}>Settings</button>
+      <button aria-label="Toggle context panel" class="settings-btn" onclick={onToggleContext}
+        >Context</button
+      >
+      <button aria-label="Start new session" class="settings-btn" onclick={onNewSession}
+        >New session</button
+      >
+      <button aria-label="Open provider settings" class="settings-btn" onclick={onOpenSettings}
+        >Settings</button
+      >
     </div>
   </div>
 </header>
@@ -131,11 +137,6 @@
   .settings-btn:hover {
     border-color: var(--crimson);
     color: var(--ink);
-  }
-
-  .settings-btn:focus-visible {
-    outline: 1px solid var(--crimson);
-    outline-offset: 2px;
   }
 
   @media (max-width: 600px) {
