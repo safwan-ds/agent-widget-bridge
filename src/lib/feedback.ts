@@ -3,9 +3,9 @@
 // the expected compact signature, ask for a retry. The message is appended to
 // the retry request's system prompt, never to visible chat history.
 
-import type {InvalidWidget} from './validate.ts';
-import {signatureFor} from './widgetspec.ts';
-import type {WidgetType} from './types.ts';
+import type { InvalidWidget } from './validate.ts';
+import { signatureFor } from './widgetspec.ts';
+import type { WidgetType } from './types.ts';
 
 /**
  * Build a `[System Error]` correction prompt from invalid widgets.
@@ -17,10 +17,10 @@ import type {WidgetType} from './types.ts';
  * @returns A multi-line error string, or empty string if no invalid widgets.
  */
 export function buildCorrectionPrompt(invalid: InvalidWidget[]): string {
-    if (!invalid.length) return '';
-    const lines = invalid.map(({widget, errors}) => {
-        const expected = signatureFor(widget.type as WidgetType);
-        return `[System Error]: widget '${widget.type}' is invalid: ${errors.join('; ')}. Expected: ${expected}. Please retry.`;
-    });
-    return lines.join('\n');
+  if (!invalid.length) return '';
+  const lines = invalid.map(({ widget, errors }) => {
+    const expected = signatureFor(widget.type as WidgetType);
+    return `[System Error]: widget '${widget.type}' is invalid: ${errors.join('; ')}. Expected: ${expected}. Please retry.`;
+  });
+  return lines.join('\n');
 }

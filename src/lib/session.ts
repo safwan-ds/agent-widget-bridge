@@ -3,9 +3,9 @@
 // the payload sent to the API), these gates decide whether a new turn is
 // allowed at all.
 
-import type {ChatMessage} from './types.ts';
-import type {ProviderConfig} from './providers.ts';
-import {estimateTokens} from './history.ts';
+import type { ChatMessage } from './types.ts';
+import type { ProviderConfig } from './providers.ts';
+import { estimateTokens } from './history.ts';
 
 /** Default maximum number of messages in a chat session. */
 export const DEFAULT_MAX_MESSAGES = 40;
@@ -20,13 +20,13 @@ export const DEFAULT_MAX_TOKENS = 3000;
  * @returns Object with `maxMessages` and `maxTokens` limits.
  */
 export function getSessionLimits(config: ProviderConfig | null): {
-    maxMessages: number;
-    maxTokens: number;
+  maxMessages: number;
+  maxTokens: number;
 } {
-    return {
-        maxMessages: config?.maxSessionMessages ?? DEFAULT_MAX_MESSAGES,
-        maxTokens: config?.maxContextTokens ?? DEFAULT_MAX_TOKENS,
-    };
+  return {
+    maxMessages: config?.maxSessionMessages ?? DEFAULT_MAX_MESSAGES,
+    maxTokens: config?.maxContextTokens ?? DEFAULT_MAX_TOKENS,
+  };
 }
 
 /**
@@ -37,7 +37,7 @@ export function getSessionLimits(config: ProviderConfig | null): {
  * @returns `true` if at or over the limit.
  */
 export function sessionAtMessageLimit(messages: ChatMessage[], maxMessages: number): boolean {
-    return messages.length >= maxMessages;
+  return messages.length >= maxMessages;
 }
 
 /**
@@ -47,7 +47,7 @@ export function sessionAtMessageLimit(messages: ChatMessage[], maxMessages: numb
  * @returns Approximate total tokens.
  */
 export function sessionTokens(messages: ChatMessage[]): number {
-    return messages.reduce((sum, m) => sum + estimateTokens(m.content), 0);
+  return messages.reduce((sum, m) => sum + estimateTokens(m.content), 0);
 }
 
 /**
@@ -58,5 +58,5 @@ export function sessionTokens(messages: ChatMessage[]): number {
  * @returns `true` if over budget.
  */
 export function sessionOverTokenBudget(messages: ChatMessage[], maxTokens: number): boolean {
-    return sessionTokens(messages) > maxTokens;
+  return sessionTokens(messages) > maxTokens;
 }

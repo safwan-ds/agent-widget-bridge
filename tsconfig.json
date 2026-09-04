@@ -11,14 +11,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
-    "types": [
-      "node",
-      "vite/client"
-    ]
+    "types": ["node", "vite/client"]
   },
-  "include": [
-    "src",
-    "vite.config.ts",
-    "svelte.config.ts"
-  ]
+  "include": ["src", "vite.config.ts", "svelte.config.ts"]
 }

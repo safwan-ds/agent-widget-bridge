@@ -56,19 +56,19 @@ const MAX_AUTODETECT_CHARS = 12_000;
 // Highlight code and return escaped, highlighted HTML (span tokens only, no
 // raw user text). Unknown requested languages fall back to auto-detection.
 export function highlightCode(code: string, lang?: string): string {
-    const text = (code || '').replace(/\n$/, '');
-    if (!text.trim()) return '';
+  const text = (code || '').replace(/\n$/, '');
+  if (!text.trim()) return '';
 
-    if (lang && hljs.getLanguage(lang)) {
-        try {
-            return hljs.highlight(text, {language: lang, ignoreIllegals: true}).value;
-        } catch {
-            /* malformed input for that grammar — fall through to auto-detect */
-        }
+  if (lang && hljs.getLanguage(lang)) {
+    try {
+      return hljs.highlight(text, { language: lang, ignoreIllegals: true }).value;
+    } catch {
+      /* malformed input for that grammar — fall through to auto-detect */
     }
+  }
 
-    if (text.length > MAX_AUTODETECT_CHARS) {
-        return hljs.highlight(text, {language: 'plaintext'}).value;
-    }
-    return hljs.highlightAuto(text).value;
+  if (text.length > MAX_AUTODETECT_CHARS) {
+    return hljs.highlight(text, { language: 'plaintext' }).value;
+  }
+  return hljs.highlightAuto(text).value;
 }

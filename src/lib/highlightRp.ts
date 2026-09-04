@@ -21,17 +21,14 @@ const TAG_RE = /&lt;\/?widget(?=\s|[/>&gt])(?:\s[a-zA-Z_-]+="[^"]*")*\s*\/?&gt;/
  * @returns Sanitized HTML with widget tags highlighted.
  */
 export function highlightRp(raw: string): string {
-    const escaped = raw
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    const highlighted = escaped.replace(TAG_RE, (m) => `<span class="rp-tag">${m}</span>`);
-    // Under node --test, dompurify's default export is the FACTORY, not an
-    // instance (no window in node; its exports map has no node/browser condition
-    // — verified: `m.default.sanitize` is undefined in Node 24), so calling
-    // sanitize directly throws TypeError. The guard keeps the function
-    // unit-testable; the input is escaped before wrapping, so the fallback is
-    // safe. In the browser (Vite) the same import self-initializes and sanitize
-    // runs as defense-in-depth.
-    return typeof DOMPurify.sanitize === 'function' ? DOMPurify.sanitize(highlighted) : highlighted;
+  const escaped = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const highlighted = escaped.replace(TAG_RE, (m) => `<span class="rp-tag">${m}</span>`);
+  // Under node --test, dompurify's default export is the FACTORY, not an
+  // instance (no window in node; its exports map has no node/browser condition
+  // — verified: `m.default.sanitize` is undefined in Node 24), so calling
+  // sanitize directly throws TypeError. The guard keeps the function
+  // unit-testable; the input is escaped before wrapping, so the fallback is
+  // safe. In the browser (Vite) the same import self-initializes and sanitize
+  // runs as defense-in-depth.
+  return typeof DOMPurify.sanitize === 'function' ? DOMPurify.sanitize(highlighted) : highlighted;
 }

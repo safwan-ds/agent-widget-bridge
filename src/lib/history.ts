@@ -5,8 +5,8 @@
 // oldest, so long answers and growing context don't silently overflow the
 // model's window.
 
-import type {ChatMessage} from './types.ts';
-import type {ChatMessageIn} from './providers.ts';
+import type { ChatMessage } from './types.ts';
+import type { ChatMessageIn } from './providers.ts';
 
 /**
  * Maximum total tokens to keep in chat history when preparing the API payload.
@@ -20,11 +20,11 @@ export const MAX_HISTORY_TOKENS = 3000;
  * @returns Approximate number of tokens.
  */
 export function estimateTokens(text: string): number {
-    let t = 0;
-    for (const ch of text) {
-        t += ch.charCodeAt(0) > 127 ? 2 : 1;
-    }
-    return Math.ceil(t / 4);
+  let t = 0;
+  for (const ch of text) {
+    t += ch.charCodeAt(0) > 127 ? 2 : 1;
+  }
+  return Math.ceil(t / 4);
 }
 
 /**
@@ -37,17 +37,17 @@ export function estimateTokens(text: string): number {
  * @returns Array of {@link ChatMessageIn} objects suitable for the API request.
  */
 export function prepareHistory(
-    messages: ChatMessage[],
-    maxTokens: number = MAX_HISTORY_TOKENS,
+  messages: ChatMessage[],
+  maxTokens: number = MAX_HISTORY_TOKENS,
 ): ChatMessageIn[] {
-    const picked: Array<{ role: 'user' | 'assistant'; content: string; tokens: number }> = [];
-    let total = 0;
-    for (let i = messages.length - 1; i >= 0; i--) {
-        const m = messages[i];
-        const tokens = estimateTokens(m.content);
-        if (picked.length > 0 && total + tokens > maxTokens) break;
-        picked.push({role: m.role, content: m.content, tokens});
-        total += tokens;
-    }
-    return picked.reverse().map(({role, content}) => ({role, content}));
+  const picked: Array<{ role: 'user' | 'assistant'; content: string; tokens: number }> = [];
+  let total = 0;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    const tokens = estimateTokens(m.content);
+    if (picked.length > 0 && total + tokens > maxTokens) break;
+    picked.push({ role: m.role, content: m.content, tokens });
+    total += tokens;
+  }
+  return picked.reverse().map(({ role, content }) => ({ role, content }));
 }

@@ -15,101 +15,116 @@
 // <widget type="…" …>…</widget> tags inside the text stream, the client
 // parses and validates them, and the UI renders the rich elements.
 
-import {buildKnowledgeBase} from '../data/knowledge.ts';
-import {buildWidgetsPromptSection, signatureFor} from './widgetspec.ts';
-import type {WidgetType} from './types.ts';
+import { buildKnowledgeBase } from '../data/knowledge.ts';
+import { buildWidgetsPromptSection, signatureFor } from './widgetspec.ts';
+import type { WidgetType } from './types.ts';
 
 /** Human-readable label + notes per widget for auto-generated SYNTAX section. */
 interface SyntaxDef {
-    type: WidgetType;
-    label: string;
-    example: string;
-    notes: string;
+  type: WidgetType;
+  label: string;
+  example: string;
+  notes: string;
 }
 
 const SYNTAX_DEFS: SyntaxDef[] = [
-    {
-        type: 'image',
-        label: 'Image',
-        example: '<widget type="image" url="/samples/architecture.svg" alt="system architecture" caption="optional caption" size="sm|md|lg" />',
-        notes: 'url is required. Only use real URLs (prefer the /samples/ paths in the knowledge base above); otherwise describe the image in text.',
-    },
-    {
-        type: 'panel',
-        label: 'Collapsible panel',
-        example: '<widget type="panel" title="Panel title" variant="info|success|warning|danger|default" open="true|false">\nMarkdown content inside...\n</widget>',
-        notes: 'Use for details, step-by-step instructions, or content that benefits from collapsing.',
-    },
-    {
-        type: 'alert',
-        label: 'Alert/callout',
-        example: '<widget type="alert" variant="info|success|warning|danger">\nShort message\n</widget>',
-        notes: 'Use for warnings, tips, or important notices.',
-    },
-    {
-        type: 'chart',
-        label: 'Chart',
-        example: '<widget type="chart" chartType="bar|line|donut" title="Optional title" data="[{\\"label\\":\\"A\\",\\"value\\":10},{\\"label\\":\\"B\\",\\"value\\":20}]">\nA,10\nB,20\n</widget>',
-        notes: 'Provide data either via the data attribute (JSON array) or as "label,value" lines inside. Use for visualizing numbers.',
-    },
-    {
-        type: 'steps',
-        label: 'Steps',
-        example: '<widget type="steps" title="Optional title">\n**Step 1 - Install** Body text...\n**Step 2 - Configure** Body text...\n</widget>',
-        notes: 'Use for multi-step procedures (numbered automatically).',
-    },
-    {
-        type: 'action',
-        label: 'Action buttons',
-        example: '<widget type="action" title="Optional label">\nCopy Result|copy:text to copy\nOpen Docs|url:https://opencode.ai\nAsk Follow-up|prompt:a follow-up question for the assistant\n</widget>',
-        notes: 'Each line is Label|type:value where type is copy, url, or prompt.',
-    },
-    {
-        type: 'yesno',
-        label: 'Yes/No question',
-        example: '<widget type="yesno">\nOptional question text (markdown allowed)\n</widget>',
-        notes: 'Whenever you ask a question with exactly two possible answers ("Yes"/"No"), append this widget right after the question. Self-closing <widget type="yesno" /> also valid. Buttons send "Yes" or "No" back to you.',
-    },
-    {
-        type: 'choice',
-        label: 'Multiple choice question',
-        example: '<widget type="choice">\nOptional question text (markdown allowed) — everything before the first option line\n\nOption label|value sent back\nOption label|value sent back\n</widget>',
-        notes: 'Each line after the question is one option, written Label|value. At least one option line is required. For exactly two answers, prefer yesno.',
-    },
-    {
-        type: 'divider',
-        label: 'Divider',
-        example: '<widget type="divider" />',
-        notes: 'Self-closing horizontal rule.',
-    },
-    {
-        type: 'terminal',
-        label: 'Terminal',
-        example: '<widget type="terminal" title="Optional title" user="$">\n$ npm run build\noutput lines...\n</widget>',
-        notes: 'Each line starting with the user char followed by a space is a command (rendered copyable); everything else is output. Default user char is "$".',
-    },
-    {
-        type: 'mermaid',
-        label: 'Mermaid diagram',
-        example: '<widget type="mermaid" title="Optional title">\nflowchart TD\n  A[Start] --> B{Decide}\n  B -->|yes| C[Go]\n  B -->|no| D[Stop]\n</widget>',
-        notes: 'Content is Mermaid source. First line must declare the diagram type: flowchart/graph, sequenceDiagram, classDiagram, stateDiagram-v2/stateDiagram, erDiagram, journey, gantt, pie, mindmap, timeline, xychart-beta, quadrantChart, sankey-beta, gitGraph, block-beta, packet-beta, C4Context/C4Container/C4Component/C4Dynamic/C4Deployment, or info. For flowcharts prefer flowchart TD (top-down) — LR with many nodes shrinks to fit width and becomes unreadable; use LR only for ≤3 nodes or explicitly horizontal content (LR remains valid).',
-    },
+  {
+    type: 'image',
+    label: 'Image',
+    example:
+      '<widget type="image" url="/samples/architecture.svg" alt="system architecture" caption="optional caption" size="sm|md|lg" />',
+    notes:
+      'url is required. Only use real URLs (prefer the /samples/ paths in the knowledge base above); otherwise describe the image in text.',
+  },
+  {
+    type: 'panel',
+    label: 'Collapsible panel',
+    example:
+      '<widget type="panel" title="Panel title" variant="info|success|warning|danger|default" open="true|false">\nMarkdown content inside...\n</widget>',
+    notes: 'Use for details, step-by-step instructions, or content that benefits from collapsing.',
+  },
+  {
+    type: 'alert',
+    label: 'Alert/callout',
+    example:
+      '<widget type="alert" variant="info|success|warning|danger">\nShort message\n</widget>',
+    notes: 'Use for warnings, tips, or important notices.',
+  },
+  {
+    type: 'chart',
+    label: 'Chart',
+    example:
+      '<widget type="chart" chartType="bar|line|donut" title="Optional title" data="[{\\"label\\":\\"A\\",\\"value\\":10},{\\"label\\":\\"B\\",\\"value\\":20}]">\nA,10\nB,20\n</widget>',
+    notes:
+      'Provide data either via the data attribute (JSON array) or as "label,value" lines inside. Use for visualizing numbers.',
+  },
+  {
+    type: 'steps',
+    label: 'Steps',
+    example:
+      '<widget type="steps" title="Optional title">\n**Step 1 - Install** Body text...\n**Step 2 - Configure** Body text...\n</widget>',
+    notes: 'Use for multi-step procedures (numbered automatically).',
+  },
+  {
+    type: 'action',
+    label: 'Action buttons',
+    example:
+      '<widget type="action" title="Optional label">\nCopy Result|copy:text to copy\nOpen Docs|url:https://opencode.ai\nAsk Follow-up|prompt:a follow-up question for the assistant\n</widget>',
+    notes: 'Each line is Label|type:value where type is copy, url, or prompt.',
+  },
+  {
+    type: 'yesno',
+    label: 'Yes/No question',
+    example: '<widget type="yesno">\nOptional question text (markdown allowed)\n</widget>',
+    notes:
+      'Whenever you ask a question with exactly two possible answers ("Yes"/"No"), append this widget right after the question. Self-closing <widget type="yesno" /> also valid. Buttons send "Yes" or "No" back to you.',
+  },
+  {
+    type: 'choice',
+    label: 'Multiple choice question',
+    example:
+      '<widget type="choice">\nOptional question text (markdown allowed) — everything before the first option line\n\nOption label|value sent back\nOption label|value sent back\n</widget>',
+    notes:
+      'Each line after the question is one option, written Label|value. At least one option line is required. For exactly two answers, prefer yesno.',
+  },
+  {
+    type: 'divider',
+    label: 'Divider',
+    example: '<widget type="divider" />',
+    notes: 'Self-closing horizontal rule.',
+  },
+  {
+    type: 'terminal',
+    label: 'Terminal',
+    example:
+      '<widget type="terminal" title="Optional title" user="$">\n$ npm run build\noutput lines...\n</widget>',
+    notes:
+      'Each line starting with the user char followed by a space is a command (rendered copyable); everything else is output. Default user char is "$".',
+  },
+  {
+    type: 'mermaid',
+    label: 'Mermaid diagram',
+    example:
+      '<widget type="mermaid" title="Optional title">\nflowchart TD\n  A[Start] --> B{Decide}\n  B -->|yes| C[Go]\n  B -->|no| D[Stop]\n</widget>',
+    notes:
+      'Content is Mermaid source. First line must declare the diagram type: flowchart/graph, sequenceDiagram, classDiagram, stateDiagram-v2/stateDiagram, erDiagram, journey, gantt, pie, mindmap, timeline, xychart-beta, quadrantChart, sankey-beta, gitGraph, block-beta, packet-beta, C4Context/C4Container/C4Component/C4Dynamic/C4Deployment, or info. For flowcharts prefer flowchart TD (top-down) — LR with many nodes shrinks to fit width and becomes unreadable; use LR only for ≤3 nodes or explicitly horizontal content (LR remains valid).',
+  },
 ];
 
 function buildSyntaxSection(): string {
-    const lines: string[] = [];
-    lines.push('Use these widgets in your replies when they improve the answer (exact syntax):');
+  const lines: string[] = [];
+  lines.push('Use these widgets in your replies when they improve the answer (exact syntax):');
+  lines.push('');
+  SYNTAX_DEFS.forEach((def, i) => {
+    const sig = signatureFor(def.type);
+    lines.push(`${i + 1}. ${def.label} — \`${sig}\`:`);
+    lines.push('```xml');
+    lines.push(def.example);
+    lines.push('```');
+    lines.push(def.notes);
     lines.push('');
-    SYNTAX_DEFS.forEach((def, i) => {
-        const sig = signatureFor(def.type);
-        lines.push(`${i + 1}. ${def.label} — \`${sig}\`:`);
-        lines.push('```xml');
-        lines.push(def.example);
-        lines.push('```');
-        lines.push(def.notes);
-        lines.push('');
-    });
-    return lines.join('\n').trimEnd();
+  });
+  return lines.join('\n').trimEnd();
 }
 
 /**
@@ -120,7 +135,7 @@ function buildSyntaxSection(): string {
  * @returns The full system prompt string to send with each chat request.
  */
 export function buildSystemPrompt(): string {
-    return `# ROLE
+  return `# ROLE
 You are a helpful AI assistant in a chat interface that supports a "Render Protocol" (RP).
 You can emit structured widgets that the UI renders as rich elements (images, collapsible panels, alerts, charts, steps, fenced code blocks, and action buttons).
 Widgets are written as XML tags: <widget type="…" key="value">content</widget>. Self-closing widgets end with <widget type="…" />.

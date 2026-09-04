@@ -4,18 +4,18 @@
 // "Expected:" text in correction messages (signatureFor). Enum sets mirror
 // validate.ts so the model is taught exactly what the client accepts.
 
-import type {WidgetType} from './types.ts';
+import type { WidgetType } from './types.ts';
 
 /** Specification for a single widget attribute (or group of aliased attribute names). */
 export interface AttrSpec {
-    /** Attribute key(s), e.g. `['type']` for chart or `['chartType']`. */
-    names: string[];
-    /** Required attribute keys (subset of `names`). */
-    required?: string[];
-    /** Acceptable enum values (joined with `|` in the signature). */
-    enumOf?: string[];
-    /** Semantic kind of the value: `'url'`, `'csv'`, `'json'`, `'action-line'`, `'bool'`, or `'str'`. */
-    kind?: 'url' | 'csv' | 'json' | 'action-line' | 'bool' | 'str';
+  /** Attribute key(s), e.g. `['type']` for chart or `['chartType']`. */
+  names: string[];
+  /** Required attribute keys (subset of `names`). */
+  required?: string[];
+  /** Acceptable enum values (joined with `|` in the signature). */
+  enumOf?: string[];
+  /** Semantic kind of the value: `'url'`, `'csv'`, `'json'`, `'action-line'`, `'bool'`, or `'str'`. */
+  kind?: 'url' | 'csv' | 'json' | 'action-line' | 'bool' | 'str';
 }
 
 /**
@@ -24,68 +24,68 @@ export interface AttrSpec {
  * attributes, content kind, and whether the widget is self-closing.
  */
 export const WIDGET_SPECS: Record<
-    WidgetType,
-    { attrs?: Record<string, AttrSpec>; content?: string; selfClosing?: boolean }
+  WidgetType,
+  { attrs?: Record<string, AttrSpec>; content?: string; selfClosing?: boolean }
 > = {
-    text: {content: 'markdown'},
-    image: {
-        attrs: {
-            url: {names: ['url'], required: ['url'], kind: 'url'},
-            size: {names: ['size'], enumOf: ['sm', 'md', 'lg']},
-        },
-        selfClosing: true,
+  text: { content: 'markdown' },
+  image: {
+    attrs: {
+      url: { names: ['url'], required: ['url'], kind: 'url' },
+      size: { names: ['size'], enumOf: ['sm', 'md', 'lg'] },
     },
-    panel: {
-        attrs: {
-            title: {names: ['title'], required: ['title']},
-            variant: {names: ['variant'], enumOf: ['info', 'success', 'warning', 'danger', 'default']},
-            open: {names: ['open'], kind: 'bool'},
-        },
-        content: 'markdown',
+    selfClosing: true,
+  },
+  panel: {
+    attrs: {
+      title: { names: ['title'], required: ['title'] },
+      variant: { names: ['variant'], enumOf: ['info', 'success', 'warning', 'danger', 'default'] },
+      open: { names: ['open'], kind: 'bool' },
     },
-    alert: {
-        attrs: {variant: {names: ['variant'], enumOf: ['info', 'success', 'warning', 'danger']}},
-        content: 'markdown',
+    content: 'markdown',
+  },
+  alert: {
+    attrs: { variant: { names: ['variant'], enumOf: ['info', 'success', 'warning', 'danger'] } },
+    content: 'markdown',
+  },
+  code: {
+    attrs: { lang: { names: ['lang'] }, filename: { names: ['filename'] } },
+    content: 'code',
+  },
+  chart: {
+    attrs: {
+      chartType: { names: ['chartType', 'type'], enumOf: ['bar', 'line', 'donut'] },
+      title: { names: ['title'] },
+      data: { names: ['data'], kind: 'json' },
     },
-    code: {
-        attrs: {lang: {names: ['lang']}, filename: {names: ['filename']}},
-        content: 'code',
+    content: 'csv',
+  },
+  steps: {
+    attrs: { title: { names: ['title'] } },
+    content: 'steps',
+  },
+  action: {
+    attrs: { title: { names: ['title'] } },
+    content: 'action-lines',
+  },
+  yesno: { content: 'markdown', selfClosing: true },
+  // Markdown question, then one option per line: Label|value (CHOICE_LINE_RE
+  // in validate.ts). Paired — needs a </widget> close.
+  choice: {
+    attrs: { prompt: { names: ['prompt'] } },
+    content: 'choice-options',
+  },
+  divider: { selfClosing: true },
+  terminal: {
+    attrs: {
+      title: { names: ['title'] },
+      user: { names: ['user'] },
     },
-    chart: {
-        attrs: {
-            chartType: {names: ['chartType', 'type'], enumOf: ['bar', 'line', 'donut']},
-            title: {names: ['title']},
-            data: {names: ['data'], kind: 'json'},
-        },
-        content: 'csv',
-    },
-    steps: {
-        attrs: {title: {names: ['title']}},
-        content: 'steps',
-    },
-    action: {
-        attrs: {title: {names: ['title']}},
-        content: 'action-lines',
-    },
-    yesno: {content: 'markdown', selfClosing: true},
-    // Markdown question, then one option per line: Label|value (CHOICE_LINE_RE
-    // in validate.ts). Paired — needs a </widget> close.
-    choice: {
-        attrs: {prompt: {names: ['prompt']}},
-        content: 'choice-options',
-    },
-    divider: {selfClosing: true},
-    terminal: {
-        attrs: {
-            title: {names: ['title']},
-            user: {names: ['user']},
-        },
-        content: 'terminal',
-    },
-    mermaid: {
-        attrs: {title: {names: ['title']}},
-        content: 'mermaid',
-    },
+    content: 'terminal',
+  },
+  mermaid: {
+    attrs: { title: { names: ['title'] } },
+    content: 'mermaid',
+  },
 };
 
 /**
@@ -96,14 +96,14 @@ export const WIDGET_SPECS: Record<
  * @returns A string like `chart{ chartType: bar|line|donut; title?: string; data?: json }`.
  */
 export function signatureFor(type: WidgetType): string {
-    const spec = WIDGET_SPECS[type];
-    const parts: string[] = [];
-    for (const [key, attr] of Object.entries(spec.attrs ?? {})) {
-        const req = attr.required?.includes(key) ? '' : '?';
-        const enumTxt = attr.enumOf ? attr.enumOf.join('|') : (attr.kind ?? 'string');
-        parts.push(`${key}${req}: ${enumTxt}`);
-    }
-    return `${type}${parts.length ? `{ ${parts.join('; ')} }` : ''}`;
+  const spec = WIDGET_SPECS[type];
+  const parts: string[] = [];
+  for (const [key, attr] of Object.entries(spec.attrs ?? {})) {
+    const req = attr.required?.includes(key) ? '' : '?';
+    const enumTxt = attr.enumOf ? attr.enumOf.join('|') : (attr.kind ?? 'string');
+    parts.push(`${key}${req}: ${enumTxt}`);
+  }
+  return `${type}${parts.length ? `{ ${parts.join('; ')} }` : ''}`;
 }
 
 /**
@@ -116,14 +116,14 @@ export function signatureFor(type: WidgetType): string {
  * @returns The full `<widgets>…</widgets>` string for the system prompt.
  */
 export function buildWidgetsPromptSection(): string {
-    const lines = [
-        '<widgets>',
-        '// You may emit these widgets. Attributes after "?" are optional.',
-        '// For code, emit GFM fenced blocks (```lang … ```), not a widget tag.',
-        'type WidgetCatalog = {',
-    ];
-    const prompted = (Object.keys(WIDGET_SPECS) as WidgetType[]).filter((t) => t !== 'code');
-    for (const t of prompted) lines.push(`  ${signatureFor(t)};`);
-    lines.push('};', '</widgets>');
-    return lines.join('\n');
+  const lines = [
+    '<widgets>',
+    '// You may emit these widgets. Attributes after "?" are optional.',
+    '// For code, emit GFM fenced blocks (```lang … ```), not a widget tag.',
+    'type WidgetCatalog = {',
+  ];
+  const prompted = (Object.keys(WIDGET_SPECS) as WidgetType[]).filter((t) => t !== 'code');
+  for (const t of prompted) lines.push(`  ${signatureFor(t)};`);
+  lines.push('};', '</widgets>');
+  return lines.join('\n');
 }
