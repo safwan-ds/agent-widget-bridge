@@ -1,7 +1,7 @@
 <script lang="ts">
-  import {parseWidgets, parseWidgetsStreaming} from '../lib/parse.ts';
-  import {sanitizeWidgets} from '../lib/validate.ts';
-  import {renderMarkdown} from '../lib/markdown.ts';
+  import { parseWidgets, parseWidgetsStreaming } from '../lib/parse.ts';
+  import { sanitizeWidgets } from '../lib/validate.ts';
+  import { renderMarkdown } from '../lib/markdown.ts';
   import ImageWidget from './widgets/ImageWidget.svelte';
   import PanelWidget from './widgets/PanelWidget.svelte';
   import AlertWidget from './widgets/AlertWidget.svelte';
@@ -14,8 +14,8 @@
   import TerminalWidget from './widgets/TerminalWidget.svelte';
   import MermaidWidget from './widgets/MermaidWidget.svelte';
   import PendingWidget from './widgets/PendingWidget.svelte';
-  import type {Widget} from '../lib/types.ts';
-  import {assertNever} from '../lib/types.ts';
+  import type { Widget } from '../lib/types.ts';
+  import { assertNever } from '../lib/types.ts';
 
   interface Props {
     content?: string;

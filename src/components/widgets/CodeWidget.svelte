@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type {WidgetAttrs} from '../../lib/types.ts';
-  import {highlightCode} from '../../lib/highlight.ts';
-  import {copyWithFallback} from '../../lib/clipboard.ts';
+  import type { WidgetAttrs } from '../../lib/types.ts';
+  import { highlightCode } from '../../lib/highlight.ts';
+  import { copyWithFallback } from '../../lib/clipboard.ts';
 
   interface Props {
     attrs?: WidgetAttrs;

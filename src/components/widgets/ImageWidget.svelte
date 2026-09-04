@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type {WidgetAttrs} from '../../lib/types.ts';
+  import type { WidgetAttrs } from '../../lib/types.ts';
 
   interface Props {
     attrs?: WidgetAttrs;

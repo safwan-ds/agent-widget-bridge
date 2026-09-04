@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type {DonutSegment} from '../../../lib/chart/geometry.ts';
+  import type { DonutSegment } from '../../../lib/chart/geometry.ts';
 
   interface Props {
     segments: DonutSegment[];

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type {ChartKind, WidgetAttrs} from '../../lib/types.ts';
-  import {isChartKind} from '../../lib/types.ts';
+  import type { ChartKind, WidgetAttrs } from '../../lib/types.ts';
+  import { isChartKind } from '../../lib/types.ts';
   import {
     calcAngleCapped,
     DONUT_COLORS,
@@ -13,8 +13,8 @@
     truncateLabel,
     W,
   } from '../../lib/chart/constants.ts';
-  import {parseData} from '../../lib/chart/parseData.ts';
-  import {computeBars, computeDonut, computePoints} from '../../lib/chart/geometry.ts';
+  import { parseData } from '../../lib/chart/parseData.ts';
+  import { computeBars, computeDonut, computePoints } from '../../lib/chart/geometry.ts';
   import ChartToolbar from './chart/ChartToolbar.svelte';
   import ChartTooltip from './chart/ChartTooltip.svelte';
   import DonutLegend from './chart/DonutLegend.svelte';
@@ -457,7 +457,11 @@
         if (idx !== peekIdx) {
           peekIdx = idx;
           showTipAt(idx, pos.x, pos.y);
-          lastPeekVibrateAt = tryVibrateTick(lastPeekVibrateAt, PEEK_TICK_MIN_INTERVAL, PEEK_TICK_MS);
+          lastPeekVibrateAt = tryVibrateTick(
+            lastPeekVibrateAt,
+            PEEK_TICK_MIN_INTERVAL,
+            PEEK_TICK_MS,
+          );
         } else {
           showTipAt(idx, pos.x, pos.y);
         }

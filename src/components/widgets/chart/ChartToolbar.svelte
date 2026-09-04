@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type {ChartKind} from '../../../lib/types.ts';
-  import {CHART_TYPES, MODE_LABELS} from '../../../lib/chart/constants.ts';
+  import type { ChartKind } from '../../../lib/types.ts';
+  import { CHART_TYPES, MODE_LABELS } from '../../../lib/chart/constants.ts';
 
   interface Props {
     mode: ChartKind;

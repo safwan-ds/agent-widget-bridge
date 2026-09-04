@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type {ActionKind, WidgetAttrs} from '../../lib/types.ts';
-  import {isActionKind} from '../../lib/types.ts';
-  import {ACTION_LINE_RE} from '../../lib/validate.ts';
-  import {copyWithFallback} from '../../lib/clipboard.ts';
+  import type { ActionKind, WidgetAttrs } from '../../lib/types.ts';
+  import { isActionKind } from '../../lib/types.ts';
+  import { ACTION_LINE_RE } from '../../lib/validate.ts';
+  import { copyWithFallback } from '../../lib/clipboard.ts';
 
   interface Props {
     attrs?: WidgetAttrs;

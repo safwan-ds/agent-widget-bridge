@@ -1,10 +1,10 @@
 <script lang="ts">
   /* eslint-disable svelte/no-unused-svelte-ignore -- snapshots intentional; svelte-check still flags state_referenced_locally */
-  import {renderMarkdown} from '../../lib/markdown.ts';
-  import {parseWidgets} from '../../lib/parse.ts';
-  import {sanitizeWidgets} from '../../lib/validate.ts';
+  import { renderMarkdown } from '../../lib/markdown.ts';
+  import { parseWidgets } from '../../lib/parse.ts';
+  import { sanitizeWidgets } from '../../lib/validate.ts';
   import WidgetRenderer from '../WidgetRenderer.svelte';
-  import type {WidgetAttrs} from '../../lib/types.ts';
+  import type { WidgetAttrs } from '../../lib/types.ts';
 
   interface Props {
     attrs?: WidgetAttrs;

@@ -1,9 +1,9 @@
 <script lang="ts">
   import WidgetRenderer from './WidgetRenderer.svelte';
-  import {renderMarkdown} from '../lib/markdown.ts';
-  import {highlightRp} from '../lib/highlightRp.ts';
-  import {copyWithFallback} from '../lib/clipboard.ts';
-  import type {ChatMessage} from '../lib/types.ts';
+  import { renderMarkdown } from '../lib/markdown.ts';
+  import { highlightRp } from '../lib/highlightRp.ts';
+  import { copyWithFallback } from '../lib/clipboard.ts';
+  import type { ChatMessage } from '../lib/types.ts';
 
   interface Props {
     messages?: ChatMessage[];

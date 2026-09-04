@@ -6,7 +6,7 @@
   import AppHeader from './components/AppHeader.svelte';
   import ChatInputBar from './components/ChatInputBar.svelte';
   import SessionLimitNotice from './components/SessionLimitNotice.svelte';
-  import type {ChatMessageIn, ProviderConfig} from './lib/providers.ts';
+  import type { ChatMessageIn, ProviderConfig } from './lib/providers.ts';
   import {
     ApiError,
     getProvider,
@@ -17,13 +17,17 @@
     sendChat,
     sendChatStream,
   } from './lib/providers.ts';
-  import {getSessionLimits, sessionAtMessageLimit, sessionOverTokenBudget,} from './lib/session.ts';
-  import {buildSystemPrompt} from './lib/prompt.ts';
-  import {resolveWithCorrection} from './lib/correction.ts';
-  import {prepareHistory} from './lib/history.ts';
-  import type {ChatMessage} from './lib/types.ts';
-  import {WELCOME} from './WelcomeMessage.ts';
-  import {isDemoConfig} from './lib/demo.ts';
+  import {
+    getSessionLimits,
+    sessionAtMessageLimit,
+    sessionOverTokenBudget,
+  } from './lib/session.ts';
+  import { buildSystemPrompt } from './lib/prompt.ts';
+  import { resolveWithCorrection } from './lib/correction.ts';
+  import { prepareHistory } from './lib/history.ts';
+  import type { ChatMessage } from './lib/types.ts';
+  import { WELCOME } from './WelcomeMessage.ts';
+  import { isDemoConfig } from './lib/demo.ts';
 
   let messages: ChatMessage[] = $state([
     { id: 1, role: 'assistant', content: WELCOME, timestamp: new Date() },

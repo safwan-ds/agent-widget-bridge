@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type {ChatMessage} from '../lib/types.ts';
+  import type { ChatMessage } from '../lib/types.ts';
 
   interface Props {
     messages: ChatMessage[];

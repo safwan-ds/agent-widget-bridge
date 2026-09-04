@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type {ProviderConfig} from '../lib/providers.ts';
-  import {getProvider} from '../lib/providers.ts';
+  import type { ProviderConfig } from '../lib/providers.ts';
+  import { getProvider } from '../lib/providers.ts';
 
   interface Props {
     config: ProviderConfig | null;

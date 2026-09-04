@@ -1,7 +1,7 @@
 <script lang="ts">
-  import {renderMarkdown} from '../../lib/markdown.ts';
-  import type {WidgetAttrs} from '../../lib/types.ts';
-  import {CHOICE_LINE_RE} from '../../lib/validate.ts';
+  import { renderMarkdown } from '../../lib/markdown.ts';
+  import type { WidgetAttrs } from '../../lib/types.ts';
+  import { CHOICE_LINE_RE } from '../../lib/validate.ts';
 
   interface Props {
     attrs?: WidgetAttrs;

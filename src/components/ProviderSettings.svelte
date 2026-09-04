@@ -1,10 +1,23 @@
 <script lang="ts">
-  import type {ProviderConfig} from '../lib/providers.ts';
-  import {ApiError, fetchModels, getProvider, probeProviderCors, PROVIDERS, saveConfig,} from '../lib/providers.ts';
-  import {DEFAULT_MAX_MESSAGES, DEFAULT_MAX_TOKENS} from '../lib/session.ts';
-  import {filteredModelOptions} from '../lib/providers/modelFilter.ts';
+  import type { ProviderConfig } from '../lib/providers.ts';
+  import {
+    ApiError,
+    fetchModels,
+    getProvider,
+    probeProviderCors,
+    PROVIDERS,
+    saveConfig,
+  } from '../lib/providers.ts';
+  import { DEFAULT_MAX_MESSAGES, DEFAULT_MAX_TOKENS } from '../lib/session.ts';
+  import { filteredModelOptions } from '../lib/providers/modelFilter.ts';
   import ModelSelect from './ProviderSettings/ModelSelect.svelte';
-  import {DEMO_PROVIDER, getAvailableDemoProviders, getDemoApiKey, getDemoModel, isDemoConfig,} from '../lib/demo.ts';
+  import {
+    DEMO_PROVIDER,
+    getAvailableDemoProviders,
+    getDemoApiKey,
+    getDemoModel,
+    isDemoConfig,
+  } from '../lib/demo.ts';
   import {
     applyDemoToForm,
     buildDemoConfig,

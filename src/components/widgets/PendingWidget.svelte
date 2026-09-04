@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type {WidgetType} from '../../lib/types.ts';
+  import type { WidgetType } from '../../lib/types.ts';
 
   interface Props {
     widgetType?: string;
