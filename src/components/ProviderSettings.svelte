@@ -4,15 +4,13 @@
   import {DEFAULT_MAX_MESSAGES, DEFAULT_MAX_TOKENS} from '../lib/session.ts';
   import {filteredModelOptions} from '../lib/providers/modelFilter.ts';
   import ModelSelect from './ProviderSettings/ModelSelect.svelte';
+  import {DEMO_PROVIDER, getAvailableDemoProviders, getDemoApiKey, getDemoModel, isDemoConfig,} from '../lib/demo.ts';
   import {
-    DEMO_MODEL,
-    DEMO_PROVIDER,
-    getAvailableDemoProviders,
-    getDemoApiKey,
-    getDemoConfig,
-    getDemoModel,
-    isDemoConfig,
-  } from '../lib/demo.ts';
+    applyDemoToForm,
+    buildDemoConfig,
+    buildPersonalRestoreConfig,
+    resolveDemoProviderId,
+  } from '../lib/demoSettings.ts';
 
   interface Props {
     open: boolean;
@@ -77,13 +75,12 @@
   let cachedPersonal: { providerId: string; apiKey: string; model: string } | null = null;
 
   function syncDemoSelection() {
-    const avail = getAvailableDemoProviders();
-    if (avail.length === 0) return;
-    if (!avail.some((p) => p.id === demoProviderId)) demoProviderId = avail[0].id;
-    // keep providerId/model/apiKey in sync while demo is on, before persist
-    providerId = demoProviderId;
-    model = getDemoModel(demoProviderId);
-    apiKey = getDemoApiKey(demoProviderId);
+    const resolved = resolveDemoProviderId(demoProviderId, null);
+    demoProviderId = resolved;
+    const form = applyDemoToForm(resolved);
+    providerId = form.providerId;
+    model = form.model;
+    apiKey = form.apiKey;
   }
 
   function handleDemoProviderChange(e: Event & { currentTarget: HTMLSelectElement }) {
@@ -97,9 +94,7 @@
       testOk = false;
       return;
     }
-    const demoCfg = getDemoConfig(config, demoProviderId);
-    demoCfg.maxSessionMessages = Math.max(1, Number(maxMessages) || DEFAULT_MAX_MESSAGES);
-    demoCfg.maxContextTokens = Math.max(1, Number(maxTokens) || DEFAULT_MAX_TOKENS);
+    const demoCfg = buildDemoConfig(config, demoProviderId, maxMessages, maxTokens);
     saveConfig(demoCfg);
     onAutoSave?.(demoCfg);
   }
@@ -113,169 +108,42 @@
     };
     if (useDemo) {
       cachedPersonal = { providerId, apiKey, model };
-      // ensure demoProviderId reflects available choice
-      if (config?.useDemo && getAvailableDemoProviders().some((p) => p.id === config.providerId)) {
-        demoProviderId = config.providerId;
-      } else {
-        const avail = getAvailableDemoProviders();
-        if (!avail.some((p) => p.id === demoProviderId))
-          demoProviderId = avail[0]?.id ?? DEMO_PROVIDER;
-      }
-      providerId = demoProviderId;
-      model = getDemoModel(demoProviderId);
-      apiKey = getDemoApiKey(demoProviderId);
+      demoProviderId = resolveDemoProviderId(demoProviderId, config);
+      const demo = applyDemoToForm(demoProviderId);
+      providerId = demo.providerId;
+      model = demo.model;
+      apiKey = demo.apiKey;
       testResult = '';
       testOk = false;
       if (!getDemoApiKey(demoProviderId)) {
         testResult = `Demo key not available in this build (missing ${demoProviderId === 'groq' ? 'VITE_GROQ_API_KEY' : 'VITE_OPENROUTER_API_KEY'}).`;
         testOk = false;
       } else {
-        const demoCfg = getDemoConfig(config, demoProviderId);
-        demoCfg.maxSessionMessages = Math.max(1, Number(maxMessages) || DEFAULT_MAX_MESSAGES);
-        demoCfg.maxContextTokens = Math.max(1, Number(maxTokens) || DEFAULT_MAX_TOKENS);
-        persist(demoCfg);
+        persist(buildDemoConfig(config, demoProviderId, maxMessages, maxTokens));
       }
     } else {
-      if (cachedPersonal) {
-        providerId = cachedPersonal.providerId;
-        apiKey = cachedPersonal.apiKey;
-        model = cachedPersonal.model;
-        cachedPersonal = null;
-        if (apiKey.trim()) autoFetch();
-        // persist the restored personal config immediately so reload keeps useDemo=false
-        {
-          const apiKeys = { ...(config?.apiKeys ?? {}) };
-          if (apiKey.trim()) apiKeys[providerId] = apiKey.trim();
-          for (const p of getAvailableDemoProviders())
-            apiKeys[p.id] = apiKeys[p.id] ?? getDemoApiKey(p.id);
-          const cfg: ProviderConfig = {
-            providerId,
-            apiKey: apiKey.trim(),
-            model: model.trim(),
-            apiKeys,
-            maxSessionMessages: Math.max(1, Number(maxMessages) || DEFAULT_MAX_MESSAGES),
-            maxContextTokens: Math.max(1, Number(maxTokens) || DEFAULT_MAX_TOKENS),
-            useDemo: false,
-            demoPrev: undefined,
-          };
-          // only persist if we have a valid personal key/model or an existing config to revert to;
-          // otherwise clear demo flag but keep storage valid for reload
-          if (cfg.apiKey && cfg.model) persist(cfg);
-          else if (config?.demoPrev) {
-            const prev = config.demoPrev;
-            const prevKeys = { ...(prev.apiKeys ?? config.apiKeys ?? {}), ...(cfg.apiKeys ?? {}) };
-            persist({
-              providerId: prev.providerId,
-              apiKey: prev.apiKey,
-              model: prev.model,
-              apiKeys: prevKeys,
-              maxSessionMessages: cfg.maxSessionMessages,
-              maxContextTokens: cfg.maxContextTokens,
-              useDemo: false,
-              demoPrev: undefined,
-            });
-          } else if (config && !config.useDemo) {
-            persist({
-              ...config,
-              maxSessionMessages: cfg.maxSessionMessages,
-              maxContextTokens: cfg.maxContextTokens,
-              useDemo: false,
-              demoPrev: undefined,
-            });
-          } else {
-            const fallbackCfg = cfg;
-            saveConfig(fallbackCfg);
-            onAutoSave?.(fallbackCfg);
-          }
-        }
-      } else if (config?.demoPrev) {
-        providerId = config.demoPrev.providerId;
-        apiKey = config.demoPrev.apiKey || keyFor(config.demoPrev.providerId) || '';
-        model = config.demoPrev.model;
-        if (apiKey.trim()) autoFetch();
-        {
-          const prev = config.demoPrev;
-          const apiKeys = { ...(prev.apiKeys ?? config.apiKeys ?? {}), ...(config.apiKeys ?? {}) };
-          if (apiKey.trim()) apiKeys[providerId] = apiKey.trim();
-          for (const p of getAvailableDemoProviders())
-            apiKeys[p.id] = apiKeys[p.id] ?? getDemoApiKey(p.id);
-          persist({
-            providerId: prev.providerId,
-            apiKey: prev.apiKey,
-            model: prev.model,
-            apiKeys,
-            maxSessionMessages: Math.max(1, Number(maxMessages) || DEFAULT_MAX_MESSAGES),
-            maxContextTokens: Math.max(1, Number(maxTokens) || DEFAULT_MAX_TOKENS),
-            useDemo: false,
-            demoPrev: undefined,
-          });
-        }
-      } else if (config && !config.useDemo) {
-        providerId = config.providerId;
-        apiKey = keyFor(config.providerId);
-        model = config.model;
-        persist({
-          ...config,
-          maxSessionMessages: Math.max(1, Number(maxMessages) || DEFAULT_MAX_MESSAGES),
-          maxContextTokens: Math.max(1, Number(maxTokens) || DEFAULT_MAX_TOKENS),
-          useDemo: false,
-          demoPrev: undefined,
-        });
-      } else {
-        // Fallback: try to find any non-demo key in apiKeys
-        const keys = config?.apiKeys ?? {};
-        const demoIds = new Set(getAvailableDemoProviders().map((p) => p.id));
-        const nonDemoEntry = Object.entries(keys).find(([k, v]) => !demoIds.has(k) && v);
-        if (nonDemoEntry) {
-          providerId = nonDemoEntry[0];
-          apiKey = nonDemoEntry[1];
-          // model unknown — keep current or clear
-          if (!model || model === DEMO_MODEL) model = '';
-          const apiKeys = { ...(config?.apiKeys ?? {}) };
-          for (const p of getAvailableDemoProviders())
-            apiKeys[p.id] = apiKeys[p.id] ?? getDemoApiKey(p.id);
-          {
-            const cfg = {
-              providerId,
-              apiKey,
-              model,
-              apiKeys,
-              maxSessionMessages: Math.max(1, Number(maxMessages) || DEFAULT_MAX_MESSAGES),
-              maxContextTokens: Math.max(1, Number(maxTokens) || DEFAULT_MAX_TOKENS),
-              useDemo: false,
-              demoPrev: undefined,
-            };
-            saveConfig(cfg);
-            onAutoSave?.(cfg);
-          }
-        } else if (
-          !apiKey ||
-          getAvailableDemoProviders().some((p) => apiKey === getDemoApiKey(p.id))
-        ) {
-          // No personal key saved yet — clear demo values so the form is editable
-          apiKey = '';
-          if (model === DEMO_MODEL) model = '';
-          // persist the cleared demo-off state so reload doesn't revert to demo
-          const apiKeys = { ...(config?.apiKeys ?? {}) };
-          for (const p of getAvailableDemoProviders()) apiKeys[p.id] = getDemoApiKey(p.id);
-          {
-            const cfg = {
-              providerId: providerId || config?.demoPrev?.providerId || PROVIDERS[0].id,
-              apiKey: '',
-              model: '',
-              apiKeys,
-              maxSessionMessages: Math.max(1, Number(maxMessages) || DEFAULT_MAX_MESSAGES),
-              maxContextTokens: Math.max(1, Number(maxTokens) || DEFAULT_MAX_TOKENS),
-              useDemo: false,
-              demoPrev: undefined,
-            };
-            saveConfig(cfg);
-            onAutoSave?.(cfg);
-          }
-        }
-      }
+      const result = buildPersonalRestoreConfig({
+        config,
+        cachedPersonal,
+        providerId,
+        apiKey,
+        model,
+        maxMessages,
+        maxTokens,
+        keyFor,
+        getAvailableDemoProviders,
+        getDemoApiKey,
+      });
+      cachedPersonal = null;
       testResult = '';
       testOk = false;
+      if (result) {
+        providerId = result.formState.providerId;
+        apiKey = result.formState.apiKey;
+        model = result.formState.model;
+        if (result.shouldAutoFetch) autoFetch();
+        persist(result.configToPersist);
+      }
     }
   }
 
@@ -287,18 +155,17 @@
       cachedPersonal = null;
       if (config) {
         if (isDemo) {
-          demoProviderId = getAvailableDemoProviders().some((p) => p.id === config.providerId)
-            ? config.providerId
-            : (getAvailableDemoProviders()[0]?.id ?? DEMO_PROVIDER);
-          providerId = demoProviderId;
-          model = getDemoModel(demoProviderId);
-          apiKey = getDemoApiKey(demoProviderId);
+          demoProviderId = resolveDemoProviderId(config.providerId, config);
+          const form = applyDemoToForm(demoProviderId);
+          providerId = form.providerId;
+          model = form.model;
+          apiKey = form.apiKey;
         } else {
           providerId = config.providerId;
           apiKey = keyFor(config.providerId);
           model = config.model;
           // init demo selector to first available for next toggle
-          demoProviderId = getAvailableDemoProviders()[0]?.id ?? DEMO_PROVIDER;
+          demoProviderId = resolveDemoProviderId(DEMO_PROVIDER, null);
         }
         maxMessages = config.maxSessionMessages ?? DEFAULT_MAX_MESSAGES;
         maxTokens = config.maxContextTokens ?? DEFAULT_MAX_TOKENS;
@@ -417,10 +284,7 @@
 
   function save() {
     if (useDemo && demoAvailable) {
-      const demoCfg = getDemoConfig(config, demoProviderId);
-      demoCfg.maxSessionMessages = Math.max(1, Number(maxMessages) || DEFAULT_MAX_MESSAGES);
-      demoCfg.maxContextTokens = Math.max(1, Number(maxTokens) || DEFAULT_MAX_TOKENS);
-      onSave(demoCfg);
+      onSave(buildDemoConfig(config, demoProviderId, maxMessages, maxTokens));
       return;
     }
     if (!providerId || !apiKey.trim() || !model.trim()) {

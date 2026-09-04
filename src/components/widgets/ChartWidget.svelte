@@ -21,6 +21,18 @@
   import BarChart from './chart/BarChart.svelte';
   import LineChart from './chart/LineChart.svelte';
   import DonutChart from './chart/DonutChart.svelte';
+  import {
+    clampTipPosition,
+    hitTest,
+    isFineHover,
+    peekPos,
+    peekPosFromXY,
+    shouldVibrate,
+    svgPoint,
+    svgToWidget,
+    tryVibrateTick,
+    widgetPoint,
+  } from '../../lib/chart/touchInteraction.ts';
 
   interface Props {
     attrs?: WidgetAttrs;
@@ -138,25 +150,9 @@
   let holdFired = $state(false);
   let didHold = $state(false);
 
-  // relative offset so finger doesn't cover peek on phones vs tablets
-  function getTouchPeekOffset(): number {
-    if (typeof window === 'undefined') return 40;
-    return Math.round(Math.min(48, Math.max(28, window.innerHeight * 0.05)));
-  }
-
   let lastPeekVibrateAt = 0;
   const PEEK_TICK_MS = 10;
   const PEEK_TICK_MIN_INTERVAL = 35;
-
-  function shouldVibrate(): boolean {
-    if (typeof window === 'undefined') return true;
-    try {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-    } catch {
-      /* ignore */
-    }
-    return true;
-  }
 
   let measuredTipW = $state(0);
   let measuredTipH = $state(0);
@@ -166,23 +162,9 @@
     measuredTipH = h;
     // re-clamp current tip if already shown
     if (tip) {
-      const p = clampTipPosition(tip.x, tip.y);
+      const p = clampTipPosition(tip.x, tip.y, widgetRef, measuredTipW, measuredTipH);
       // only update if clamp changes meaningfully (avoid jitter)
       if (Math.abs(p.x - tip.x) > 1 || Math.abs(p.y - tip.y) > 1) tip = { ...tip, x: p.x, y: p.y };
-    }
-  }
-
-  function tryVibrateTick(): void {
-    if (!shouldVibrate()) return;
-    if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
-    const now =
-      typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
-    if (now - lastPeekVibrateAt < PEEK_TICK_MIN_INTERVAL) return;
-    lastPeekVibrateAt = now;
-    try {
-      (navigator as unknown as { vibrate?: (n: number) => void }).vibrate?.(PEEK_TICK_MS);
-    } catch {
-      /* ignore */
     }
   }
 
@@ -190,13 +172,6 @@
     const i = peekIdx ?? hoverIdx ?? pinnedIdx;
     return i !== null && i >= 0 && i < data.length ? i : null;
   });
-
-  function isFineHover(e: PointerEvent): boolean {
-    if (typeof window === 'undefined') return false;
-    return (
-      e.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    );
-  }
 
   function clearHoldTimer(): void {
     if (holdTimer !== null) {
@@ -261,107 +236,11 @@
     lastPeekVibrateAt = 0;
   }
 
-  function svgPoint(e: PointerEvent | MouseEvent): { x: number; y: number } | null {
-    const rect = svgRef?.getBoundingClientRect();
-    if (!rect || rect.width === 0 || rect.height === 0) return null;
-    return {
-      x: ((e.clientX - rect.left) / rect.width) * dynW,
-      y: ((e.clientY - rect.top) / rect.height) * dynH,
-    };
-  }
-
-  function widgetPoint(e: PointerEvent | MouseEvent): { x: number; y: number } {
-    const rect = widgetRef?.getBoundingClientRect();
-    return { x: e.clientX - (rect?.left ?? 0), y: e.clientY - (rect?.top ?? 0) };
-  }
-
-  function svgToWidget(sx: number, sy: number): { x: number; y: number } {
-    const rect = svgRef?.getBoundingClientRect();
-    const brect = widgetRef?.getBoundingClientRect();
-    if (!rect || !brect) return { x: 0, y: 0 };
-    return {
-      x: rect.left - brect.left + (sx / dynW) * rect.width,
-      y: rect.top - brect.top + (sy / dynH) * rect.height,
-    };
-  }
-
-  function peekPos(e: PointerEvent | MouseEvent): { x: number; y: number } {
-    const p = widgetPoint(e);
-    // Keep tip inside bounds via clampTipPosition — stop at edge, don't flip below finger
-    return { x: p.x, y: p.y - getTouchPeekOffset() };
-  }
-
-  function peekPosFromXY(clientX: number, clientY: number): { x: number; y: number } {
-    const brect = widgetRef?.getBoundingClientRect();
-    const off = getTouchPeekOffset();
-    const x = clientX - (brect?.left ?? 0);
-    const y = clientY - (brect?.top ?? 0) - off;
-    return { x, y };
-  }
-
-  function hitTest(x: number, y: number): number | null {
-    if (mode === 'bar') {
-      const i = bars.findIndex((b) => x >= b.x && x <= b.x + barW);
-      return i >= 0 ? i : null;
-    }
-    if (mode === 'line') {
-      if (points.length === 0) return null;
-      let best = 0;
-      let bestD = Infinity;
-      points.forEach((p, i) => {
-        const d = Math.abs(p.x - x);
-        if (d < bestD) {
-          bestD = d;
-          best = i;
-        }
-      });
-      const bw = plotW / Math.max(points.length - 1, 1);
-      return bestD <= bw / 2 + 6 ? best : null;
-    }
-    const cx = dynW / 2;
-    const cy = PADd.top + plotH / 2 + 6;
-    const dist = Math.hypot(x - cx, y - cy);
-    // Use geometry.ts radius (80) as source of truth; allow stroke-width slop.
-    const inner = donut.r - 20;
-    const outer = donut.r + 20;
-    if (dist < inner || dist > outer) return null;
-    let angle = Math.atan2(x - cx, -(y - cy));
-    if (angle < 0) angle += 2 * Math.PI;
-    let acc = 0;
-    for (let i = 0; i < donut.segments.length; i++) {
-      acc += donut.segments[i].frac;
-      if (angle <= acc * 2 * Math.PI) return i;
-    }
-    return donut.segments.length - 1;
-  }
-
-  function clampTipPosition(x: number, y: number): { x: number; y: number } {
-    const rect = widgetRef?.getBoundingClientRect();
-    const w = rect?.width ?? widgetRef?.clientWidth ?? 0;
-    const h = rect?.height ?? widgetRef?.clientHeight ?? 0;
-    if (w === 0 || h === 0) return { x, y };
-    // Measure real tip size ( capped 180px via max-width:min(180px,...) ), fallback to estimate.
-    const halfW = measuredTipW > 0 ? measuredTipW / 2 : 90;
-    const estH = measuredTipH > 0 ? measuredTipH : 32;
-    const pad = 14;
-    const minX = halfW + pad;
-    const maxX = w - halfW - pad;
-    let cx = x;
-    if (maxX > minX) cx = Math.max(minX, Math.min(maxX, x));
-    else cx = Math.max(pad, Math.min(w - pad, x));
-    // translate -130% ≈ 1.3 * tip height above anchor, plus title+toolbar chrome (~18-24px)
-    const minY = estH * 1.3 + 18;
-    let cy = y;
-    if (cy < minY) cy = minY;
-    if (cy > h - pad) cy = h - pad;
-    return { x: cx, y: cy };
-  }
-
   function showTipAt(idx: number, x: number, y: number): void {
     const d = data[idx];
     if (!d) return;
     const seg = donut.segments[idx];
-    const p = clampTipPosition(x, y);
+    const p = clampTipPosition(x, y, widgetRef, measuredTipW, measuredTipH);
     tip = {
       x: p.x,
       y: p.y,
@@ -392,7 +271,7 @@
       sx = dynW / 2 + Math.sin(ang) * donut.r;
       sy = PADd.top + plotH / 2 + 6 - Math.cos(ang) * donut.r;
     }
-    const pt = svgToWidget(sx, sy);
+    const pt = svgToWidget(sx, sy, svgRef, widgetRef, dynW, dynH);
     showTipAt(idx, pt.x, pt.y);
   }
 
@@ -425,12 +304,14 @@
   function handleMove(e: PointerEvent): void {
     // On coarse/touch, hover is handled via hold — ignore fine-hover path
     if (!isFineHover(e)) return;
-    const p = svgPoint(e);
+    const p = svgPoint(e, svgRef, dynW, dynH);
     if (!p) return;
-    const idx = hitTest(p.x, p.y);
+    const idx = hitTest(p.x, p.y, mode, bars, barW, points, plotW, dynW, plotH, PADd, donut);
     hoverIdx = idx;
-    if (idx !== null) showTipAt(idx, widgetPoint(e).x, widgetPoint(e).y);
-    else if (pinnedIdx === null) tip = null;
+    if (idx !== null) {
+      const wp = widgetPoint(e, widgetRef);
+      showTipAt(idx, wp.x, wp.y);
+    } else if (pinnedIdx === null) tip = null;
   }
 
   function handleClick(e: MouseEvent): void {
@@ -441,9 +322,9 @@
       return;
     }
     if (e.detail === 0) return;
-    const p = svgPoint(e);
+    const p = svgPoint(e, svgRef, dynW, dynH);
     if (!p) return;
-    const idx = hitTest(p.x, p.y);
+    const idx = hitTest(p.x, p.y, mode, bars, barW, points, plotW, dynW, plotH, PADd, donut);
     if (idx === null) {
       pinnedIdx = null;
       if (hoverIdx === null && peekIdx === null) tip = null;
@@ -461,7 +342,7 @@
       return;
     }
     pinnedIdx = idx;
-    const bp = widgetPoint(e);
+    const bp = widgetPoint(e, widgetRef);
     showTipAt(idx, bp.x, bp.y);
     if (shouldVibrate())
       try {
@@ -492,7 +373,7 @@
       if (!rect || rect.width === 0 || rect.height === 0) return;
       const sx = ((startX - rect.left) / rect.width) * dynW;
       const sy = ((startY - rect.top) / rect.height) * dynH;
-      const idx = hitTest(sx, sy);
+      const idx = hitTest(sx, sy, mode, bars, barW, points, plotW, dynW, plotH, PADd, donut);
       if (idx !== null) {
         // Save pinned tip to restore on release
         if (pinnedIdx !== null && savedTip === null) {
@@ -501,7 +382,7 @@
         }
         peekIdx = idx;
         // Use widget coords from original point, offset up so finger doesn't cover peek (flip below if near top)
-        const pos = peekPosFromXY(startX, startY);
+        const pos = peekPosFromXY(startX, startY, widgetRef);
         showTipAt(idx, pos.x, pos.y);
         try {
           target?.setPointerCapture?.(e.pointerId);
@@ -568,15 +449,15 @@
     }
     // Phase 3: peek mode — hold fired, scrub across bars
     if (holdFired) {
-      const p = svgPoint(e);
+      const p = svgPoint(e, svgRef, dynW, dynH);
       if (!p) return;
-      const idx = hitTest(p.x, p.y);
+      const idx = hitTest(p.x, p.y, mode, bars, barW, points, plotW, dynW, plotH, PADd, donut);
       if (idx !== null) {
-        const pos = peekPos(e);
+        const pos = peekPos(e, widgetRef);
         if (idx !== peekIdx) {
           peekIdx = idx;
           showTipAt(idx, pos.x, pos.y);
-          tryVibrateTick();
+          lastPeekVibrateAt = tryVibrateTick(lastPeekVibrateAt, PEEK_TICK_MIN_INTERVAL, PEEK_TICK_MS);
         } else {
           showTipAt(idx, pos.x, pos.y);
         }
