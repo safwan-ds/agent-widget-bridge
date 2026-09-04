@@ -18,7 +18,7 @@ Frontend-only Svelte 5 + Vite + TypeScript. No backend — chat and API calls ru
 
 - Entrypoints: `src/main.ts` → `src/App.svelte`; components in `src/components/`, widgets in `src/components/widgets/`.
 - Providers: `src/lib/providers/*` is source of truth; `src/lib/providers.ts` is a barrel re-export. Registry
-  `PROVIDERS` in `registry.ts` (openai/groq/openrouter/anthropic). Config persisted to `localStorage` key
+  `PROVIDERS` in `src/lib/providers/registry.ts` (openai/groq/openrouter/anthropic). Config persisted to `localStorage` key
   `agent-widget-bridge-provider-config` as `{providerId, apiKeys: Record<id,string>, model}`. Use
   `getProviderApiKey(config, id)` — single settings field shows/saves active provider's key.
 - Runtime CORS probe `src/lib/providers/probe.ts`: keyless GET on `<baseUrl>/modelsPath` without `Content-Type`; gates
@@ -39,8 +39,8 @@ Frontend-only Svelte 5 + Vite + TypeScript. No backend — chat and API calls ru
 - Types: `src/lib/types.ts` `WidgetType` union. `WIDGET_TYPES`/`VALIDATORS` derived from `WIDGET_SPECS` in
   `src/lib/widgetspec.ts`.
 - `prompt.ts` `buildSystemPrompt()` teaches model `<widget>` syntax + `buildWidgetsPromptSection()` signature catalog;
-  `knowledge.ts` `WIDGET_CATALOG`.
-- `WelcomeMessage.ts` is plain TS module demoing every widget type — keep in sync when adding widgets.
+  `src/data/knowledge.ts` `WIDGET_CATALOG`.
+- `src/WelcomeMessage.ts` is plain TS module demoing every widget type — keep in sync when adding widgets.
 - Supported: alert, panel, chart (`chartType` bar/line/donut, CSV/JSON data via `chart/parseData.ts`), steps, action
   (`Label|copy|url|prompt:value`), yesno, choice (`Label|value`), code, image (`size sm|md|lg`), divider, terminal,
   mermaid.
@@ -48,7 +48,7 @@ Frontend-only Svelte 5 + Vite + TypeScript. No backend — chat and API calls ru
 **Adding a new widget type** — touch all of:
 `types.ts` union → `parse.ts` `makeWidget` → `validate.ts` (`WIDGET_TYPES`+`VALIDATORS`) → `widgetspec.ts`
 `WIDGET_SPECS` → `prompt.ts` → `WidgetRenderer.svelte` (import+branch) → `PendingWidget.svelte` `LABELS` →
-`knowledge.ts` `WIDGET_CATALOG` → `WelcomeMessage.ts` → tests (`validate.test.ts`, `widgetspec.test.ts`,
+`src/data/knowledge.ts` `WIDGET_CATALOG` → `src/WelcomeMessage.ts` → tests (`validate.test.ts`, `widgetspec.test.ts`,
 `parse.test.ts`)
 
 ## Conventions
