@@ -38,6 +38,57 @@ function parseAttributes(attrString: string): WidgetAttrs {
   return attrs;
 }
 
+// ── Shorthand tag normalization ────────────────────────────────────────
+// Models sometimes emit shorthand HTML-like tags (<panel>, <steps>, etc.)
+// instead of the required <widget type="..."> syntax. Normalize these before
+// parsing so the widget system handles them correctly.
+
+const KNOWN_WIDGET_TYPES = [
+  'panel',
+  'alert',
+  'chart',
+  'steps',
+  'action',
+  'yesno',
+  'choice',
+  'terminal',
+  'mermaid',
+  'image',
+  'divider',
+];
+
+/**
+ * Convert shorthand widget tags (<panel>, <steps>, etc.) to the canonical
+ * `<widget type="...">` format the parser expects. Handles self-closing,
+ * opening, and closing tags. Called before parsing in both parseWidgets and
+ * parseWidgetsStreaming.
+ */
+export function normalizeShorthandTags(content: string): string {
+  if (!content) return content;
+  let result = content;
+
+  // 1. Self-closing shorthand: <image ... /> → <widget type="image" ... />
+  for (const type of KNOWN_WIDGET_TYPES) {
+    const re = new RegExp(`<${type}(\\s[^>]*)?/>`, 'g');
+    result = result.replace(re, (match, attrs) => `<widget type="${type}"${attrs ?? ''} />`);
+  }
+
+  // 2. Opening shorthand: <panel ...> → <widget type="panel" ...>
+  //    Excludes self-closing tags (/> at end) via (?!/).
+  for (const type of KNOWN_WIDGET_TYPES) {
+    const re = new RegExp(`<${type}(\\s[^>]*)?(?!/)>`, 'g');
+    result = result.replace(re, (match, attrs) => `<widget type="${type}"${attrs ?? ''}>`);
+  }
+
+  // 3. Closing shorthand: </panel> → </widget>
+  for (const type of KNOWN_WIDGET_TYPES) {
+    const re = new RegExp(`</${type}>`, 'g');
+    result = result.replace(re, '</widget>');
+  }
+
+  return result;
+}
+
 // ── Fenced code blocks ───────────────────────────────────────────────
 // The model emits code as standard GFM fences (``` or ~~~, ≥3 chars). A fence
 // span shields its contents from widget parsing, and top-level fence spans
@@ -356,6 +407,7 @@ function makeWidget(
  * @returns Array of parsed widgets (empty text nodes filtered out).
  */
 export function parseWidgets(content: string): Widget[] {
+  content = normalizeShorthandTags(content);
   if (!content) return [{ type: 'text', attrs: {}, content: '' }];
 
   const fences = findFences(content);
@@ -534,6 +586,7 @@ export function findPendingWidget(content: string): PendingWidget | null {
  * @returns A {@link StreamRender} with fully-parsed widgets and an optional pending placeholder.
  */
 export function parseWidgetsStreaming(content: string): StreamRender {
+  content = normalizeShorthandTags(content);
   const pending = findPendingWidget(content);
   if (!pending) return { widgets: parseWidgets(content), pending: null };
   // Everything from the pending open tag (or fence) onward is in-progress content.

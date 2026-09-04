@@ -448,3 +448,57 @@ test('findFences reports closed and unclosed spans', () => {
   assert.equal(fences[0].lang, 'js');
   assert.equal(fences[1].closed, false);
 });
+
+// --- Shorthand tag normalization ---
+
+test('shorthand <panel> is normalized to <widget type="panel">', () => {
+  const content = '<panel title="Info">Details here</panel>';
+  const widgets = parseWidgets(content);
+  assert.equal(widgets.length, 1);
+  assert.equal(widgets[0].type, 'panel');
+  assert.equal(widgets[0].attrs.title, 'Info');
+  assert.equal(widgets[0].content, 'Details here');
+});
+
+test('shorthand <steps> is normalized to <widget type="steps">', () => {
+  const content = '<steps title="Guide">\n**Step 1** Do thing\n</steps>';
+  const widgets = parseWidgets(content);
+  assert.equal(widgets.length, 1);
+  assert.equal(widgets[0].type, 'steps');
+  assert.equal(widgets[0].attrs.title, 'Guide');
+});
+
+test('shorthand self-closing <image /> is normalized', () => {
+  const content = '<image url="/samples/test.svg" />';
+  const widgets = parseWidgets(content);
+  assert.equal(widgets.length, 1);
+  assert.equal(widgets[0].type, 'image');
+  assert.equal(widgets[0].attrs.url, '/samples/test.svg');
+});
+
+test('shorthand <alert> with variant is normalized', () => {
+  const content = '<alert variant="warning">\nBe careful\n</alert>';
+  const widgets = parseWidgets(content);
+  assert.equal(widgets.length, 1);
+  assert.equal(widgets[0].type, 'alert');
+  assert.equal(widgets[0].attrs.variant, 'warning');
+  assert.equal(widgets[0].content, '\nBe careful\n');
+});
+
+test('shorthand tags inside fenced code blocks become code content', () => {
+  const content = '```xml\n<panel title="example">text</panel>\n```';
+  const widgets = parseWidgets(content);
+  // The fence becomes a code widget; shorthand inside is normalized but stays as code content
+  assert.equal(widgets.length, 1);
+  assert.equal(widgets[0].type, 'code');
+  assert.ok((widgets[0].content ?? '').includes('panel'));
+});
+
+test('mixed shorthand and proper tags both parse correctly', () => {
+  const content =
+    '<panel title="A">First</panel>\n\n<widget type="alert" variant="info">Second</widget>';
+  const widgets = parseWidgets(content);
+  assert.equal(widgets.length, 2);
+  assert.equal(widgets[0].type, 'panel');
+  assert.equal(widgets[1].type, 'alert');
+});
