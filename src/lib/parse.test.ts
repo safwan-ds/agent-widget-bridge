@@ -4,6 +4,7 @@ import {
   findFences,
   findInlineCodeSpans,
   findPendingWidget,
+  normalizeShorthandTags,
   parseWidgets,
   parseWidgetsStreaming,
 } from './parse.ts';
@@ -459,8 +460,22 @@ test('findFences reports closed and unclosed spans', () => {
   const fences = findFences('a\n```js\nx\n```\nb\n~~~\ny');
   assert.equal(fences.length, 2);
   assert.equal(fences[0].closed, true);
+  assert.equal(fences[0].openEnd, fences[0].contentStart);
   assert.equal(fences[0].lang, 'js');
   assert.equal(fences[1].closed, false);
+});
+
+test('pending helper preserves its public fields and source offset', () => {
+  const content = 'before <widget type="panel">body';
+  assert.deepEqual(findPendingWidget(content), {
+    type: 'panel',
+    rawType: 'panel',
+    start: 7,
+  });
+});
+
+test('pending helper keeps its canonical-tag-only behavior', () => {
+  assert.equal(findPendingWidget('<panel title="P">body'), null);
 });
 
 // --- Shorthand tag normalization ---
@@ -499,13 +514,56 @@ test('shorthand <alert> with variant is normalized', () => {
   assert.equal(widgets[0].content, '\nBe careful\n');
 });
 
-test('shorthand tags inside fenced code blocks become code content', () => {
-  const content = '```xml\n<panel title="example">text</panel>\n```';
+test('shorthand tags inside fenced code blocks remain unchanged code content', () => {
+  const content = [
+    '```xml',
+    '<panel title="example">text</panel>',
+    '<image url="/example.svg" />',
+    '```',
+  ].join('\n');
   const widgets = parseWidgets(content);
-  // The fence becomes a code widget; shorthand inside is normalized but stays as code content
   assert.equal(widgets.length, 1);
   assert.equal(widgets[0].type, 'code');
-  assert.ok((widgets[0].content ?? '').includes('panel'));
+  assert.equal(
+    widgets[0].content,
+    '<panel title="example">text</panel>\n<image url="/example.svg" />',
+  );
+  assert.deepEqual(parseWidgetsStreaming(content).widgets, widgets);
+});
+
+test('shorthand tags inside inline code remain literal while real shorthand parses', () => {
+  const literal = '`<panel title="example">literal</panel>`';
+  const content = `Use ${literal} here.\n\n<panel title="real">rendered</panel>`;
+  const widgets = parseWidgets(content);
+
+  assert.deepEqual(
+    widgets.map((widget) => widget.type),
+    ['text', 'panel'],
+  );
+  assert.ok((widgets[0].content ?? '').includes(literal));
+  assert.equal(widgets[1].attrs.title, 'real');
+  assert.equal(widgets[1].content, 'rendered');
+
+  const streamed = parseWidgetsStreaming(content);
+  assert.equal(streamed.pending, null);
+  assert.deepEqual(streamed.widgets, widgets);
+});
+
+test('shorthand tags in an open code fence never become pending widgets', () => {
+  const content = '```xml\n<panel title="example">literal</panel>\n';
+
+  // Each prefix models a possible provider delta boundary. Until the code
+  // fence closes, no shorthand tag inside it should be parsed or held pending.
+  for (let end = 0; end <= content.length; end++) {
+    const result = parseWidgetsStreaming(content.slice(0, end));
+    assert.ok(
+      result.widgets.every((widget) => widget.type !== 'panel'),
+      `panel parsed at stream prefix ${end}`,
+    );
+    if (result.pending) {
+      assert.equal(result.pending.rawType, 'code', `wrong pending type at prefix ${end}`);
+    }
+  }
 });
 
 test('mixed shorthand and proper tags both parse correctly', () => {
@@ -535,6 +593,16 @@ test('findInlineCodeSpans ignores runs inside fenced blocks', () => {
   const spans = findInlineCodeSpans(content, fences);
   assert.equal(spans.length, 1);
   assert.ok(content.slice(spans[0].start, spans[0].end).includes('`x`'));
+});
+
+test('shorthand normalization preserves overlapping inline and fenced spans', () => {
+  const content = '`before\n```xml\n<panel title="example">text</panel>\n```\nafter`';
+  const fences = findFences(content);
+  const inlines = findInlineCodeSpans(content, fences);
+
+  assert.equal(fences.length, 1);
+  assert.deepEqual(inlines, [{ start: 0, end: content.length }]);
+  assert.equal(normalizeShorthandTags(content), content);
 });
 
 test('widget syntax mentioned in inline code stays literal text', () => {
