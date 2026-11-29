@@ -119,8 +119,8 @@
     font-size: 0.62rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--crimson-fg);
-    background: var(--crimson);
+    color: var(--brand-fg);
+    background: var(--brand);
     padding: 0.12rem 0.35rem;
     font-family: var(--font-display), sans-serif;
     font-weight: 600;

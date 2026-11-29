@@ -34,7 +34,7 @@
     gap: 0.5rem;
     padding: 0.9rem 1.5rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
     background: var(--panel);
-    border-top: 2px solid var(--crimson);
+    border-top: 2px solid var(--brand);
   }
 
   .input-bar textarea {
@@ -53,7 +53,7 @@
   }
 
   .input-bar textarea:focus {
-    border-color: var(--crimson);
+    border-color: var(--brand);
   }
 
   .input-bar textarea::placeholder {
@@ -64,8 +64,8 @@
   }
 
   .input-bar button {
-    background: var(--crimson);
-    color: var(--crimson-fg);
+    background: var(--brand);
+    color: var(--brand-fg);
     border: none;
     padding: 0 1.5rem;
     font-family: var(--font-display), sans-serif;
@@ -79,7 +79,7 @@
   }
 
   .input-bar button:hover:not(:disabled) {
-    background: var(--crimson-deep);
+    background: var(--brand-deep);
   }
 
   .input-bar button:disabled {
@@ -91,7 +91,7 @@
     display: inline-block;
     width: 12px;
     height: 12px;
-    border: 3px solid var(--crimson-fg);
+    border: 3px solid var(--brand-fg);
     border-left-color: transparent;
     animation: spin 0.55s steps(6) infinite;
   }

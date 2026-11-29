@@ -1,75 +1,75 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img"
      aria-labelledby="title desc">
     <title id="title">Widget Previews — Panels, Alerts, Code, Terminal, Mermaid</title>
-    <desc id="desc">Flat Red renders of panel variants, alerts, code, terminal, and streaming placeholders.</desc>
-    <rect width="800" height="450" fill="#170f13"/>
-    <rect width="800" height="4" fill="#ef2d56"/>
-    <text x="24" y="32" fill="#fbeef1" font-family="Space Grotesk, sans-serif" font-size="20" font-weight="700"
+    <desc id="desc">Portfolio-palette renders of panel variants, alerts, code, terminal, and streaming placeholders.</desc>
+    <rect width="800" height="450" fill="#1e233f"/>
+    <rect width="800" height="4" fill="#895dcd"/>
+    <text x="24" y="32" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="20" font-weight="700"
           letter-spacing="-0.02em">Widget previews
     </text>
-    <text x="24" y="50" fill="#c79ba4" font-family="Inter, sans-serif" font-size="11.5">Collapsible panels · alerts ·
+    <text x="24" y="50" fill="#fff0d9d1" font-family="Sentient, serif" font-size="11.5">Collapsible panels · alerts ·
         code · terminal · mermaid ·
-        <tspan fill="#ff7a93">flat · squared · 2px</tspan>
+        <tspan fill="#ffcf95">flat · squared · 2px</tspan>
     </text>
-    <text x="776" y="32" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="9.5">
+    <text x="776" y="32" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="9.5">
         panel-preview.svg
     </text>
-    <text x="776" y="50" text-anchor="end" fill="#8a5c68" font-family="Inter, sans-serif" font-size="10">
+    <text x="776" y="50" text-anchor="end" fill="#fff0d99e" font-family="Sentient, serif" font-size="10">
         WidgetRenderer.svelte
     </text>
 
     <!-- Panel expanded -->
     <g>
-        <rect x="24" y="68" width="376" height="92" fill="#24151a" stroke="#462730" stroke-width="2"/>
-        <rect x="24" y="68" width="376" height="28" fill="#120b0f" stroke="#462730" stroke-width="2"/>
-        <text x="36" y="86" fill="#ef2d56" font-family="Inter, sans-serif" font-size="11">▾</text>
-        <text x="52" y="86" fill="#fbeef1" font-family="Inter, sans-serif" font-size="11" font-weight="700">Expanded
+        <rect x="24" y="68" width="376" height="92" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <rect x="24" y="68" width="376" height="28" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <text x="36" y="86" fill="#895dcd" font-family="Sentient, serif" font-size="11">▾</text>
+        <text x="52" y="86" fill="#fff0d9" font-family="Sentient, serif" font-size="11" font-weight="700">Expanded
             panel — default
         </text>
-        <text x="388" y="86" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="8">
+        <text x="388" y="86" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="8">
             open="true"
         </text>
-        <line x1="36" y1="98" x2="388" y2="98" stroke="#2e1b22" stroke-width="1"/>
-        <text x="36" y="116" fill="#ecd7dc" font-family="Inter, sans-serif" font-size="10">Body renders markdown inside
+        <line x1="36" y1="98" x2="388" y2="98" stroke="#27264d" stroke-width="1"/>
+        <text x="36" y="116" fill="#fff0d9d1" font-family="Sentient, serif" font-size="10">Body renders markdown inside
             the collapsible region.
         </text>
-        <text x="36" y="132" fill="#c79ba4" font-family="Inter, sans-serif" font-size="10">Supports nested widgets —
+        <text x="36" y="132" fill="#fff0d9d1" font-family="Sentient, serif" font-size="10">Supports nested widgets —
             charts, code, terminal, mermaid.
         </text>
-        <rect x="36" y="138" width="94" height="14" fill="#2f1c22" stroke="#5d3340" stroke-width="1"/>
-        <text x="83" y="148" text-anchor="middle" fill="#c79ba4" font-family="JetBrains Mono, monospace" font-size="7">
+        <rect x="36" y="138" width="94" height="14" fill="#202644" stroke="#4b527a" stroke-width="1"/>
+        <text x="83" y="148" text-anchor="middle" fill="#fff0d9d1" font-family="JetBrains Mono, monospace" font-size="7">
             variant="default"
         </text>
     </g>
 
     <!-- Panel collapsed -->
     <g>
-        <rect x="416" y="68" width="360" height="42" fill="#24151a" stroke="#5d3340" stroke-width="2"/>
-        <rect x="416" y="68" width="360" height="28" fill="#2f1c22" stroke="#5d3340" stroke-width="1.5"/>
-        <text x="428" y="86" fill="#c79ba4" font-family="Inter, sans-serif" font-size="11">▸</text>
-        <text x="444" y="86" fill="#fbeef1" font-family="Inter, sans-serif" font-size="11" font-weight="700">Collapsed
+        <rect x="416" y="68" width="360" height="42" fill="#151a2e" stroke="#4b527a" stroke-width="2"/>
+        <rect x="416" y="68" width="360" height="28" fill="#202644" stroke="#4b527a" stroke-width="1.5"/>
+        <text x="428" y="86" fill="#fff0d9d1" font-family="Sentient, serif" font-size="11">▸</text>
+        <text x="444" y="86" fill="#fff0d9" font-family="Sentient, serif" font-size="11" font-weight="700">Collapsed
             panel — info
         </text>
-        <text x="764" y="86" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="8">
+        <text x="764" y="86" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="8">
             open="false"
         </text>
-        <text x="428" y="104" fill="#8a5c68" font-family="Inter, sans-serif" font-size="9">Tap header to expand ·
+        <text x="428" y="104" fill="#fff0d99e" font-family="Sentient, serif" font-size="9">Tap header to expand ·
             variant="info"
         </text>
     </g>
 
     <!-- Success panel variant -->
     <g>
-        <rect x="416" y="118" width="360" height="42" fill="#24151a" stroke="#236b45" stroke-width="2"/>
-        <rect x="416" y="118" width="360" height="28" fill="#123020" stroke="#236b45" stroke-width="1.5"/>
-        <text x="428" y="136" fill="#3dd68c" font-family="Inter, sans-serif" font-size="11">▾</text>
-        <text x="444" y="136" fill="#fbeef1" font-family="Inter, sans-serif" font-size="11" font-weight="700">Success
+        <rect x="416" y="118" width="360" height="42" fill="#151a2e" stroke="#1a7a4a" stroke-width="2"/>
+        <rect x="416" y="118" width="360" height="28" fill="#1a7a4a1f" stroke="#1a7a4a" stroke-width="1.5"/>
+        <text x="428" y="136" fill="#1a7a4a" font-family="Sentient, serif" font-size="11">▾</text>
+        <text x="444" y="136" fill="#fff0d9" font-family="Sentient, serif" font-size="11" font-weight="700">Success
             panel
         </text>
-        <text x="764" y="136" text-anchor="end" fill="#3dd68c" font-family="JetBrains Mono, monospace" font-size="8">
+        <text x="764" y="136" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="8">
             variant="success"
         </text>
-        <text x="428" y="154" fill="#86efac" font-family="Inter, sans-serif" font-size="9">Green inset — confirms a
+        <text x="428" y="154" fill="#fff0d9" font-family="Sentient, serif" font-size="9">Green inset — confirms a
             completed step
         </text>
     </g>
@@ -77,180 +77,180 @@
     <!-- Alerts row -->
     <g>
         <!-- info -->
-        <rect x="24" y="172" width="248" height="68" fill="#2a1219" stroke="#7a4a2a" stroke-width="2"/>
-        <text x="36" y="190" fill="#ff8a4d" font-family="Inter, sans-serif" font-size="10" font-weight="700">ⓘ INFO
+        <rect x="24" y="172" width="248" height="68" fill="#895dcd1f" stroke="#895dcd" stroke-width="2"/>
+        <text x="36" y="190" fill="#9c78d5" font-family="Sentient, serif" font-size="10" font-weight="700">ⓘ INFO
         </text>
-        <text x="96" y="190" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="8">variant="info"</text>
-        <text x="36" y="206" fill="#ffb27f" font-family="Inter, sans-serif" font-size="10">Heads-up — check the</text>
-        <text x="36" y="220" fill="#ffb27f" font-family="Inter, sans-serif" font-size="10">provider in Settings.</text>
-        <rect x="36" y="228" width="60" height="2" fill="#7a4a2a"/>
+        <text x="96" y="190" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="8">variant="info"</text>
+        <text x="36" y="206" fill="#fff0d9d1" font-family="Sentient, serif" font-size="10">Heads-up — check the</text>
+        <text x="36" y="220" fill="#fff0d9d1" font-family="Sentient, serif" font-size="10">provider in Settings.</text>
+        <rect x="36" y="228" width="60" height="2" fill="#895dcd"/>
     </g>
     <g>
-        <rect x="284" y="172" width="248" height="68" fill="#123020" stroke="#236b45" stroke-width="2"/>
-        <text x="296" y="190" fill="#3dd68c" font-family="Inter, sans-serif" font-size="10" font-weight="700">✓
+        <rect x="284" y="172" width="248" height="68" fill="#1a7a4a1f" stroke="#1a7a4a" stroke-width="2"/>
+        <text x="296" y="190" fill="#fff0d9" font-family="Sentient, serif" font-size="10" font-weight="700">✓
             SUCCESS
         </text>
-        <text x="374" y="190" fill="#3dd68c" font-family="JetBrains Mono, monospace" font-size="8" opacity="0.7">
+        <text x="374" y="190" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="8" opacity="0.7">
             variant="success"
         </text>
-        <text x="296" y="206" fill="#86efac" font-family="Inter, sans-serif" font-size="10">Render protocol is live.
+        <text x="296" y="206" fill="#fff0d9" font-family="Sentient, serif" font-size="10">Render protocol is live.
         </text>
-        <text x="296" y="220" fill="#86efac" font-family="Inter, sans-serif" font-size="10">Try a chart or diagram.
+        <text x="296" y="220" fill="#fff0d9" font-family="Sentient, serif" font-size="10">Try a chart or diagram.
         </text>
-        <rect x="296" y="228" width="60" height="2" fill="#236b45"/>
+        <rect x="296" y="228" width="60" height="2" fill="#1a7a4a"/>
     </g>
     <g>
-        <rect x="544" y="172" width="232" height="68" fill="#331c10" stroke="#7a4a2a" stroke-width="2"/>
-        <text x="556" y="190" fill="#ff8a4d" font-family="Inter, sans-serif" font-size="10" font-weight="700">⚠
+        <rect x="544" y="172" width="232" height="68" fill="#ffcf951f" stroke="#ffcf95" stroke-width="2"/>
+        <text x="556" y="190" fill="#fff0d9" font-family="Sentient, serif" font-size="10" font-weight="700">⚠
             WARNING
         </text>
-        <text x="634" y="190" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="8">variant="warning"
+        <text x="634" y="190" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="8">variant="warning"
         </text>
-        <text x="556" y="206" fill="#ffb27f" font-family="Inter, sans-serif" font-size="10">Usage near limit —</text>
-        <text x="556" y="220" fill="#ffb27f" font-family="Inter, sans-serif" font-size="10">open Context to prune.
+        <text x="556" y="206" fill="#fff0d9d1" font-family="Sentient, serif" font-size="10">Usage near limit —</text>
+        <text x="556" y="220" fill="#fff0d9d1" font-family="Sentient, serif" font-size="10">open Context to prune.
         </text>
-        <rect x="556" y="228" width="60" height="2" fill="#7a4a2a"/>
+        <rect x="556" y="228" width="60" height="2" fill="#ffcf95"/>
     </g>
 
     <!-- danger + code/terminal row -->
     <g>
-        <rect x="24" y="252" width="248" height="68" fill="#2e1016" stroke="#a62a38" stroke-width="2"/>
-        <text x="36" y="270" fill="#ff4757" font-family="Inter, sans-serif" font-size="10" font-weight="700">✕ DANGER
+        <rect x="24" y="252" width="248" height="68" fill="#c0392b1f" stroke="#c0392b" stroke-width="2"/>
+        <text x="36" y="270" fill="#fff0d9" font-family="Sentient, serif" font-size="10" font-weight="700">✕ DANGER
         </text>
-        <text x="112" y="270" fill="#ff7a93" font-family="JetBrains Mono, monospace" font-size="8">variant="danger"
+        <text x="112" y="270" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="8">variant="danger"
         </text>
-        <text x="36" y="286" fill="#ffb3bd" font-family="Inter, sans-serif" font-size="10">CORS blocked — try</text>
-        <text x="36" y="300" fill="#ffb3bd" font-family="Inter, sans-serif" font-size="10">another provider.</text>
-        <rect x="36" y="308" width="60" height="2" fill="#a62a38"/>
+        <text x="36" y="286" fill="#fff0d9" font-family="Sentient, serif" font-size="10">CORS blocked — try</text>
+        <text x="36" y="300" fill="#fff0d9" font-family="Sentient, serif" font-size="10">another provider.</text>
+        <rect x="36" y="308" width="60" height="2" fill="#c0392b"/>
     </g>
 
     <!-- Code widget mini -->
     <g>
-        <rect x="284" y="252" width="248" height="68" fill="#140d11" stroke="#462730" stroke-width="2"/>
-        <rect x="284" y="252" width="248" height="20" fill="#120b0f" stroke="#462730" stroke-width="1.5"/>
-        <text x="296" y="266" fill="#c79ba4" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">
+        <rect x="284" y="252" width="248" height="68" fill="#131729" stroke="#31466e" stroke-width="2"/>
+        <rect x="284" y="252" width="248" height="20" fill="#151a2e" stroke="#31466e" stroke-width="1.5"/>
+        <text x="296" y="266" fill="#fff0d9d1" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">
             CODE · demo.js
         </text>
-        <text x="520" y="266" text-anchor="end" fill="#5d3340" font-family="JetBrains Mono, monospace" font-size="7">
+        <text x="520" y="266" text-anchor="end" fill="#4b527a" font-family="JetBrains Mono, monospace" font-size="7">
             highlight.js + gutter
         </text>
         <g font-family="JetBrains Mono, monospace" font-size="8">
-            <text x="296" y="284" fill="#8a5c68">1</text>
-            <text x="310" y="284" fill="#ff7a93">const</text>
-            <text x="340" y="284" fill="#ecd7dc">greeting =</text>
-            <text x="402" y="284" fill="#3dd68c">"hello"</text>
-            <text x="432" y="284" fill="#ecd7dc">;</text>
-            <text x="296" y="298" fill="#8a5c68">2</text>
-            <text x="310" y="298" fill="#c79ba4">console</text>
-            <text x="346" y="298" fill="#ecd7dc">.log(greeting);</text>
-            <text x="296" y="312" fill="#8a5c68">3</text>
-            <text x="310" y="312" fill="#5d3340">// soft-wrap · copyable</text>
+            <text x="296" y="284" fill="#fff0d99e">1</text>
+            <text x="310" y="284" fill="#ffcf95">const</text>
+            <text x="340" y="284" fill="#fff0d9d1">greeting =</text>
+            <text x="402" y="284" fill="#1a7a4a">"hello"</text>
+            <text x="432" y="284" fill="#fff0d9d1">;</text>
+            <text x="296" y="298" fill="#fff0d99e">2</text>
+            <text x="310" y="298" fill="#fff0d9d1">console</text>
+            <text x="346" y="298" fill="#fff0d9d1">.log(greeting);</text>
+            <text x="296" y="312" fill="#fff0d99e">3</text>
+            <text x="310" y="312" fill="#fff0d99e">// soft-wrap · copyable</text>
         </g>
     </g>
 
     <!-- Terminal widget mini -->
     <g>
-        <rect x="544" y="252" width="232" height="68" fill="#140d11" stroke="#462730" stroke-width="2"/>
-        <rect x="544" y="252" width="232" height="20" fill="#120b0f" stroke="#462730" stroke-width="1.5"/>
-        <text x="556" y="266" fill="#c79ba4" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">
+        <rect x="544" y="252" width="232" height="68" fill="#131729" stroke="#31466e" stroke-width="2"/>
+        <rect x="544" y="252" width="232" height="20" fill="#151a2e" stroke="#31466e" stroke-width="1.5"/>
+        <text x="556" y="266" fill="#fff0d9d1" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">
             TERMINAL
         </text>
-        <text x="764" y="266" text-anchor="end" fill="#5d3340" font-family="JetBrains Mono, monospace" font-size="7">
+        <text x="764" y="266" text-anchor="end" fill="#4b527a" font-family="JetBrains Mono, monospace" font-size="7">
             user="$" · cursor
         </text>
         <g font-family="JetBrains Mono, monospace" font-size="8">
-            <text x="556" y="286" fill="#ff7a93">$</text>
-            <text x="566" y="286" fill="#fbeef1">npm run dev</text>
-            <text x="556" y="298" fill="#8a5c68">VITE ready in 1.6s</text>
-            <text x="556" y="310" fill="#3dd68c">✓ built</text>
-            <text x="600" y="310" fill="#8a5c68">in 1.6s</text>
-            <rect x="640" y="302" width="6" height="10" fill="#ef2d56" opacity="0.9"/>
+            <text x="556" y="286" fill="#ffcf95">$</text>
+            <text x="566" y="286" fill="#fff0d9">npm run dev</text>
+            <text x="556" y="298" fill="#fff0d99e">VITE ready in 1.6s</text>
+            <text x="556" y="310" fill="#fff0d9d1">✓ built</text>
+            <text x="600" y="310" fill="#fff0d99e">in 1.6s</text>
+            <rect x="640" y="302" width="6" height="10" fill="#895dcd" opacity="0.9"/>
         </g>
     </g>
 
     <!-- bottom row: mermaid + choice/action + divider -->
     <g>
-        <rect x="24" y="332" width="376" height="102" fill="#24151a" stroke="#462730" stroke-width="2"/>
-        <rect x="24" y="332" width="376" height="22" fill="#120b0f" stroke="#462730" stroke-width="1.5"/>
-        <text x="36" y="347" fill="#fbeef1" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700">
+        <rect x="24" y="332" width="376" height="102" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <rect x="24" y="332" width="376" height="22" fill="#151a2e" stroke="#31466e" stroke-width="1.5"/>
+        <text x="36" y="347" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="10" font-weight="700">
             Mermaid · lazy import()
         </text>
-        <text x="388" y="347" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="8">
+        <text x="388" y="347" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="8">
             queue · DOMPurify svg
         </text>
         <!-- mini flowchart -->
-        <rect x="36" y="360" width="70" height="22" fill="#2f1c22" stroke="#5d3340" stroke-width="1.2"/>
-        <text x="71" y="375" text-anchor="middle" fill="#ecd7dc" font-family="Inter, sans-serif" font-size="9">You
+        <rect x="36" y="360" width="70" height="22" fill="#202644" stroke="#4b527a" stroke-width="1.2"/>
+        <text x="71" y="375" text-anchor="middle" fill="#fff0d9d1" font-family="Sentient, serif" font-size="9">You
         </text>
-        <line x1="106" y1="371" x2="124" y2="371" stroke="#ef2d56" stroke-width="1.5"/>
-        <polygon points="124,368 124,374 130,371" fill="#ef2d56"/>
-        <rect x="130" y="360" width="70" height="22" fill="#2f1c22" stroke="#ef2d56" stroke-width="1.2"/>
-        <text x="165" y="375" text-anchor="middle" fill="#fbeef1" font-family="Inter, sans-serif" font-size="9">Parse
+        <line x1="106" y1="371" x2="124" y2="371" stroke="#895dcd" stroke-width="1.5"/>
+        <polygon points="124,368 124,374 130,371" fill="#895dcd"/>
+        <rect x="130" y="360" width="70" height="22" fill="#202644" stroke="#895dcd" stroke-width="1.2"/>
+        <text x="165" y="375" text-anchor="middle" fill="#fff0d9" font-family="Sentient, serif" font-size="9">Parse
         </text>
-        <line x1="200" y1="371" x2="218" y2="371" stroke="#ef2d56" stroke-width="1.5"/>
-        <polygon points="218,368 218,374 224,371" fill="#ef2d56"/>
-        <rect x="224" y="360" width="70" height="22" fill="#ef2d56" stroke="#ef2d56" stroke-width="1.2"/>
-        <text x="259" y="375" text-anchor="middle" fill="#160b0f" font-family="Inter, sans-serif" font-size="9"
+        <line x1="200" y1="371" x2="218" y2="371" stroke="#895dcd" stroke-width="1.5"/>
+        <polygon points="218,368 218,374 224,371" fill="#895dcd"/>
+        <rect x="224" y="360" width="70" height="22" fill="#895dcd" stroke="#895dcd" stroke-width="1.2"/>
+        <text x="259" y="375" text-anchor="middle" fill="#fff0d9" font-family="Sentient, serif" font-size="9"
               font-weight="700">Render
         </text>
-        <rect x="304" y="360" width="84" height="22" fill="#140d11" stroke="#462730" stroke-width="1.2"/>
-        <text x="346" y="375" text-anchor="middle" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="8">
+        <rect x="304" y="360" width="84" height="22" fill="#131729" stroke="#31466e" stroke-width="1.2"/>
+        <text x="346" y="375" text-anchor="middle" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="8">
             htmlLabels:false
         </text>
-        <text x="36" y="398" fill="#8a5c68" font-family="Inter, sans-serif" font-size="9">flowchart TD is preferred — LR
+        <text x="36" y="398" fill="#fff0d99e" font-family="Sentient, serif" font-size="9">flowchart TD is preferred — LR
             shrinks to fit chat width.
         </text>
-        <text x="36" y="412" fill="#5d3340" font-family="JetBrains Mono, monospace" font-size="8">mermaid writes SVG
+        <text x="36" y="412" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="8">mermaid writes SVG
             attrs → tokens read via getComputedStyle()
         </text>
     </g>
 
     <g>
-        <rect x="416" y="332" width="360" height="102" fill="#24151a" stroke="#462730" stroke-width="2"/>
-        <rect x="416" y="332" width="360" height="22" fill="#120b0f" stroke="#462730" stroke-width="1.5"/>
-        <text x="428" y="347" fill="#fbeef1" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700">
+        <rect x="416" y="332" width="360" height="102" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <rect x="416" y="332" width="360" height="22" fill="#151a2e" stroke="#31466e" stroke-width="1.5"/>
+        <text x="428" y="347" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="10" font-weight="700">
             Actions · Choice · Divider · Streaming
         </text>
-        <text x="764" y="347" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="8">
+        <text x="764" y="347" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="8">
             interactive
         </text>
         <!-- action buttons mock -->
-        <rect x="428" y="362" width="104" height="22" fill="#ef2d56" stroke="#ef2d56" stroke-width="1"/>
-        <text x="480" y="377" text-anchor="middle" fill="#160b0f" font-family="Inter, sans-serif" font-size="9"
+        <rect x="428" y="362" width="104" height="22" fill="#895dcd" stroke="#895dcd" stroke-width="1"/>
+        <text x="480" y="377" text-anchor="middle" fill="#fff0d9" font-family="Sentient, serif" font-size="9"
               font-weight="700">Ask Follow-up
         </text>
-        <rect x="540" y="362" width="84" height="22" fill="#2f1c22" stroke="#462730" stroke-width="1"/>
-        <text x="582" y="377" text-anchor="middle" fill="#c79ba4" font-family="Inter, sans-serif" font-size="9">Open
+        <rect x="540" y="362" width="84" height="22" fill="#202644" stroke="#31466e" stroke-width="1"/>
+        <text x="582" y="377" text-anchor="middle" fill="#fff0d9d1" font-family="Sentient, serif" font-size="9">Open
             Docs
         </text>
-        <rect x="632" y="362" width="80" height="22" fill="#140d11" stroke="#462730" stroke-width="1"/>
-        <text x="672" y="377" text-anchor="middle" fill="#c79ba4" font-family="Inter, sans-serif" font-size="9">Copy
+        <rect x="632" y="362" width="80" height="22" fill="#131729" stroke="#31466e" stroke-width="1"/>
+        <text x="672" y="377" text-anchor="middle" fill="#fff0d9d1" font-family="Sentient, serif" font-size="9">Copy
             Result
         </text>
         <!-- yesno/choice -->
-        <rect x="428" y="392" width="52" height="20" fill="#ef2d56" stroke="#ef2d56" stroke-width="1"/>
-        <text x="454" y="405" text-anchor="middle" fill="#160b0f" font-family="Inter, sans-serif" font-size="9"
+        <rect x="428" y="392" width="52" height="20" fill="#1a7a4a" stroke="#1a7a4a" stroke-width="1"/>
+        <text x="454" y="405" text-anchor="middle" fill="#fff0d9" font-family="Sentient, serif" font-size="9"
               font-weight="700">Yes
         </text>
-        <rect x="484" y="392" width="52" height="20" fill="#140d11" stroke="#462730" stroke-width="1"/>
-        <text x="510" y="405" text-anchor="middle" fill="#c79ba4" font-family="Inter, sans-serif" font-size="9">No
+        <rect x="484" y="392" width="52" height="20" fill="#131729" stroke="#31466e" stroke-width="1"/>
+        <text x="510" y="405" text-anchor="middle" fill="#fff0d9d1" font-family="Sentient, serif" font-size="9">No
         </text>
-        <text x="560" y="405" fill="#5d3340" font-family="Inter, sans-serif" font-size="9">·</text>
-        <rect x="572" y="392" width="62" height="20" fill="#2f1c22" stroke="#462730" stroke-width="1"/>
-        <text x="603" y="405" text-anchor="middle" fill="#c79ba4" font-family="Inter, sans-serif" font-size="8">
+        <text x="560" y="405" fill="#4b527a" font-family="Sentient, serif" font-size="9">·</text>
+        <rect x="572" y="392" width="62" height="20" fill="#202644" stroke="#31466e" stroke-width="1"/>
+        <text x="603" y="405" text-anchor="middle" fill="#fff0d9d1" font-family="Sentient, serif" font-size="8">
             Choice…
         </text>
-        <text x="646" y="405" fill="#5d3340" font-size="9">·</text>
-        <rect x="656" y="396" width="108" height="12" fill="none" stroke="#5d3340" stroke-width="1"
+        <text x="646" y="405" fill="#4b527a" font-size="9">·</text>
+        <rect x="656" y="396" width="108" height="12" fill="none" stroke="#4b527a" stroke-width="1"
               stroke-dasharray="4 3"/>
-        <text x="710" y="405" text-anchor="middle" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="7">
+        <text x="710" y="405" text-anchor="middle" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="7">
             divider
         </text>
         <!-- thinking dots -->
-        <rect x="428" y="418" width="96" height="10" fill="#140d11" stroke="#2e1b22" stroke-width="1"/>
-        <circle cx="436" cy="423" r="3" fill="#ef2d56"/>
-        <circle cx="446" cy="423" r="3" fill="#ff7a93"/>
-        <circle cx="456" cy="423" r="3" fill="#ef2d56"/>
-        <text x="466" y="426" fill="#8a5c68" font-family="Inter, sans-serif" font-size="7">thinking… · pending</text>
+        <rect x="428" y="418" width="96" height="10" fill="#131729" stroke="#27264d" stroke-width="1"/>
+        <circle cx="436" cy="423" r="3" fill="#895dcd"/>
+        <circle cx="446" cy="423" r="3" fill="#ffcf95"/>
+        <circle cx="456" cy="423" r="3" fill="#895dcd"/>
+        <text x="466" y="426" fill="#fff0d99e" font-family="Sentient, serif" font-size="7">thinking… · pending</text>
     </g>
 </svg>

@@ -94,7 +94,7 @@
 
   .select-trigger:hover,
   .select-trigger:focus-within {
-    border-color: var(--crimson);
+    border-color: var(--brand);
   }
 
   .select-value {
@@ -171,7 +171,7 @@
   }
 
   .select-option.active {
-    color: var(--crimson);
+    color: var(--brand);
     font-weight: 600;
   }
 

@@ -61,8 +61,8 @@
   }
 
   .chart-mode.on {
-    background: var(--crimson);
-    border-color: var(--crimson);
-    color: var(--crimson-fg);
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--brand-fg);
   }
 </style>

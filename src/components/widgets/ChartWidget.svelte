@@ -712,12 +712,12 @@
   }
 
   .chart-scroll::-webkit-scrollbar-thumb:hover {
-    background: var(--crimson);
-    border-color: var(--crimson-deep);
+    background: var(--brand);
+    border-color: var(--brand-deep);
   }
 
   .chart-scroll::-webkit-scrollbar-thumb:active {
-    background: var(--crimson-deep);
+    background: var(--brand-deep);
   }
 
   .chart-scroll::-webkit-scrollbar-corner {

@@ -2,186 +2,186 @@
      aria-labelledby="title desc">
     <title id="title">CI/CD Pipeline — Agent Widget Bridge</title>
     <desc id="desc">From git push through lint, test, and vite build to GitHub Pages deploy.</desc>
-    <rect width="800" height="450" fill="#170f13"/>
-    <rect width="800" height="4" fill="#ef2d56"/>
-    <text x="24" y="34" fill="#fbeef1" font-family="Space Grotesk, sans-serif" font-size="20" font-weight="700"
+    <rect width="800" height="450" fill="#1e233f"/>
+    <rect width="800" height="4" fill="#895dcd"/>
+    <text x="24" y="34" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="20" font-weight="700"
           letter-spacing="-0.02em">CI/CD Pipeline
     </text>
-    <text x="24" y="52" fill="#c79ba4" font-family="Inter, sans-serif" font-size="11.5" letter-spacing="0.04em">GIT PUSH
+    <text x="24" y="52" fill="#fff0d9d1" font-family="Sentient, serif" font-size="11.5" letter-spacing="0.04em">GIT PUSH
         → CHECK → BUILD → PAGES
     </text>
-    <text x="776" y="34" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="9.5">
+    <text x="776" y="34" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="9.5">
         pipeline.svg
     </text>
-    <text x="776" y="52" text-anchor="end" fill="#8a5c68" font-family="Inter, sans-serif" font-size="10">frontend-only ·
+    <text x="776" y="52" text-anchor="end" fill="#fff0d99e" font-family="Sentient, serif" font-size="10">frontend-only ·
         no servers
     </text>
 
     <!-- track line -->
-    <line x1="24" y1="145" x2="776" y2="145" stroke="#2e1b22" stroke-width="2"/>
+    <line x1="24" y1="145" x2="776" y2="145" stroke="#27264d" stroke-width="2"/>
 
     <!-- stages -->
-    <g font-family="Inter, sans-serif">
+    <g font-family="Sentient, serif">
         <!-- Commit -->
         <g>
-            <rect x="24" y="100" width="116" height="90" fill="#24151a" stroke="#462730" stroke-width="2"/>
-            <circle cx="82" cy="118" r="14" fill="#2f1c22" stroke="#5d3340" stroke-width="1.5"/>
-            <text x="82" y="123" text-anchor="middle" fill="#ff7a93" font-family="JetBrains Mono, monospace"
+            <rect x="24" y="100" width="116" height="90" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+            <circle cx="82" cy="118" r="14" fill="#202644" stroke="#4b527a" stroke-width="1.5"/>
+            <text x="82" y="123" text-anchor="middle" fill="#ffcf95" font-family="JetBrains Mono, monospace"
                   font-size="12" font-weight="700">↵
             </text>
-            <text x="82" y="152" text-anchor="middle" fill="#fbeef1" font-size="13" font-weight="700">Commit</text>
-            <text x="82" y="168" text-anchor="middle" fill="#8a5c68" font-family="JetBrains Mono, monospace"
+            <text x="82" y="152" text-anchor="middle" fill="#fff0d9" font-size="13" font-weight="700">Commit</text>
+            <text x="82" y="168" text-anchor="middle" fill="#fff0d99e" font-family="JetBrains Mono, monospace"
                   font-size="9">git push
             </text>
-            <text x="82" y="180" text-anchor="middle" fill="#5d3340" font-size="7">●</text>
+            <text x="82" y="180" text-anchor="middle" fill="#4b527a" font-size="7">●</text>
         </g>
         <!-- connector -->
-        <line x1="140" y1="145" x2="168" y2="145" stroke="#ef2d56" stroke-width="2"/>
-        <polygon points="168,141 168,149 176,145" fill="#ef2d56"/>
+        <line x1="140" y1="145" x2="168" y2="145" stroke="#895dcd" stroke-width="2"/>
+        <polygon points="168,141 168,149 176,145" fill="#895dcd"/>
 
         <!-- Lint -->
         <g>
-            <rect x="176" y="100" width="124" height="90" fill="#24151a" stroke="#ef2d56" stroke-width="2"/>
-            <rect x="176" y="100" width="124" height="22" fill="#120b0f" stroke="#462730" stroke-width="1.5"/>
-            <text x="238" y="115" text-anchor="middle" fill="#c79ba4" font-family="JetBrains Mono, monospace"
+            <rect x="176" y="100" width="124" height="90" fill="#151a2e" stroke="#895dcd" stroke-width="2"/>
+            <rect x="176" y="100" width="124" height="22" fill="#151a2e" stroke="#31466e" stroke-width="1.5"/>
+            <text x="238" y="115" text-anchor="middle" fill="#fff0d9d1" font-family="JetBrains Mono, monospace"
                   font-size="8" letter-spacing="0.06em">npm run check
             </text>
-            <text x="238" y="144" text-anchor="middle" fill="#fbeef1" font-size="13" font-weight="700">Lint</text>
-            <text x="238" y="160" text-anchor="middle" fill="#ff7a93" font-family="JetBrains Mono, monospace"
+            <text x="238" y="144" text-anchor="middle" fill="#fff0d9" font-size="13" font-weight="700">Lint</text>
+            <text x="238" y="160" text-anchor="middle" fill="#ffcf95" font-family="JetBrains Mono, monospace"
                   font-size="9">svelte-check
             </text>
-            <text x="238" y="172" text-anchor="middle" fill="#8a5c68" font-size="9">TS · a11y</text>
+            <text x="238" y="172" text-anchor="middle" fill="#fff0d99e" font-size="9">TS · a11y</text>
         </g>
-        <line x1="300" y1="145" x2="328" y2="145" stroke="#ef2d56" stroke-width="2"/>
-        <polygon points="328,141 328,149 336,145" fill="#ef2d56"/>
+        <line x1="300" y1="145" x2="328" y2="145" stroke="#895dcd" stroke-width="2"/>
+        <polygon points="328,141 328,149 336,145" fill="#895dcd"/>
 
         <!-- Test -->
         <g>
-            <rect x="336" y="100" width="124" height="90" fill="#24151a" stroke="#ef2d56" stroke-width="2"/>
-            <rect x="336" y="100" width="124" height="22" fill="#120b0f" stroke="#462730" stroke-width="1.5"/>
-            <text x="398" y="115" text-anchor="middle" fill="#c79ba4" font-family="JetBrains Mono, monospace"
+            <rect x="336" y="100" width="124" height="90" fill="#151a2e" stroke="#895dcd" stroke-width="2"/>
+            <rect x="336" y="100" width="124" height="22" fill="#151a2e" stroke="#31466e" stroke-width="1.5"/>
+            <text x="398" y="115" text-anchor="middle" fill="#fff0d9d1" font-family="JetBrains Mono, monospace"
                   font-size="8" letter-spacing="0.06em">npm run test
             </text>
-            <text x="398" y="144" text-anchor="middle" fill="#fbeef1" font-size="13" font-weight="700">Test</text>
-            <text x="398" y="160" text-anchor="middle" fill="#ff7a93" font-family="JetBrains Mono, monospace"
+            <text x="398" y="144" text-anchor="middle" fill="#fff0d9" font-size="13" font-weight="700">Test</text>
+            <text x="398" y="160" text-anchor="middle" fill="#ffcf95" font-family="JetBrains Mono, monospace"
                   font-size="9">node --test
             </text>
-            <text x="398" y="172" text-anchor="middle" fill="#8a5c68" font-size="9">offline · mocked</text>
+            <text x="398" y="172" text-anchor="middle" fill="#fff0d99e" font-size="9">offline · mocked</text>
         </g>
-        <line x1="460" y1="145" x2="488" y2="145" stroke="#ef2d56" stroke-width="2"/>
-        <polygon points="488,141 488,149 496,145" fill="#ef2d56"/>
+        <line x1="460" y1="145" x2="488" y2="145" stroke="#895dcd" stroke-width="2"/>
+        <polygon points="488,141 488,149 496,145" fill="#895dcd"/>
 
         <!-- Build -->
         <g>
-            <rect x="496" y="100" width="124" height="90" fill="#24151a" stroke="#ef2d56" stroke-width="2"/>
-            <rect x="496" y="100" width="124" height="22" fill="#120b0f" stroke="#462730" stroke-width="1.5"/>
-            <text x="558" y="115" text-anchor="middle" fill="#c79ba4" font-family="JetBrains Mono, monospace"
+            <rect x="496" y="100" width="124" height="90" fill="#151a2e" stroke="#895dcd" stroke-width="2"/>
+            <rect x="496" y="100" width="124" height="22" fill="#151a2e" stroke="#31466e" stroke-width="1.5"/>
+            <text x="558" y="115" text-anchor="middle" fill="#fff0d9d1" font-family="JetBrains Mono, monospace"
                   font-size="8" letter-spacing="0.06em">npm run build
             </text>
-            <text x="558" y="144" text-anchor="middle" fill="#fbeef1" font-size="13" font-weight="700">Build</text>
-            <text x="558" y="160" text-anchor="middle" fill="#ff7a93" font-family="JetBrains Mono, monospace"
+            <text x="558" y="144" text-anchor="middle" fill="#fff0d9" font-size="13" font-weight="700">Build</text>
+            <text x="558" y="160" text-anchor="middle" fill="#ffcf95" font-family="JetBrains Mono, monospace"
                   font-size="9">vite build
             </text>
-            <text x="558" y="172" text-anchor="middle" fill="#8a5c68" font-size="9">→ dist/</text>
+            <text x="558" y="172" text-anchor="middle" fill="#fff0d99e" font-size="9">→ dist/</text>
         </g>
-        <line x1="620" y1="145" x2="648" y2="145" stroke="#3dd68c" stroke-width="2"/>
-        <polygon points="648,141 648,149 656,145" fill="#3dd68c"/>
+        <line x1="620" y1="145" x2="648" y2="145" stroke="#1a7a4a" stroke-width="2"/>
+        <polygon points="648,141 648,149 656,145" fill="#1a7a4a"/>
 
         <!-- Deploy -->
         <g>
-            <rect x="656" y="100" width="120" height="90" fill="#123020" stroke="#3dd68c" stroke-width="2"/>
-            <rect x="656" y="100" width="120" height="22" fill="#3dd68c"/>
-            <text x="716" y="115" text-anchor="middle" fill="#123020" font-family="JetBrains Mono, monospace"
+            <rect x="656" y="100" width="120" height="90" fill="#1a7a4a1f" stroke="#1a7a4a" stroke-width="2"/>
+            <rect x="656" y="100" width="120" height="22" fill="#1a7a4a"/>
+            <text x="716" y="115" text-anchor="middle" fill="#fff0d9" font-family="JetBrains Mono, monospace"
                   font-size="8" font-weight="700" letter-spacing="0.06em">GITHUB PAGES
             </text>
-            <text x="716" y="144" text-anchor="middle" fill="#fbeef1" font-size="13" font-weight="700">Deploy</text>
-            <text x="716" y="160" text-anchor="middle" fill="#86efac" font-family="JetBrains Mono, monospace"
+            <text x="716" y="144" text-anchor="middle" fill="#fff0d9" font-size="13" font-weight="700">Deploy</text>
+            <text x="716" y="160" text-anchor="middle" fill="#fff0d9" font-family="JetBrains Mono, monospace"
                   font-size="9">✓ live
             </text>
-            <text x="716" y="172" text-anchor="middle" fill="#3dd68c" font-size="9">dist/ → Pages</text>
+            <text x="716" y="172" text-anchor="middle" fill="#fff0d9d1" font-size="9">dist/ → Pages</text>
         </g>
     </g>
 
     <!-- bottom row: preview + checks -->
     <g>
         <!-- npm run preview note -->
-        <rect x="24" y="214" width="376" height="84" fill="#24151a" stroke="#462730" stroke-width="2"/>
-        <rect x="24" y="214" width="376" height="24" fill="#120b0f" stroke="#462730" stroke-width="2"/>
-        <text x="36" y="230" fill="#fbeef1" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700"
+        <rect x="24" y="214" width="376" height="84" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <rect x="24" y="214" width="376" height="24" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <text x="36" y="230" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="10" font-weight="700"
               letter-spacing="0.04em">LOCAL PREVIEW
         </text>
-        <text x="388" y="230" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="9">npm
+        <text x="388" y="230" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="9">npm
             run preview
         </text>
         <g font-family="JetBrains Mono, monospace" font-size="9.5">
-            <text x="36" y="252" fill="#8a5c68">$</text>
-            <text x="48" y="252" fill="#fbeef1">npm run dev</text>
-            <text x="160" y="252" fill="#8a5c68">→ vite @ 5173 (auto port)</text>
-            <text x="36" y="270" fill="#8a5c68">$</text>
-            <text x="48" y="270" fill="#fbeef1">npm run preview</text>
-            <text x="160" y="270" fill="#8a5c68">→ serves dist/</text>
-            <text x="36" y="288" fill="#ff7a93">mermaid</text>
-            <text x="96" y="288" fill="#8a5c68">is lazy import() — not in main bundle</text>
+            <text x="36" y="252" fill="#fff0d99e">$</text>
+            <text x="48" y="252" fill="#fff0d9">npm run dev</text>
+            <text x="160" y="252" fill="#fff0d99e">→ vite @ 5173 (auto port)</text>
+            <text x="36" y="270" fill="#fff0d99e">$</text>
+            <text x="48" y="270" fill="#fff0d9">npm run preview</text>
+            <text x="160" y="270" fill="#fff0d99e">→ serves dist/</text>
+            <text x="36" y="288" fill="#ffcf95">mermaid</text>
+            <text x="96" y="288" fill="#fff0d99e">is lazy import() — not in main bundle</text>
         </g>
 
-        <rect x="416" y="214" width="360" height="84" fill="#24151a" stroke="#462730" stroke-width="2"/>
-        <rect x="416" y="214" width="360" height="24" fill="#120b0f" stroke="#462730" stroke-width="2"/>
-        <text x="428" y="230" fill="#fbeef1" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700"
+        <rect x="416" y="214" width="360" height="84" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <rect x="416" y="214" width="360" height="24" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <text x="428" y="230" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="10" font-weight="700"
               letter-spacing="0.04em">COMMANDS
         </text>
-        <text x="764" y="230" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="9">no
+        <text x="764" y="230" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="9">no
             eslint / no prettier
         </text>
         <g font-family="JetBrains Mono, monospace" font-size="9">
-            <text x="428" y="252" fill="#3dd68c">✓</text>
-            <text x="442" y="252" fill="#ecd7dc">svelte-check</text>
-            <text x="560" y="252" fill="#8a5c68">only static check</text>
-            <text x="428" y="270" fill="#3dd68c">✓</text>
-            <text x="442" y="270" fill="#ecd7dc">node --test</text>
-            <text x="560" y="270" fill="#8a5c68">offline mocked</text>
-            <text x="428" y="288" fill="#8a5c68">○</text>
-            <text x="442" y="288" fill="#ecd7dc">LIVE=1 node --test</text>
-            <text x="560" y="288" fill="#8a5c68">hits real providers</text>
+            <text x="428" y="252" fill="#fff0d9d1">✓</text>
+            <text x="442" y="252" fill="#fff0d9d1">svelte-check</text>
+            <text x="560" y="252" fill="#fff0d99e">only static check</text>
+            <text x="428" y="270" fill="#fff0d9d1">✓</text>
+            <text x="442" y="270" fill="#fff0d9d1">node --test</text>
+            <text x="560" y="270" fill="#fff0d99e">offline mocked</text>
+            <text x="428" y="288" fill="#fff0d99e">○</text>
+            <text x="442" y="288" fill="#fff0d9d1">LIVE=1 node --test</text>
+            <text x="560" y="288" fill="#fff0d99e">hits real providers</text>
         </g>
     </g>
 
     <!-- status -->
     <g>
-        <rect x="24" y="316" width="752" height="110" fill="#24151a" stroke="#462730" stroke-width="2"/>
-        <rect x="24" y="316" width="752" height="24" fill="#120b0f" stroke="#462730" stroke-width="2"/>
-        <text x="36" y="332" fill="#fbeef1" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700"
+        <rect x="24" y="316" width="752" height="110" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <rect x="24" y="316" width="752" height="24" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <text x="36" y="332" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="10" font-weight="700"
               letter-spacing="0.04em">PIPELINE STATUS
         </text>
-        <text x="764" y="332" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="9">
+        <text x="764" y="332" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="9">
             flat · 2px hairlines · squared
         </text>
 
         <!-- legend dots -->
-        <g font-family="Inter, sans-serif" font-size="11">
-            <rect x="36" y="352" width="220" height="36" fill="#123020" stroke="#236b45" stroke-width="1.5"/>
-            <circle cx="52" cy="370" r="5" fill="#3dd68c"/>
-            <text x="64" y="374" fill="#86efac" font-weight="600">Passed</text>
-            <text x="240" y="374" text-anchor="end" fill="#3dd68c" font-family="JetBrains Mono, monospace"
+        <g font-family="Sentient, serif" font-size="11">
+            <rect x="36" y="352" width="220" height="36" fill="#1a7a4a1f" stroke="#1a7a4a" stroke-width="1.5"/>
+            <circle cx="52" cy="370" r="5" fill="#1a7a4a"/>
+            <text x="64" y="374" fill="#fff0d9" font-weight="600">Passed</text>
+            <text x="240" y="374" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace"
                   font-size="9">dist/ ready
             </text>
 
-            <rect x="272" y="352" width="220" height="36" fill="#2a1219" stroke="#7a4a2a" stroke-width="1.5"
+            <rect x="272" y="352" width="220" height="36" fill="#ffcf951f" stroke="#ffcf95" stroke-width="1.5"
                   stroke-dasharray="5 4"/>
-            <circle cx="288" cy="370" r="5" fill="none" stroke="#ff8a4d" stroke-width="1.5"/>
-            <circle cx="288" cy="370" r="2" fill="#ff8a4d"/>
-            <text x="300" y="374" fill="#ffb27f" font-weight="600">Running</text>
-            <text x="476" y="374" text-anchor="end" fill="#ff8a4d" font-family="JetBrains Mono, monospace"
+            <circle cx="288" cy="370" r="5" fill="none" stroke="#ffd49f" stroke-width="1.5"/>
+            <circle cx="288" cy="370" r="2" fill="#ffd49f"/>
+            <text x="300" y="374" fill="#ffd49f" font-weight="600">Running</text>
+            <text x="476" y="374" text-anchor="end" fill="#ffd49f" font-family="JetBrains Mono, monospace"
                   font-size="9">streaming
             </text>
 
-            <rect x="508" y="352" width="220" height="36" fill="#140d11" stroke="#462730" stroke-width="1.5"/>
-            <circle cx="524" cy="370" r="5" fill="none" stroke="#8a5c68" stroke-width="1.5"/>
-            <text x="536" y="374" fill="#c79ba4" font-weight="600">Queued</text>
-            <text x="712" y="374" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace"
+            <rect x="508" y="352" width="220" height="36" fill="#131729" stroke="#31466e" stroke-width="1.5"/>
+            <circle cx="524" cy="370" r="5" fill="none" stroke="#fff0d99e" stroke-width="1.5"/>
+            <text x="536" y="374" fill="#fff0d9d1" font-weight="600">Queued</text>
+            <text x="712" y="374" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace"
                   font-size="9">awaiting push
             </text>
         </g>
-        <text x="36" y="408" fill="#8a5c68" font-family="Inter, sans-serif" font-size="9">Tip: <tspan fill="#c79ba4">
+        <text x="36" y="408" fill="#fff0d99e" font-family="Sentient, serif" font-size="9">Tip: <tspan fill="#fff0d9d1">
             vite build
         </tspan> warns about large chunks (mermaid >500 kB) — expected. Main bundle stays small.
         </text>

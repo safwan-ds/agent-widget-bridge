@@ -87,7 +87,7 @@
   }
 
   .cp-model {
-    color: var(--coral);
+    color: var(--peach);
     font-family: var(--font-mono), monospace;
     font-size: 0.7rem;
     overflow: hidden;

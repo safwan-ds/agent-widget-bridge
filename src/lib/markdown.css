@@ -1,65 +1,67 @@
 /*
-  Agent Widget Bridge — Flat Red theme
+  Agent Widget Bridge — Portfolio theme
   Global design tokens + shared markdown rendering styles.
+  Palette mirrors the portfolio site: void #333d6d, purple #723ec3,
+  peach #ffcf95, cream #fff0d9 — every token below is a derivative.
   Components reference these CSS custom properties.
   hljs-* selectors are injected at runtime by highlight.js and cannot be
   statically detected — suppression is intentional.
 */
 :root {
-  --bg: #170f13; /* app base: red-black charcoal */
-  --bg-2: #120b0f; /* deeper inset */
-  --panel: #24151a; /* surfaces: header, bubble, modal */
-  --panel-2: #2f1c22; /* raised: chips, cards */
-  --panel-3: #3a232b; /* highlighted: user bubble, hover */
-  --well: #140d11; /* code / chart wells */
-  --line: #462730; /* hairline borders */
-  --line-2: #2e1b22; /* deep borders */
-  --line-3: #5d3340; /* strong borders */
-  --crimson: #ef2d56; /* brand raspberry */
-  --crimson-deep: #d11f43; /* pressed */
-  --coral: #ff7a93; /* accent text on dark: links, highlights */
-  --ink: #fbeef1; /* brightest text */
-  --ink-2: #ecd7dc; /* body text */
-  --ink-3: #c79ba4; /* secondary */
-  --ink-4: #8a5c68; /* faint / placeholder */
-  --ok: #3dd68c; /* success / connected */
-  --warn: #ff8a4d; /* vermilion warning */
-  --danger: #ff4757; /* alarm red */
-  --crimson-fg: #160b0f;
+  --bg: #1e233f; /* void — app base */
+  --bg-2: #151a2e; /* deeper inset / card */
+  --panel: #151a2e; /* surfaces: header, bubble, modal */
+  --panel-2: #202644; /* raised: chips, cards */
+  --panel-3: #2e3147; /* highlighted: user bubble, hover */
+  --well: #131729; /* code / chart wells */
+  --line: #31466e; /* hairline borders */
+  --line-2: #27264d; /* deep borders */
+  --line-3: #4b527a; /* strong borders */
+  --brand: #895dcd; /* brand accent — lightened purple */
+  --brand-deep: #723ec3; /* pressed */
+  --peach: #ffcf95; /* peach: links, highlights, hover rewards */
+  --ink: #fff0d9; /* brightest text — cream */
+  --ink-2: #fff0d9d1; /* body text */
+  --ink-3: #fff0d99e; /* secondary */
+  --ink-4: #fff0d961; /* faint / placeholder */
+  --ok: #1a7a4a; /* success / connected */
+  --warn: #ffd49f; /* peach-text warning */
+  --danger: #c0392b; /* error */
+  --brand-fg: #fff0d9; /* cream text on accent fills */
   --hairline: 2px; /* flat hairline width — 2px per spec */
   --brand-bar: 4px; /* top brand bar */
-  --overlay-bg: #0b06089e;
-  --alert-info-bg: #2a1219;
-  --alert-info-border: #7a4a2a;
-  --alert-success-bg: #123020;
-  --alert-success-border: #236b45;
-  --alert-warn-bg: #331c10;
-  --alert-warn-border: #7a4a2a;
-  --alert-danger-bg: #2e1016;
-  --alert-danger-border: #a62a38;
-  --ok-bg: #123020;
-  --ok-text: #86efac;
-  --danger-bg: #2e1016;
-  --danger-text: #ffb3bd;
-  --danger-text-alt: #ffaeb8;
-  --warn-text: #ffb27f;
-  --warn-note-bg: #331c10;
-  --warn-note-border: #7a4a2a;
-  --demo-toggle-bg: #1a1a1a0a;
-  --test-ok-bg: #123020;
-  --test-ok-text: #86efac;
-  --test-ok-border: #236b45;
-  --test-bad-bg: #2e1016;
-  --test-bad-text: #ffb3bd;
-  --test-bad-border: #a62a38;
-  --font-display: 'Space Grotesk', 'Inter', sans-serif;
-  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --overlay-bg: #04060999;
+  --alert-info-bg: #895dcd1f;
+  --alert-info-border: #895dcd;
+  --alert-success-bg: #1a7a4a26;
+  --alert-success-border: #1a7a4a;
+  --alert-warn-bg: #ffcf951f;
+  --alert-warn-border: #ffcf95;
+  --alert-danger-bg: #c0392b26;
+  --alert-danger-border: #c0392b;
+  --ok-bg: #1a7a4a;
+  --ok-text: #fff0d9;
+  --danger-bg: #c0392b;
+  --danger-text: #fff0d9;
+  --danger-text-alt: #fff1dc;
+  --warn-text: #ffd49f;
+  --warn-note-bg: #ffcf951f;
+  --warn-note-border: #ffcf95;
+  --demo-toggle-bg: #fff0d90f;
+  --test-ok-bg: #1a7a4a26;
+  --test-ok-text: #fff0d9;
+  --test-ok-border: #1a7a4a;
+  --test-bad-bg: #c0392b26;
+  --test-bad-text: #fff0d9;
+  --test-bad-border: #c0392b;
+  --font-display: 'Rajdhani', system-ui, sans-serif;
+  --font-body: 'Sentient', Georgia, serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
 }
 
 /* ---- raw RP view ---- */
 .rp-tag {
-  color: var(--crimson);
+  color: var(--brand);
   font-weight: 600;
 }
 
@@ -128,7 +130,7 @@
   border: 1px solid var(--line-3);
   padding: 0.1rem 0.3rem;
   font-size: 0.82rem;
-  color: var(--coral);
+  color: var(--peach);
   font-family: var(--font-mono), monospace;
 }
 
@@ -150,7 +152,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ---- syntax highlighting (highlight.js) — Flat Red tokens ---- */
+/* ---- syntax highlighting (highlight.js) — portfolio palette tokens ---- */
 .hljs {
   color: var(--ink-2);
   background: transparent;
@@ -162,7 +164,7 @@
 .hljs-section,
 .hljs-link,
 .hljs-doctag {
-  color: var(--crimson);
+  color: var(--brand);
 }
 
 .hljs-string,
@@ -200,7 +202,7 @@
 .hljs-selector-id,
 .hljs-selector-class,
 .hljs-name {
-  color: var(--coral);
+  color: var(--peach);
 }
 
 .hljs-tag,
@@ -272,7 +274,7 @@
 }
 
 .markdown-body a {
-  color: var(--coral);
+  color: var(--peach);
   text-decoration: none;
 }
 
@@ -281,7 +283,7 @@
 }
 
 .markdown-body blockquote {
-  border-left: 3px solid var(--crimson);
+  border-left: 3px solid var(--brand);
   padding-left: 0.75rem;
   margin: 0.6rem 0;
   color: var(--ink-3);
@@ -365,7 +367,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 1px solid var(--crimson);
+  outline: 1px solid var(--brand);
   outline-offset: 2px;
 }
 

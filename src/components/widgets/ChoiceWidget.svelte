@@ -129,9 +129,9 @@
   }
 
   .option-btn:hover {
-    border-color: var(--crimson);
-    background: color-mix(in srgb, var(--crimson) 12%, transparent);
-    color: var(--coral);
+    border-color: var(--brand);
+    background: color-mix(in srgb, var(--brand) 12%, transparent);
+    color: var(--peach);
   }
 
   .option-key {
@@ -151,8 +151,8 @@
   }
 
   .option-btn:hover .option-key {
-    border-color: var(--crimson);
-    color: var(--coral);
+    border-color: var(--brand);
+    color: var(--peach);
   }
 
   .choice-empty {

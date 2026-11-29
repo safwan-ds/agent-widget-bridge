@@ -139,19 +139,19 @@
   }
 
   .action-btn:hover {
-    border-color: var(--crimson);
-    background: color-mix(in srgb, var(--crimson) 12%, transparent);
-    color: var(--coral);
+    border-color: var(--brand);
+    background: color-mix(in srgb, var(--brand) 12%, transparent);
+    color: var(--peach);
   }
 
   .action-btn.copy {
-    border-color: var(--crimson);
-    background: color-mix(in srgb, var(--crimson) 12%, transparent);
-    color: var(--coral);
+    border-color: var(--brand);
+    background: color-mix(in srgb, var(--brand) 12%, transparent);
+    color: var(--peach);
   }
 
   .action-btn.copy:hover {
-    background: color-mix(in srgb, var(--crimson) 22%, transparent);
+    background: color-mix(in srgb, var(--brand) 22%, transparent);
   }
 
   .action-btn.prompt {

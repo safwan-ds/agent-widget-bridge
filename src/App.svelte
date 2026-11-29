@@ -325,7 +325,7 @@
     height: 100vh;
     height: 100dvh;
     padding-top: env(safe-area-inset-top, 0px);
-    border-top: var(--brand-bar, 4px) solid var(--crimson);
+    border-top: var(--brand-bar, 4px) solid var(--brand);
   }
 
   .demo-banner {

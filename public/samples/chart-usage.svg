@@ -1,88 +1,118 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img"
      aria-labelledby="title desc">
     <title id="title">Monthly Token Usage — Agent Widget Bridge</title>
-    <desc id="desc">Bar chart of monthly token usage across widget types; flat red palette.</desc>
-    <rect width="800" height="450" fill="#170f13"/>
-    <rect width="800" height="4" fill="#ef2d56"/>
-    <text x="24" y="34" fill="#fbeef1" font-family="Space Grotesk, sans-serif" font-size="20" font-weight="700"
+    <desc id="desc">Stacked bar chart of monthly token usage by widget category; portfolio palette.</desc>
+    <rect width="800" height="450" fill="#1e233f"/>
+    <rect width="800" height="4" fill="#895dcd"/>
+    <text x="24" y="34" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="20" font-weight="700"
           letter-spacing="-0.02em">Monthly token usage
     </text>
-    <text x="24" y="52" fill="#c79ba4" font-family="Inter, sans-serif" font-size="11.5">Widget renders · <tspan
-            fill="#ff7a93" font-weight="600">Agent Widget Bridge
+    <text x="24" y="52" fill="#fff0d9d1" font-family="Sentient, serif" font-size="11.5">Widget renders · <tspan
+            fill="#ffcf95" font-weight="600">Agent Widget Bridge
     </tspan> · charts are interactive (hover to inspect)
     </text>
-    <text x="776" y="34" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="9.5">
+    <text x="776" y="34" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="9.5">
         chart-usage.svg
     </text>
-    <text x="776" y="52" text-anchor="end" fill="#8a5c68" font-family="Inter, sans-serif" font-size="10">bar · line ·
+    <text x="776" y="52" text-anchor="end" fill="#fff0d99e" font-family="Sentient, serif" font-size="10">bar · line ·
         donut · CSV/JSON
     </text>
 
     <!-- chart well -->
-    <rect x="24" y="72" width="752" height="322" fill="#24151a" stroke="#462730" stroke-width="2"/>
+    <rect x="24" y="72" width="752" height="322" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
     <!-- inner plot area -->
-    <rect x="56" y="96" width="688" height="238" fill="#140d11" stroke="#2e1b22" stroke-width="1.5"/>
+    <rect x="56" y="96" width="688" height="238" fill="#131729" stroke="#27264d" stroke-width="1.5"/>
 
-    <!-- grid lines -->
-    <g stroke="#2e1b22" stroke-width="1">
+    <!-- grid lines: 0–25k, 5k steps -->
+    <g stroke="#27264d" stroke-width="1">
+        <line x1="56" y1="96" x2="744" y2="96"/>
         <line x1="56" y1="144" x2="744" y2="144"/>
-        <line x1="56" y1="190" x2="744" y2="190"/>
-        <line x1="56" y1="238" x2="744" y2="238"/>
+        <line x1="56" y1="191" x2="744" y2="191"/>
+        <line x1="56" y1="239" x2="744" y2="239"/>
         <line x1="56" y1="286" x2="744" y2="286"/>
     </g>
     <!-- y labels -->
-    <g font-family="JetBrains Mono, monospace" font-size="9" fill="#8a5c68">
+    <g font-family="JetBrains Mono, monospace" font-size="9" fill="#fff0d99e">
+        <text x="48" y="100" text-anchor="end">25k</text>
         <text x="48" y="148" text-anchor="end">20k</text>
-        <text x="48" y="194" text-anchor="end">15k</text>
-        <text x="48" y="242" text-anchor="end">10k</text>
+        <text x="48" y="195" text-anchor="end">15k</text>
+        <text x="48" y="243" text-anchor="end">10k</text>
         <text x="48" y="290" text-anchor="end">5k</text>
-        <text x="48" y="332" text-anchor="end">0</text>
+        <text x="48" y="338" text-anchor="end">0</text>
     </g>
 
-    <!-- bars - flat, squared, no radius, 2px border feel via stroke -->
-    <!-- scale: 22k max → 168px height for max, y=334 base, top=166 -->
+    <!-- stacked bars: 238px = 25k, base y=334
+         widget text 55% · chart/mermaid 30% · actions 15% (Aug 18%) -->
     <g>
-        <!-- Jan 6.2k → 47px -->
-        <rect x="86" y="287" width="52" height="47" fill="#2f1c22" stroke="#5d3340" stroke-width="1.5"/>
-        <rect x="86" y="299" width="52" height="35" fill="#ef2d56"/>
-        <!-- Feb 7.8k → 60px -->
-        <rect x="168" y="274" width="52" height="60" fill="#2f1c22" stroke="#5d3340" stroke-width="1.5"/>
-        <rect x="168" y="288" width="52" height="46" fill="#ef2d56"/>
-        <!-- Mar 9.1k → 70px -->
-        <rect x="250" y="264" width="52" height="70" fill="#2f1c22" stroke="#5d3340" stroke-width="1.5"/>
-        <rect x="250" y="278" width="52" height="56" fill="#ef2d56"/>
-        <!-- Apr 12.4k → 95px -->
-        <rect x="332" y="239" width="52" height="95" fill="#120b0f" stroke="#462730" stroke-width="1.5"/>
-        <rect x="332" y="239" width="52" height="72" fill="#ff7a93"/>
-        <!-- May 15.8k → 121px -->
-        <rect x="414" y="213" width="52" height="121" fill="#120b0f" stroke="#462730" stroke-width="1.5"/>
-        <rect x="414" y="213" width="52" height="98" fill="#ff7a93"/>
-        <!-- Jun 18.3k → 140px -->
-        <rect x="496" y="194" width="52" height="140" fill="#120b0f" stroke="#462730" stroke-width="1.5"/>
-        <rect x="496" y="194" width="52" height="116" fill="#ff7a93"/>
-        <!-- Jul 13.9k → 106px -->
-        <rect x="578" y="228" width="52" height="106" fill="#2f1c22" stroke="#5d3340" stroke-width="1.5"/>
-        <rect x="578" y="244" width="52" height="90" fill="#ef2d56"/>
-        <!-- Aug 21.5k → 164px -->
-        <rect x="660" y="170" width="52" height="164" fill="#2a1219" stroke="#7a4a2a" stroke-width="1.5"/>
-        <rect x="660" y="170" width="52" height="140" fill="#ff8a4d"/>
-    </g>
+        <!-- Jan 6.2k · 59px -->
+        <rect x="86" y="302" width="52" height="32" fill="#895dcd"/>
+        <rect x="86" y="284" width="52" height="18" fill="#9c78d5"/>
+        <rect x="86" y="275" width="52" height="9" fill="#ffcf95"/>
+        <rect x="86" y="275" width="52" height="59" fill="none" stroke="#4b527a" stroke-width="1.5"/>
+        <text x="112" y="269" fill="#fff0d9" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700"
+              text-anchor="middle">6.2k</text>
 
-    <!-- value labels above bars -->
-    <g font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" text-anchor="middle">
-        <text x="112" y="280" fill="#ff7a93">6.2k</text>
-        <text x="194" y="267" fill="#ff7a93">7.8k</text>
-        <text x="276" y="257" fill="#ff7a93">9.1k</text>
-        <text x="358" y="232" fill="#fbeef1">12.4k</text>
-        <text x="440" y="206" fill="#fbeef1">15.8k</text>
-        <text x="522" y="187" fill="#fbeef1">18.3k</text>
-        <text x="604" y="221" fill="#ff7a93">13.9k</text>
-        <text x="686" y="163" fill="#ffb27f">21.5k</text>
+        <!-- Feb 7.8k · 74px -->
+        <rect x="168" y="293" width="52" height="41" fill="#895dcd"/>
+        <rect x="168" y="271" width="52" height="22" fill="#9c78d5"/>
+        <rect x="168" y="260" width="52" height="11" fill="#ffcf95"/>
+        <rect x="168" y="260" width="52" height="74" fill="none" stroke="#4b527a" stroke-width="1.5"/>
+        <text x="194" y="254" fill="#fff0d9" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700"
+              text-anchor="middle">7.8k</text>
+
+        <!-- Mar 9.1k · 87px -->
+        <rect x="250" y="286" width="52" height="48" fill="#895dcd"/>
+        <rect x="250" y="260" width="52" height="26" fill="#9c78d5"/>
+        <rect x="250" y="247" width="52" height="13" fill="#ffcf95"/>
+        <rect x="250" y="247" width="52" height="87" fill="none" stroke="#4b527a" stroke-width="1.5"/>
+        <text x="276" y="241" fill="#fff0d9" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700"
+              text-anchor="middle">9.1k</text>
+
+        <!-- Apr 12.4k · 118px -->
+        <rect x="332" y="269" width="52" height="65" fill="#895dcd"/>
+        <rect x="332" y="234" width="52" height="35" fill="#9c78d5"/>
+        <rect x="332" y="216" width="52" height="18" fill="#ffcf95"/>
+        <rect x="332" y="216" width="52" height="118" fill="none" stroke="#4b527a" stroke-width="1.5"/>
+        <text x="358" y="210" fill="#fff0d9" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700"
+              text-anchor="middle">12.4k</text>
+
+        <!-- May 15.8k · 150px -->
+        <rect x="414" y="252" width="52" height="82" fill="#895dcd"/>
+        <rect x="414" y="207" width="52" height="45" fill="#9c78d5"/>
+        <rect x="414" y="184" width="52" height="23" fill="#ffcf95"/>
+        <rect x="414" y="184" width="52" height="150" fill="none" stroke="#4b527a" stroke-width="1.5"/>
+        <text x="440" y="178" fill="#fff0d9" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700"
+              text-anchor="middle">15.8k</text>
+
+        <!-- Jun 18.3k · 174px -->
+        <rect x="496" y="238" width="52" height="96" fill="#895dcd"/>
+        <rect x="496" y="186" width="52" height="52" fill="#9c78d5"/>
+        <rect x="496" y="160" width="52" height="26" fill="#ffcf95"/>
+        <rect x="496" y="160" width="52" height="174" fill="none" stroke="#4b527a" stroke-width="1.5"/>
+        <text x="522" y="154" fill="#fff0d9" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700"
+              text-anchor="middle">18.3k</text>
+
+        <!-- Jul 13.9k · 132px -->
+        <rect x="578" y="261" width="52" height="73" fill="#895dcd"/>
+        <rect x="578" y="221" width="52" height="40" fill="#9c78d5"/>
+        <rect x="578" y="202" width="52" height="19" fill="#ffcf95"/>
+        <rect x="578" y="202" width="52" height="132" fill="none" stroke="#4b527a" stroke-width="1.5"/>
+        <text x="604" y="196" fill="#fff0d9" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700"
+              text-anchor="middle">13.9k</text>
+
+        <!-- Aug 21.5k · 205px -->
+        <rect x="660" y="227" width="52" height="107" fill="#895dcd"/>
+        <rect x="660" y="165" width="52" height="62" fill="#9c78d5"/>
+        <rect x="660" y="129" width="52" height="36" fill="#ffcf95"/>
+        <rect x="660" y="129" width="52" height="205" fill="none" stroke="#4b527a" stroke-width="1.5"/>
+        <text x="686" y="123" fill="#fff0d9" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700"
+              text-anchor="middle">21.5k</text>
+
     </g>
 
     <!-- bottom axis -->
-    <line x1="56" y1="334" x2="744" y2="334" stroke="#462730" stroke-width="2"/>
-    <g font-family="Inter, sans-serif" font-size="11" fill="#c79ba4" text-anchor="middle" font-weight="600">
+    <line x1="56" y1="334" x2="744" y2="334" stroke="#31466e" stroke-width="2"/>
+    <g font-family="Sentient, serif" font-size="11" fill="#fff0d9d1" text-anchor="middle" font-weight="600">
         <text x="112" y="352">Jan</text>
         <text x="194" y="352">Feb</text>
         <text x="276" y="352">Mar</text>
@@ -92,33 +122,23 @@
         <text x="604" y="352">Jul</text>
         <text x="686" y="352">Aug</text>
     </g>
-    <g font-family="JetBrains Mono, monospace" font-size="8" fill="#8a5c68" text-anchor="middle">
-        <text x="112" y="364">6.2k</text>
-        <text x="194" y="364">7.8k</text>
-        <text x="276" y="364">9.1k</text>
-        <text x="358" y="364">12.4k</text>
-        <text x="440" y="364">15.8k</text>
-        <text x="522" y="364">18.3k</text>
-        <text x="604" y="364">13.9k</text>
-        <text x="686" y="364">21.5k</text>
-    </g>
 
-    <!-- legend + caption -->
+    <!-- legend -->
     <g>
-        <rect x="56" y="376" width="14" height="14" fill="#ef2d56" stroke="#462730" stroke-width="1"/>
-        <text x="76" y="387" fill="#c79ba4" font-family="Inter, sans-serif" font-size="11">Widget text / markdown</text>
-        <rect x="234" y="376" width="14" height="14" fill="#ff7a93" stroke="#462730" stroke-width="1"/>
-        <text x="254" y="387" fill="#c79ba4" font-family="Inter, sans-serif" font-size="11">Chart &amp; mermaid
+        <rect x="56" y="376" width="14" height="14" fill="#895dcd" stroke="#31466e" stroke-width="1"/>
+        <text x="76" y="387" fill="#fff0d9d1" font-family="Sentient, serif" font-size="11">Widget text / markdown</text>
+        <rect x="234" y="376" width="14" height="14" fill="#9c78d5" stroke="#31466e" stroke-width="1"/>
+        <text x="254" y="387" fill="#fff0d9d1" font-family="Sentient, serif" font-size="11">Chart &amp; mermaid
             renders
         </text>
-        <rect x="430" y="376" width="14" height="14" fill="#ff8a4d" stroke="#7a4a2a" stroke-width="1"/>
-        <text x="450" y="387" fill="#c79ba4" font-family="Inter, sans-serif" font-size="11">Actions (peak Aug)</text>
+        <rect x="430" y="376" width="14" height="14" fill="#ffcf95" stroke="#31466e" stroke-width="1"/>
+        <text x="450" y="387" fill="#fff0d9d1" font-family="Sentient, serif" font-size="11">Actions (peak Aug)</text>
     </g>
 
     <!-- footer caption -->
-    <text x="400" y="420" text-anchor="middle" fill="#8a5c68" font-family="Inter, sans-serif" font-size="9.5">Chart
-        widget accepts <tspan fill="#c79ba4" font-family="JetBrains Mono, monospace">chartType="bar|line|donut"</tspan>  ·
-        data as CSV lines or <tspan fill="#c79ba4" font-family="JetBrains Mono, monospace">data="[{label,value}]"
+    <text x="400" y="420" text-anchor="middle" fill="#fff0d99e" font-family="Sentient, serif" font-size="9.5">Chart
+        widget accepts <tspan fill="#fff0d9d1" font-family="JetBrains Mono, monospace">chartType="bar|line|donut"</tspan>  ·
+        data as CSV lines or <tspan fill="#fff0d9d1" font-family="JetBrains Mono, monospace">data="[{label,value}]"
         </tspan>  · hover · pin · switch type
     </text>
 </svg>

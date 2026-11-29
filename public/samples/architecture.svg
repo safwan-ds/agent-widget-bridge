@@ -4,221 +4,221 @@
     <desc id="desc">Svelte 5 frontend calling providers directly in the browser; streamed RP tags are parsed and
         rendered as widgets — no backend.
     </desc>
-    <!-- tokens: bg #170f13, bg-2 #120b0f, panel #24151a, line #462730, crimson #ef2d56, coral #ff7a93, ink #fbeef1, ink-2 #ecd7dc, ink-3 #c79ba4, ink-4 #8a5c68, ok #3dd68c -->
-    <rect width="800" height="450" fill="#170f13"/>
-    <rect width="800" height="4" fill="#ef2d56"/>
+    <!-- palette: void #1e233f, purple #895dcd, peach #ffcf95, cream #fff0d9 -->
+    <rect width="800" height="450" fill="#1e233f"/>
+    <rect width="800" height="4" fill="#895dcd"/>
     <!-- header -->
-    <text x="24" y="34" fill="#fbeef1" font-family="Space Grotesk, Inter, sans-serif" font-size="20" font-weight="700"
+    <text x="24" y="34" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="20" font-weight="700"
           letter-spacing="-0.02em">Agent Widget Bridge
     </text>
-    <text x="24" y="52" fill="#c79ba4" font-family="Inter, sans-serif" font-size="11.5" letter-spacing="0.04em">
+    <text x="24" y="52" fill="#fff0d9d1" font-family="Sentient, serif" font-size="11.5" letter-spacing="0.04em">
         BROWSER-ONLY · SVELTE 5 + VITE · NO BACKEND
     </text>
-    <text x="776" y="34" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="9.5">
+    <text x="776" y="34" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="9.5">
         architecture.svg
     </text>
-    <text x="776" y="52" text-anchor="end" fill="#8a5c68" font-family="Inter, sans-serif" font-size="10">svelte-check ·
+    <text x="776" y="52" text-anchor="end" fill="#fff0d99e" font-family="Sentient, serif" font-size="10">svelte-check ·
         vite build · GitHub Pages
     </text>
 
     <!-- column 1: Browser Client -->
     <g>
-        <rect x="24" y="72" width="242" height="210" fill="#24151a" stroke="#462730" stroke-width="2"/>
-        <rect x="24" y="72" width="242" height="28" fill="#120b0f" stroke="#462730" stroke-width="2"/>
-        <text x="36" y="90" fill="#fbeef1" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700"
+        <rect x="24" y="72" width="242" height="210" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <rect x="24" y="72" width="242" height="28" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <text x="36" y="90" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="11" font-weight="700"
               letter-spacing="0.04em">BROWSER CLIENT
         </text>
-        <text x="254" y="90" text-anchor="end" fill="#ef2d56" font-family="JetBrains Mono, monospace" font-size="9">
+        <text x="254" y="90" text-anchor="end" fill="#9c78d5" font-family="JetBrains Mono, monospace" font-size="9">
             Svelte 5 runes
         </text>
 
-        <rect x="36" y="110" width="218" height="46" fill="#2f1c22" stroke="#5d3340" stroke-width="1.5"/>
-        <text x="48" y="128" fill="#fbeef1" font-family="Inter, sans-serif" font-size="12" font-weight="600">ChatPanel +
+        <rect x="36" y="110" width="218" height="46" fill="#202644" stroke="#4b527a" stroke-width="1.5"/>
+        <text x="48" y="128" fill="#fff0d9" font-family="Sentient, serif" font-size="12" font-weight="600">ChatPanel +
             ChatInputBar
         </text>
-        <text x="48" y="143" fill="#c79ba4" font-family="Inter, sans-serif" font-size="10">messages · streamingId ·
+        <text x="48" y="143" fill="#fff0d9d1" font-family="Sentient, serif" font-size="10">messages · streamingId ·
             $state
         </text>
 
-        <rect x="36" y="164" width="218" height="46" fill="#2f1c22" stroke="#462730" stroke-width="1.5"/>
-        <text x="48" y="182" fill="#fbeef1" font-family="Inter, sans-serif" font-size="12" font-weight="600">
+        <rect x="36" y="164" width="218" height="46" fill="#202644" stroke="#31466e" stroke-width="1.5"/>
+        <text x="48" y="182" fill="#fff0d9" font-family="Sentient, serif" font-size="12" font-weight="600">
             WidgetRenderer
         </text>
-        <text x="48" y="197" fill="#c79ba4" font-family="Inter, sans-serif" font-size="10">13 types · PendingWidget ·
+        <text x="48" y="197" fill="#fff0d9d1" font-family="Sentient, serif" font-size="10">13 types · PendingWidget ·
             @html
         </text>
 
-        <rect x="36" y="218" width="218" height="46" fill="#140d11" stroke="#462730" stroke-width="1.5"/>
-        <text x="48" y="236" fill="#ff7a93" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">
+        <rect x="36" y="218" width="218" height="46" fill="#131729" stroke="#31466e" stroke-width="1.5"/>
+        <text x="48" y="236" fill="#ffcf95" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">
             localStorage · BYOK
         </text>
-        <text x="48" y="251" fill="#8a5c68" font-family="Inter, sans-serif" font-size="10">
+        <text x="48" y="251" fill="#fff0d99e" font-family="Sentient, serif" font-size="10">
             agent-widget-bridge-provider-config
         </text>
     </g>
 
     <!-- arrow browser -> providers -->
     <g>
-        <line x1="266" y1="140" x2="308" y2="140" stroke="#ef2d56" stroke-width="2"/>
-        <polygon points="308,136 308,144 318,140" fill="#ef2d56"/>
-        <text x="287" y="132" text-anchor="middle" fill="#ff7a93" font-family="JetBrains Mono, monospace" font-size="8">
-            SSE
+        <line x1="266" y1="140" x2="318" y2="140" stroke="#895dcd" stroke-width="2"/>
+        <polygon points="272,136 272,144 266,140" fill="#895dcd"/>
+        <polygon points="312,136 312,144 318,140" fill="#895dcd"/>
+        <text x="292" y="132" text-anchor="middle" fill="#ffcf95" font-family="JetBrains Mono, monospace" font-size="7.5">
+            HTTP · SSE
         </text>
-        <line x1="266" y1="242" x2="308" y2="242" stroke="#5d3340" stroke-width="2" stroke-dasharray="6 4"/>
-        <polygon points="308,238 308,246 318,242" fill="#5d3340"/>
-        <text x="286" y="255" text-anchor="middle" fill="#8a5c68" font-family="Inter, sans-serif" font-size="8">probe
-            CORS
+        <line x1="266" y1="242" x2="308" y2="242" stroke="#9c78d5" stroke-width="2" stroke-dasharray="6 4"/>
+        <polygon points="308,238 308,246 318,242" fill="#9c78d5"/>
+        <text x="287" y="256" text-anchor="middle" fill="#fff0d9d1" font-family="Sentient, serif" font-size="7.5">CORS probe
         </text>
     </g>
 
     <!-- column 2: Providers -->
     <g>
-        <rect x="318" y="72" width="170" height="210" fill="#24151a" stroke="#ef2d56" stroke-width="2"/>
-        <rect x="318" y="72" width="170" height="28" fill="#ef2d56"/>
-        <text x="328" y="90" fill="#160b0f" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700"
+        <rect x="318" y="72" width="170" height="210" fill="#151a2e" stroke="#895dcd" stroke-width="2"/>
+        <rect x="318" y="72" width="170" height="28" fill="#895dcd"/>
+        <text x="328" y="90" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="11" font-weight="700"
               letter-spacing="0.04em">PROVIDERS
         </text>
-        <text x="478" y="90" text-anchor="end" fill="#fbeef1" font-family="JetBrains Mono, monospace" font-size="8">
+        <text x="478" y="90" text-anchor="end" fill="#fff0d9" font-family="JetBrains Mono, monospace" font-size="8">
             browser direct
         </text>
 
-        <g font-family="Inter, sans-serif" font-size="11">
-            <rect x="330" y="110" width="146" height="28" fill="#2f1c22" stroke="#462730" stroke-width="1.5"/>
-            <circle cx="342" cy="124" r="4" fill="#3dd68c"/>
-            <text x="352" y="128" fill="#ecd7dc" font-weight="600">OpenAI</text>
-            <text x="464" y="128" text-anchor="end" fill="#8a5c68" font-size="9">/v1</text>
-            <rect x="330" y="144" width="146" height="28" fill="#2f1c22" stroke="#462730" stroke-width="1.5"/>
-            <circle cx="342" cy="158" r="4" fill="#3dd68c"/>
-            <text x="352" y="162" fill="#ecd7dc" font-weight="600">Groq</text>
-            <text x="464" y="162" text-anchor="end" fill="#8a5c68" font-size="9">openai-v1</text>
-            <rect x="330" y="178" width="146" height="28" fill="#2f1c22" stroke="#462730" stroke-width="1.5"/>
-            <circle cx="342" cy="192" r="4" fill="#3dd68c"/>
-            <text x="352" y="196" fill="#ecd7dc" font-weight="600">OpenRouter</text>
-            <text x="464" y="196" text-anchor="end" fill="#8a5c68" font-size="9">/api/v1</text>
-            <rect x="330" y="212" width="146" height="28" fill="#2f1c22" stroke="#462730" stroke-width="1.5"/>
-            <circle cx="342" cy="226" r="4" fill="#ff8a4d"/>
-            <text x="352" y="230" fill="#ecd7dc" font-weight="600">Anthropic</text>
-            <text x="464" y="230" text-anchor="end" fill="#8a5c68" font-size="9">x-api-key</text>
+        <g font-family="Sentient, serif" font-size="11">
+            <rect x="330" y="110" width="146" height="28" fill="#202644" stroke="#31466e" stroke-width="1.5"/>
+            <circle cx="342" cy="124" r="4" fill="#1a7a4a"/>
+            <text x="352" y="128" fill="#fff0d9d1" font-weight="600">OpenAI</text>
+            <text x="464" y="128" text-anchor="end" fill="#fff0d99e" font-size="9">/v1</text>
+            <rect x="330" y="144" width="146" height="28" fill="#202644" stroke="#31466e" stroke-width="1.5"/>
+            <circle cx="342" cy="158" r="4" fill="#1a7a4a"/>
+            <text x="352" y="162" fill="#fff0d9d1" font-weight="600">Groq</text>
+            <text x="464" y="162" text-anchor="end" fill="#fff0d99e" font-size="9">openai-v1</text>
+            <rect x="330" y="178" width="146" height="28" fill="#202644" stroke="#31466e" stroke-width="1.5"/>
+            <circle cx="342" cy="192" r="4" fill="#1a7a4a"/>
+            <text x="352" y="196" fill="#fff0d9d1" font-weight="600">OpenRouter</text>
+            <text x="464" y="196" text-anchor="end" fill="#fff0d99e" font-size="9">/api/v1</text>
+            <rect x="330" y="212" width="146" height="28" fill="#202644" stroke="#31466e" stroke-width="1.5"/>
+            <circle cx="342" cy="226" r="4" fill="#ffd49f"/>
+            <text x="352" y="230" fill="#fff0d9d1" font-weight="600">Anthropic</text>
+            <text x="464" y="230" text-anchor="end" fill="#fff0d99e" font-size="9">x-api-key</text>
         </g>
-        <text x="403" y="260" text-anchor="middle" fill="#c79ba4" font-family="Inter, sans-serif" font-size="9">keys
+        <text x="403" y="260" text-anchor="middle" fill="#fff0d9d1" font-family="Sentient, serif" font-size="9">keys
             never leave the browser
         </text>
     </g>
 
     <!-- arrow providers -> pipeline -->
     <g>
-        <line x1="488" y1="140" x2="530" y2="140" stroke="#ef2d56" stroke-width="2"/>
-        <polygon points="530,136 530,144 540,140" fill="#ef2d56"/>
-        <text x="509" y="132" text-anchor="middle" fill="#ff7a93" font-family="JetBrains Mono, monospace" font-size="8">
+        <line x1="488" y1="140" x2="530" y2="140" stroke="#895dcd" stroke-width="2"/>
+        <polygon points="530,136 530,144 540,140" fill="#895dcd"/>
+        <text x="509" y="132" text-anchor="middle" fill="#ffcf95" font-family="JetBrains Mono, monospace" font-size="8">
             &lt;widget&gt;
         </text>
     </g>
 
     <!-- column 3: Render Protocol -->
     <g>
-        <rect x="540" y="72" width="236" height="210" fill="#24151a" stroke="#462730" stroke-width="2"/>
-        <rect x="540" y="72" width="236" height="28" fill="#120b0f" stroke="#462730" stroke-width="2"/>
-        <text x="552" y="90" fill="#fbeef1" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700"
+        <rect x="540" y="72" width="236" height="210" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <rect x="540" y="72" width="236" height="28" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <text x="552" y="90" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="11" font-weight="700"
               letter-spacing="0.04em">RENDER PROTOCOL
         </text>
-        <text x="764" y="90" text-anchor="end" fill="#8a5c68" font-family="JetBrains Mono, monospace" font-size="9">RP
+        <text x="764" y="90" text-anchor="end" fill="#fff0d99e" font-family="JetBrains Mono, monospace" font-size="9">RP
             text
         </text>
 
         <!-- pipeline steps -->
         <g font-family="JetBrains Mono, monospace" font-size="9.5">
-            <rect x="552" y="110" width="212" height="28" fill="#140d11" stroke="#462730" stroke-width="1.5"/>
-            <text x="564" y="128" fill="#ff7a93">parse.ts</text>
-            <text x="754" y="128" text-anchor="end" fill="#8a5c68">stream scan</text>
-            <text x="623" y="146" text-anchor="middle" fill="#ef2d56" font-size="10">▼</text>
+            <rect x="552" y="110" width="212" height="28" fill="#131729" stroke="#31466e" stroke-width="1.5"/>
+            <text x="564" y="128" fill="#ffcf95">parse.ts</text>
+            <text x="754" y="128" text-anchor="end" fill="#fff0d99e">stream scan</text>
+            <text x="623" y="146" text-anchor="middle" fill="#895dcd" font-size="10">▼</text>
 
-            <rect x="552" y="150" width="212" height="28" fill="#140d11" stroke="#462730" stroke-width="1.5"/>
-            <text x="564" y="168" fill="#ff7a93">validate.ts</text>
-            <text x="754" y="168" text-anchor="end" fill="#8a5c68">sanitizeWidgets()</text>
-            <text x="623" y="186" text-anchor="middle" fill="#ef2d56" font-size="10">▼</text>
+            <rect x="552" y="150" width="212" height="28" fill="#131729" stroke="#31466e" stroke-width="1.5"/>
+            <text x="564" y="168" fill="#ffcf95">validate.ts</text>
+            <text x="754" y="168" text-anchor="end" fill="#fff0d99e">sanitizeWidgets()</text>
+            <text x="623" y="186" text-anchor="middle" fill="#895dcd" font-size="10">▼</text>
 
-            <rect x="552" y="190" width="104" height="28" fill="#2f1c22" stroke="#ef2d56" stroke-width="1.5"/>
-            <text x="560" y="208" fill="#fbeef1" font-size="9">valid → render</text>
+            <rect x="552" y="190" width="104" height="28" fill="#202644" stroke="#895dcd" stroke-width="1.5"/>
+            <text x="560" y="208" fill="#fff0d9" font-size="9">valid → render</text>
 
-            <rect x="660" y="190" width="104" height="28" fill="#2a1219" stroke="#7a4a2a" stroke-width="1.5"
+            <rect x="660" y="190" width="104" height="28" fill="#ffcf951f" stroke="#ffcf95" stroke-width="1.5"
                   stroke-dasharray="4 3"/>
-            <text x="668" y="208" fill="#ff8a4d" font-size="9">invalid → retry ×1</text>
+            <text x="668" y="208" fill="#fff0d9" font-size="9">invalid → retry ×1</text>
         </g>
-        <text x="658" y="236" text-anchor="middle" fill="#c79ba4" font-family="Inter, sans-serif" font-size="9">one
+        <text x="658" y="236" text-anchor="middle" fill="#fff0d9d1" font-family="Sentient, serif" font-size="9">one
             [System Error] retry, then dashed card
         </text>
     </g>
 
     <!-- bottom row: widget catalog + output -->
     <g>
-        <rect x="24" y="300" width="376" height="126" fill="#24151a" stroke="#462730" stroke-width="2"/>
-        <rect x="24" y="300" width="376" height="24" fill="#120b0f" stroke="#462730" stroke-width="2"/>
-        <text x="36" y="316" fill="#fbeef1" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700"
+        <rect x="24" y="300" width="376" height="126" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <rect x="24" y="300" width="376" height="24" fill="#151a2e" stroke="#31466e" stroke-width="2"/>
+        <text x="36" y="316" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="10" font-weight="700"
               letter-spacing="0.04em">WIDGET CATALOG — 13 TYPES
         </text>
-        <text x="388" y="316" text-anchor="end" fill="#ef2d56" font-family="JetBrains Mono, monospace" font-size="9">
+        <text x="388" y="316" text-anchor="end" fill="#9c78d5" font-family="JetBrains Mono, monospace" font-size="9">
             widgetspec.ts
         </text>
 
         <g font-family="JetBrains Mono, monospace" font-size="8.5">
-            <rect x="36" y="332" width="84" height="20" fill="#2f1c22" stroke="#462730" stroke-width="1"/>
-            <text x="78" y="345" text-anchor="middle" fill="#ff7a93">panel</text>
-            <rect x="124" y="332" width="84" height="20" fill="#2f1c22" stroke="#462730" stroke-width="1"/>
-            <text x="166" y="345" text-anchor="middle" fill="#ff7a93">alert</text>
-            <rect x="212" y="332" width="84" height="20" fill="#2f1c22" stroke="#462730" stroke-width="1"/>
-            <text x="254" y="345" text-anchor="middle" fill="#ff7a93">chart</text>
-            <rect x="300" y="332" width="84" height="20" fill="#2f1c22" stroke="#462730" stroke-width="1"/>
-            <text x="342" y="345" text-anchor="middle" fill="#ff7a93">mermaid</text>
+            <rect x="36" y="332" width="84" height="20" fill="#202644" stroke="#31466e" stroke-width="1"/>
+            <text x="78" y="345" text-anchor="middle" fill="#ffcf95">panel</text>
+            <rect x="124" y="332" width="84" height="20" fill="#202644" stroke="#31466e" stroke-width="1"/>
+            <text x="166" y="345" text-anchor="middle" fill="#ffcf95">alert</text>
+            <rect x="212" y="332" width="84" height="20" fill="#202644" stroke="#31466e" stroke-width="1"/>
+            <text x="254" y="345" text-anchor="middle" fill="#ffcf95">chart</text>
+            <rect x="300" y="332" width="84" height="20" fill="#202644" stroke="#31466e" stroke-width="1"/>
+            <text x="342" y="345" text-anchor="middle" fill="#ffcf95">mermaid</text>
 
-            <rect x="36" y="356" width="84" height="20" fill="#2f1c22" stroke="#462730" stroke-width="1"/>
-            <text x="78" y="369" text-anchor="middle" fill="#ecd7dc">code</text>
-            <rect x="124" y="356" width="84" height="20" fill="#2f1c22" stroke="#462730" stroke-width="1"/>
-            <text x="166" y="369" text-anchor="middle" fill="#ecd7dc">terminal</text>
-            <rect x="212" y="356" width="84" height="20" fill="#2f1c22" stroke="#462730" stroke-width="1"/>
-            <text x="254" y="369" text-anchor="middle" fill="#ecd7dc">steps</text>
-            <rect x="300" y="356" width="84" height="20" fill="#2f1c22" stroke="#462730" stroke-width="1"/>
-            <text x="342" y="369" text-anchor="middle" fill="#ecd7dc">image</text>
+            <rect x="36" y="356" width="84" height="20" fill="#202644" stroke="#31466e" stroke-width="1"/>
+            <text x="78" y="369" text-anchor="middle" fill="#fff0d9d1">code</text>
+            <rect x="124" y="356" width="84" height="20" fill="#202644" stroke="#31466e" stroke-width="1"/>
+            <text x="166" y="369" text-anchor="middle" fill="#fff0d9d1">terminal</text>
+            <rect x="212" y="356" width="84" height="20" fill="#202644" stroke="#31466e" stroke-width="1"/>
+            <text x="254" y="369" text-anchor="middle" fill="#fff0d9d1">steps</text>
+            <rect x="300" y="356" width="84" height="20" fill="#202644" stroke="#31466e" stroke-width="1"/>
+            <text x="342" y="369" text-anchor="middle" fill="#fff0d9d1">image</text>
 
-            <rect x="36" y="380" width="84" height="20" fill="#140d11" stroke="#462730" stroke-width="1"/>
-            <text x="78" y="393" text-anchor="middle" fill="#c79ba4">action</text>
-            <rect x="124" y="380" width="84" height="20" fill="#140d11" stroke="#462730" stroke-width="1"/>
-            <text x="166" y="393" text-anchor="middle" fill="#c79ba4">yesno</text>
-            <rect x="212" y="380" width="84" height="20" fill="#140d11" stroke="#462730" stroke-width="1"/>
-            <text x="254" y="393" text-anchor="middle" fill="#c79ba4">choice</text>
-            <rect x="300" y="380" width="84" height="20" fill="#140d11" stroke="#462730" stroke-width="1"/>
-            <text x="342" y="393" text-anchor="middle" fill="#c79ba4">divider</text>
+            <rect x="36" y="380" width="84" height="20" fill="#131729" stroke="#31466e" stroke-width="1"/>
+            <text x="78" y="393" text-anchor="middle" fill="#fff0d9d1">action</text>
+            <rect x="124" y="380" width="84" height="20" fill="#131729" stroke="#31466e" stroke-width="1"/>
+            <text x="166" y="393" text-anchor="middle" fill="#fff0d9d1">yesno</text>
+            <rect x="212" y="380" width="84" height="20" fill="#131729" stroke="#31466e" stroke-width="1"/>
+            <text x="254" y="393" text-anchor="middle" fill="#fff0d9d1">choice</text>
+            <rect x="300" y="380" width="84" height="20" fill="#131729" stroke="#31466e" stroke-width="1"/>
+            <text x="342" y="393" text-anchor="middle" fill="#fff0d9d1">divider</text>
         </g>
-        <text x="36" y="420" fill="#8a5c68" font-family="Inter, sans-serif" font-size="9">+ text · self-correction ·
+        <text x="36" y="420" fill="#fff0d99e" font-family="Sentient, serif" font-size="9">+ text · self-correction ·
             DOMPurify + mermaid queue
         </text>
     </g>
 
     <g>
-        <rect x="416" y="300" width="360" height="126" fill="#24151a" stroke="#ef2d56" stroke-width="2"/>
-        <rect x="416" y="300" width="360" height="24" fill="#ef2d56"/>
-        <text x="428" y="316" fill="#160b0f" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700"
+        <rect x="416" y="300" width="360" height="126" fill="#151a2e" stroke="#895dcd" stroke-width="2"/>
+        <rect x="416" y="300" width="360" height="24" fill="#895dcd"/>
+        <text x="428" y="316" fill="#fff0d9" font-family="Rajdhani, sans-serif" font-size="10" font-weight="700"
               letter-spacing="0.04em">RICH OUTPUT
         </text>
-        <text x="764" y="316" text-anchor="end" fill="#fbeef1" font-family="Inter, sans-serif" font-size="9">
+        <text x="764" y="316" text-anchor="end" fill="#fff0d9" font-family="Sentient, serif" font-size="9">
             WidgetRenderer.svelte
         </text>
 
-        <g font-family="Inter, sans-serif" font-size="10">
-            <text x="432" y="342" fill="#ef2d56">▸</text>
-            <text x="444" y="342" fill="#fbeef1" font-weight="600">Collapsible panels</text>
-            <text x="764" y="342" text-anchor="end" fill="#8a5c68" font-size="9">info / success / warn</text>
-            <line x1="432" y1="348" x2="764" y2="348" stroke="#2e1b22" stroke-width="1"/>
-            <text x="432" y="364" fill="#ff7a93">▸</text>
-            <text x="444" y="364" fill="#ecd7dc">Charts · Mermaid · Code · Terminal</text>
-            <text x="764" y="364" text-anchor="end" fill="#8a5c68" font-size="9">hover · zoom · copy</text>
-            <line x1="432" y1="370" x2="764" y2="370" stroke="#2e1b22" stroke-width="1"/>
-            <text x="432" y="386" fill="#ff7a93">▸</text>
-            <text x="444" y="386" fill="#ecd7dc">yesno / choice / action</text>
-            <text x="764" y="386" text-anchor="end" fill="#8a5c68" font-size="9">→ prompt back</text>
-            <line x1="432" y1="392" x2="764" y2="392" stroke="#2e1b22" stroke-width="1"/>
-            <text x="432" y="408" fill="#8a5c68">—</text>
-            <text x="444" y="408" fill="#c79ba4" font-size="9">raw ↔ rendered toggle per message</text>
-            <text x="764" y="408" text-anchor="end" fill="#3dd68c" font-size="9">● live</text>
+        <g font-family="Sentient, serif" font-size="10">
+            <text x="432" y="342" fill="#9c78d5">▸</text>
+            <text x="444" y="342" fill="#fff0d9" font-weight="600">Collapsible panels</text>
+            <text x="764" y="342" text-anchor="end" fill="#fff0d99e" font-size="9">info / success / warn</text>
+            <line x1="432" y1="348" x2="764" y2="348" stroke="#27264d" stroke-width="1"/>
+            <text x="432" y="364" fill="#ffcf95">▸</text>
+            <text x="444" y="364" fill="#fff0d9d1">Charts · Mermaid · Code · Terminal</text>
+            <text x="764" y="364" text-anchor="end" fill="#fff0d99e" font-size="9">hover · zoom · copy</text>
+            <line x1="432" y1="370" x2="764" y2="370" stroke="#27264d" stroke-width="1"/>
+            <text x="432" y="386" fill="#ffcf95">▸</text>
+            <text x="444" y="386" fill="#fff0d9d1">yesno / choice / action</text>
+            <text x="764" y="386" text-anchor="end" fill="#fff0d99e" font-size="9">→ prompt back</text>
+            <line x1="432" y1="392" x2="764" y2="392" stroke="#27264d" stroke-width="1"/>
+            <text x="432" y="408" fill="#fff0d99e">—</text>
+            <text x="444" y="408" fill="#fff0d9d1" font-size="9">raw ↔ rendered toggle per message</text>
+            <text x="764" y="408" text-anchor="end" fill="#fff0d9d1" font-size="9">● live</text>
         </g>
     </g>
 </svg>

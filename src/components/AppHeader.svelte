@@ -78,8 +78,8 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    background: var(--crimson);
-    color: var(--crimson-fg);
+    background: var(--brand);
+    color: var(--brand-fg);
     padding: 0.18rem 0.5rem;
   }
 
@@ -135,7 +135,7 @@
   }
 
   .settings-btn:hover {
-    border-color: var(--crimson);
+    border-color: var(--brand);
     color: var(--ink);
   }
 

@@ -25,7 +25,7 @@
   // rendering does, so nested failures it flags are failures we'd hit.
 
   const variants: Record<string, { border: string; icon: string }> = {
-    info: { border: 'var(--crimson)', icon: 'ℹ' },
+    info: { border: 'var(--brand)', icon: 'ℹ' },
     success: { border: 'var(--ok)', icon: '✓' },
     warning: { border: 'var(--warn)', icon: '⚠' },
     danger: { border: 'var(--danger)', icon: '!' },

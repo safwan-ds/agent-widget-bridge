@@ -114,7 +114,7 @@
   // Mermaid writes inline SVG attributes and cannot read CSS custom
   // properties — hex fallbacks come from src/lib/theme.ts (which mirrors
   // src/lib/markdown.css tokens). getMermaidTheme() reads computed
-  // --crimson etc. at runtime (guarded for SSR/tests where document is
+  // --brand etc. at runtime (guarded for SSR/tests where document is
   // undefined) so restyling tokens stays in sync without manual hex sync.
 
   function getMermaidTheme() {
@@ -142,9 +142,9 @@
       labelTextColor: cssVar('--ink', THEME.ink),
       labelBoxBorderColor: cssVar('--line', THEME.line),
       classText: cssVar('--ink-2', THEME.ink2),
-      pie1: cssVar('--crimson', THEME.crimson),
-      pie2: cssVar('--coral', THEME.coral),
-      pie3: cssVar('--crimson-deep', THEME.crimsonDeep),
+      pie1: cssVar('--brand', THEME.brand),
+      pie2: cssVar('--peach', THEME.peach),
+      pie3: cssVar('--brand-deep', THEME.brandDeep),
       pie4: cssVar('--ink-3', THEME.ink3),
       pie5: cssVar('--line-3', THEME.line3),
       pie6: cssVar('--panel-3', THEME.panel3),
@@ -152,9 +152,10 @@
   }
 
   function getMermaidFont(): string {
-    if (typeof document === 'undefined') return 'Inter, Segoe UI, system-ui, sans-serif';
+    const fallback = "'Sentient', Georgia, serif";
+    if (typeof document === 'undefined') return fallback;
     const v = getComputedStyle(document.documentElement).getPropertyValue('--font-body').trim();
-    return v ? `${v}, sans-serif` : 'Inter, Segoe UI, system-ui, sans-serif';
+    return v || fallback;
   }
 
   function buildMermaidConfig() {
@@ -441,8 +442,8 @@
   }
 
   .mm-btn:hover:not(:disabled) {
-    border-color: var(--crimson);
-    color: var(--crimson);
+    border-color: var(--brand);
+    color: var(--brand);
   }
 
   .mm-btn:disabled {
@@ -451,8 +452,8 @@
   }
 
   .mm-btn[aria-pressed='true'] {
-    border-color: var(--crimson);
-    color: var(--crimson);
+    border-color: var(--brand);
+    color: var(--brand);
     background: var(--panel-2);
   }
 
@@ -564,12 +565,12 @@
   }
 
   .mm-raw-body::-webkit-scrollbar-thumb:hover {
-    background: var(--crimson);
-    border-color: var(--crimson-deep);
+    background: var(--brand);
+    border-color: var(--brand-deep);
   }
 
   .mm-raw-body::-webkit-scrollbar-thumb:active {
-    background: var(--crimson-deep);
+    background: var(--brand-deep);
   }
 
   .mm-raw-body::-webkit-scrollbar-corner {
@@ -632,12 +633,12 @@
   }
 
   .mm-viewport::-webkit-scrollbar-thumb:hover {
-    background: var(--crimson);
-    border-color: var(--crimson-deep);
+    background: var(--brand);
+    border-color: var(--brand-deep);
   }
 
   .mm-viewport::-webkit-scrollbar-thumb:active {
-    background: var(--crimson-deep);
+    background: var(--brand-deep);
   }
 
   .mm-viewport::-webkit-scrollbar-corner {
@@ -677,8 +678,8 @@
 
   .mm-exit-fs {
     margin-left: auto;
-    border-color: var(--crimson);
-    color: var(--crimson);
+    border-color: var(--brand);
+    color: var(--brand);
   }
 
   .mm-viewport-inner {

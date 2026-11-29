@@ -259,8 +259,8 @@
   }
 
   .action-btn:hover {
-    border-color: var(--crimson);
-    color: var(--crimson);
+    border-color: var(--brand);
+    color: var(--brand);
   }
 
   .action-btn.copied {

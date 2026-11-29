@@ -74,7 +74,7 @@
     font-family: var(--font-mono), monospace;
     font-size: 0.74rem;
     font-weight: 600;
-    color: var(--coral);
+    color: var(--peach);
     white-space: nowrap;
     flex: none;
   }

@@ -525,7 +525,7 @@
 
   .field > input:focus,
   .field > select:focus {
-    border-color: var(--crimson);
+    border-color: var(--brand);
   }
 
   .note {
@@ -555,7 +555,7 @@
   }
 
   .demo-toggle-row input {
-    accent-color: var(--crimson);
+    accent-color: var(--brand);
   }
 
   .demo-hint {
@@ -605,7 +605,7 @@
   }
 
   .model-row > input[type='text']:focus {
-    border-color: var(--crimson);
+    border-color: var(--brand);
   }
 
   .inline-btn {
@@ -615,7 +615,7 @@
     align-items: center;
     white-space: nowrap;
     background: transparent;
-    color: var(--coral);
+    color: var(--peach);
     border: 1px solid var(--line-3);
     padding: 0.35rem 0.7rem;
     font-size: 0.75rem;
@@ -628,8 +628,8 @@
   }
 
   .inline-btn:hover:not(:disabled) {
-    border-color: var(--crimson);
-    color: var(--crimson);
+    border-color: var(--brand);
+    color: var(--brand);
   }
 
   .inline-btn:disabled {
@@ -665,8 +665,8 @@
   }
 
   .actions button {
-    background: var(--crimson);
-    color: var(--crimson-fg);
+    background: var(--brand);
+    color: var(--brand-fg);
     border: none;
     padding: 0.55rem 1rem;
     font-weight: 700;
@@ -677,7 +677,7 @@
   }
 
   .actions button:hover {
-    background: var(--crimson-deep);
+    background: var(--brand-deep);
   }
 
   .actions button.secondary {

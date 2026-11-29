@@ -88,18 +88,18 @@
   }
 
   .limit-notice-btn:hover {
-    border-color: var(--crimson);
+    border-color: var(--brand);
     color: var(--ink);
   }
 
   .limit-notice-btn.primary {
-    background: var(--crimson);
-    color: var(--crimson-fg);
+    background: var(--brand);
+    color: var(--brand-fg);
     border: none;
   }
 
   .limit-notice-btn.primary:hover {
-    background: var(--crimson-deep);
+    background: var(--brand-deep);
   }
 
   .limit-overridden {

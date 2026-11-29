@@ -81,8 +81,8 @@
     flex-shrink: 0;
     width: 22px;
     height: 22px;
-    background: var(--crimson);
-    color: var(--crimson-fg);
+    background: var(--brand);
+    color: var(--brand-fg);
     font-family: var(--font-display), sans-serif;
     font-size: 0.7rem;
     font-weight: 700;

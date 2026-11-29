@@ -51,17 +51,17 @@
   .dot {
     width: 6px;
     height: 6px;
-    background: var(--crimson);
+    background: var(--brand);
     animation: pulse 1.1s ease-in-out infinite;
   }
 
   .dot:nth-child(2) {
-    background: var(--coral);
+    background: var(--peach);
     animation-delay: 0.15s;
   }
 
   .dot:nth-child(3) {
-    background: var(--crimson);
+    background: var(--brand);
     animation-delay: 0.3s;
   }
 

@@ -53,9 +53,9 @@ Frontend-only Svelte 5 + Vite + TypeScript. No backend — chat and API calls ru
 
 ## Conventions
 
-- Svelte 5 runes only. Theme via CSS vars on `:root` in `src/lib/markdown.css` (`--crimson`, `--bg`, `--ink`, `--line`,
+- Svelte 5 runes only. Theme via CSS vars on `:root` in `src/lib/markdown.css` (`--brand`, `--bg`, `--ink`, `--line`,
   etc.); never hardcode hex per component. Global markdown styles `.markdown-body` in same file.
-- Flat design: squared corners, 2px hairline borders, Space Grotesk / Inter / JetBrains Mono.
+- Flat design: squared corners, 2px hairline borders, Rajdhani / Sentient / JetBrains Mono (portfolio palette).
 - `ImageWidget.svelte` prefixes root-absolute `url` with `import.meta.env.BASE_URL` for deploy base.
 - Mermaid: lazy `import('mermaid')` (code-split), module-level render queue (shared state), `htmlLabels: false` +
   DOMPurify svg `foreignObject`/`style` allow, theme derived at runtime via `getComputedStyle` with hex fallback
@@ -101,7 +101,7 @@ Frontend-only Svelte 5 + Vite + TypeScript. No backend — chat and API calls ru
 - `aria-expanded` on collapsible triggers (panel headers).
 - `aria-live="polite"` on status regions that update without focus (pending widget, thinking indicator, mermaid
   zoom level).
-- `:focus-visible` outlines on all interactive elements (crimson 1px outline, 2px offset) — keyboard users must
+- `:focus-visible` outlines on all interactive elements (brand 1px outline, 2px offset) — keyboard users must
   always see where focus is.
 - Minimum touch target 44×44px on mobile for all interactive elements (already enforced via `min-height: 44px` in
   responsive breakpoints).

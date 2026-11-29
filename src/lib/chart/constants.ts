@@ -34,7 +34,7 @@ export function calcAngleCapped(maxLen: number, n: number, cap = 45): number {
 /** Color palette for donut chart segments — centralized in src/lib/theme.ts. */
 export { DONUT_COLORS };
 // SVG stroke attributes cannot reliably resolve var(--*) in all contexts (SSR/tests, older SVG engines),
-// so hex values from THEME are kept. To use live tokens, set stroke via inline style="stroke: var(--crimson)" at render time.
+// so hex values from THEME are kept. To use live tokens, set stroke via inline style="stroke: var(--brand)" at render time.
 
 /** Ordered list of supported chart kinds. */
 export const CHART_TYPES: ChartKind[] = ['bar', 'line', 'donut'];

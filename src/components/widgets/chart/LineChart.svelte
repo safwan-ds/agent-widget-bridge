@@ -59,7 +59,7 @@
   fill="none"
   opacity={activeIdx !== null ? 0.55 : 1}
   points={points.map((p) => `${p.x},${p.y}`).join(' ')}
-  stroke="var(--coral)"
+  stroke="var(--peach)"
   stroke-width="2.5"
   style="transition: opacity 0.12s ease"
 />
@@ -68,7 +68,7 @@
     cx={p.x}
     cy={p.y}
     r={i === activeIdx ? 7 : 4}
-    fill={i === activeIdx ? 'var(--crimson)' : 'var(--coral)'}
+    fill={i === activeIdx ? 'var(--brand)' : 'var(--peach)'}
     opacity={activeIdx !== null && i !== activeIdx ? 0.3 : 1}
     stroke="var(--bg-2)"
     stroke-width="1.5"

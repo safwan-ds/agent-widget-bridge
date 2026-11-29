@@ -64,7 +64,7 @@
     y={b.y}
     width={barW}
     height={b.h}
-    fill={i === activeIdx ? 'var(--coral)' : 'var(--crimson)'}
+    fill={i === activeIdx ? 'var(--peach)' : 'var(--brand)'}
     opacity={activeIdx !== null && i !== activeIdx ? 0.3 : 0.9}
     style="transition: fill 0.12s ease, opacity 0.12s ease"
   />
